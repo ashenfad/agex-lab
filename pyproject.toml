@@ -1,0 +1,26 @@
+[project]
+name = "agex-lab"
+version = "0.1.0"
+description = "Reproducible experiments in cross-session reuse with agex and nontainer"
+requires-python = ">=3.12"
+dependencies = [
+    "agex[openai,anthropic]>=0.18.0",
+    "nontainer>=0.24",
+    "pandas==2.2.3",
+]
+
+[project.optional-dependencies]
+dud = ["nontainer[dud]"]
+
+[project.scripts]
+lab = "agex_lab.cli:main"
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff.lint]
+extend-select = ["I"]
