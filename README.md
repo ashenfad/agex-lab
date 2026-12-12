@@ -4,7 +4,51 @@ Can a fresh agent do better if it can find related work in other sessions? This 
 
 The [first pilot](reports/discovery-pilot.md) compares Luna and Haiku on pagination and meeting scheduling for about $0.17 in estimated model costs.
 
-## First run
+## Round 2 · Comparing discovery commands
+
+The [interface study](reports/discovery-interfaces.md) compares a short list, richer metadata and ranked lexical search. These commands exist only in disposable lab workspaces. No SDK changes or embeddings are required.
+
+Run `uv sync --locked` and set `OPENAI_API_KEY` for Luna or `ANTHROPIC_API_KEY` for Haiku. This six-trial live check uses Luna. Native trials use synthetic workspaces and compare JSON answers on the host. They need neither a benchmark download nor a VM.
+
+```sh
+uv run lab interfaces runs/check --models luna --suites find --sizes 8 --cases game negative
+uv run lab interface-report runs/check
+```
+
+For the full native comparison, omit the filters. The following commands run 108 explicit discovery trials and 48 ordinary tasks with both models. Only the explicit trials ask agents to find earlier work.
+
+```sh
+uv run lab interfaces runs/interfaces --budget 4.80 --workers 3
+uv run lab interface-report runs/interfaces
+```
+
+| Arm | Available interface |
+| --- | --- |
+| `isolated` | No history or directory. Used for ordinary tasks only. |
+| `short` | `ws-sessions ls [--json]` with IDs and summaries |
+| `rich` | Also `ls --long` and `info ID`, including keywords, file and usage |
+| `search` | Also `search WORDS...` over the same metadata, up to ten hits |
+
+All directory commands support `--json`. Lists emit an array. `info` emits one object. The plain listings keep each record on one line for `grep`. Agents can inspect actual files with `ws-git show ID:FILE`. The ranker sums inverse document frequencies of matching case-insensitive alphanumeric tokens. A missing term contributes zero and ties retain list order.
+
+The default of one worker runs trials serially. Up to three workers can share one budget across both providers and all suites in a directory. A worker reserves the maximum cost of each request, so more workers require more budget headroom. Use a fresh directory for a different budget or a protocol change. Repeating a command skips graded trials. A provider failure stops scheduling new trials after the current workers finish.
+
+### Transfer to ordinary benchmark tasks
+
+Reuse the two frozen histories from the [pilot recipe](#try-the-discovery-pilot) below. Each needs six learning runs and two description runs with the same provider and local executor. To produce them from scratch, use the pilot commands with `--limit 1 --conditions guided`. Those setup calls have their own budgets. The transfer suite uses only the histories and descriptions, never evaluated solutions. It adds 16 T5 trials on pagination and daylight saving time. E3 and E4 stay reserved for validation.
+
+```sh
+uv run lab prepare
+uv run lab interfaces runs/interfaces --budget 4.80 --workers 3 --suites transfer \
+  --luna-history runs/luna --haiku-history runs/haiku
+uv run lab interface-report runs/interfaces
+```
+
+For Dud grading, prepare with `--grader dud` and run `uv run --extra dud lab interfaces` with the same grader flag. Always use a single directory for all suites that should share the ceiling.
+
+`interface-report` writes `results.jsonl` with outcomes, token usage, cost, tool actions, successful Python source reads, terminal errors and ranked queries with returned IDs. The `source` column counts trials with a successful `ws-git show ID:*.py`. A command invocation alone cannot establish reuse. Inspect `events.json` for command arguments and pre-pipeline results, and `trace.json` for what reached the model. `--rescore-native` checks saved native responses against the current answer keys, writes separate `rescore.json` files and uses them in this and subsequent reports. It makes no model calls.
+
+## Set up SkillEvolBench
 
 Use a Mac or Linux machine with Git, [uv](https://docs.astral.sh/uv/) and either Docker or a working [Dud VM setup](https://github.com/ashenfad/dud). From this checkout, the following steps need no model key.
 
@@ -28,7 +72,7 @@ The **agent executor** and **grader** are independent. The agent normally uses t
 
 ## Try the discovery pilot
 
-Only `lab run` makes model requests. Set `OPENAI_API_KEY` for Luna or `ANTHROPIC_API_KEY` for Haiku in the shell. The lab sends public task files and, in the discovery conditions, prior model outputs to the selected provider. Keep private content out of experimental workspaces.
+Only `lab run` and `lab interfaces` make model requests. Set `OPENAI_API_KEY` for Luna or `ANTHROPIC_API_KEY` for Haiku in the shell. The lab sends public task files and, in the discovery conditions, prior model outputs to the selected provider. Keep private content out of experimental workspaces.
 
 ```sh
 uv run lab run runs/luna --model luna --families E2-LS3 E6-LS4 --limit 2 \

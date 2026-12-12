@@ -69,10 +69,10 @@ class Meter:
         )
         save(self.path, self.calls)
 
-    def settle(self, usage):
+    def settle(self, usage, *, index=-1):
         if usage is None or not usage.input_tokens:
             return
-        self.calls[-1].update(
+        self.calls[index].update(
             **asdict(usage),
             reserved=False,
             usd=price(
@@ -125,6 +125,11 @@ def populate(ws, tree: Tree):
 
 def restore(store, history):
     for name, (tree, run) in history.items():
+        if run is None:
+            with store.open(name, root=ROOT) as prior:
+                populate(prior, tree)
+                prior.commit()
+            continue
         with (
             store.open(name, root=ROOT) as prior,
             prior.turn(run["run_id"], harness="agex") as turn,
@@ -143,8 +148,9 @@ def solve(
     history=None,
     catalog="",
     hints=(),
+    directory=None,
+    primer=PRIMER,
 ):
-    primer = PRIMER
     factory = None
     python = PythonConfig()
     if executor == "local" and "requirements.txt" in tree:
@@ -168,7 +174,10 @@ def solve(
         ) as ws:
             populate(ws, tree)
             register_wsgit(ws)
-            if history:
+            if directory is not None:
+                directory.register(ws)
+                primer += "\n" + directory.primer
+            elif history:
                 ws.files.write("catalog.txt", catalog)
                 primer += "\n" + HISTORY
                 if hints:
