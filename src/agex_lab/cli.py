@@ -53,9 +53,13 @@ def report(base):
         keys = items.keys() & control.keys()
         print(f"{arm}: {sum(items.values())}/{len(items)} passed", end="")
         if keys and arm != "isolated":
-            diffs = [int(items[k]) - int(control[k]) for k in keys]
+            wins = sum(items[k] and not control[k] for k in keys)
+            losses = sum(control[k] and not items[k] for k in keys)
+            both = sum(control[k] and items[k] for k in keys)
+            neither = len(keys) - wins - losses - both
             print(
-                f" | {len(keys)} pairs vs isolated, {diffs.count(1)} wins, {diffs.count(-1)} regressions, {diffs.count(0)} ties",
+                f" | {len(keys)} pairs vs isolated, {wins} wins, {losses} regressions, "
+                f"{both} both passed, {neither} both failed",
                 end="",
             )
         print()

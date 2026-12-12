@@ -159,6 +159,6 @@ def test_paired_run_resume(tmp_path, monkeypatch, capsys):
         assert ("sample" in (prompt["catalog"] or "")) == (arm in ("catalog", "guided"))
         assert bool(prompt["hints"]) == (arm == "guided")
     report(tmp_path)
-    assert "1 pairs vs isolated" in capsys.readouterr().out
+    assert capsys.readouterr().out.count("1 both passed, 0 both failed") == 3
     with pytest.raises(ValueError, match="settings changed"):
         pilot.run(tmp_path, config, "haiku", "local", "docker", pilot.CONDITIONS, None)

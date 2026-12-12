@@ -27,4 +27,5 @@ jobs:
         if: matrix.python == '3.13'
         run: |
           uv run --locked lab prepare
-          uv run --locked lab check
+          uv run --locked lab check | tee /tmp/grade.txt
+          grep -Fx "E2-LS3-T1 starter 0.6333 reference 1.0000" /tmp/grade.txt
