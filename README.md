@@ -1,2 +1,75 @@
 # agex-lab
-Measuring agents in agex
+
+Can a fresh agent do better if it can find related work in other sessions? This Python lab compares four ways to expose the same prior work. It runs [agex](https://github.com/ashenfad/agex) in [nontainer](https://github.com/ashenfad/nontainer) workspaces and scores saved submissions with [SkillEvolBench](https://github.com/AIoT-MLSys-Lab/SkillEvolBench) graders.
+
+The [first pilot](reports/discovery-pilot.md) compares Luna and Haiku on pagination and meeting scheduling for about $0.17 in estimated model costs.
+
+## First run
+
+Use a Mac or Linux machine with Git, [uv](https://docs.astral.sh/uv/) and either Docker or a working [Dud VM setup](https://github.com/ashenfad/dud). From this checkout, the following steps need no model key.
+
+```sh
+uv sync --locked
+uv run pytest -q
+uv run lab prepare
+uv run lab check
+```
+
+`prepare` fetches the 24 selected tasks at the revision in [the experiment file](experiments/discovery.toml) and builds a local Docker grading image. `check` grades a broken pagination project and its reference solution. Expect 0.6333 and 1.0000.
+
+To use Dud instead of Docker, use these commands. The VM needs vfkit on macOS or KVM and Firecracker on Linux. The first boot may fetch the guest image and packages.
+
+```sh
+uv run --extra dud lab prepare --grader dud
+uv run --extra dud lab check --grader dud
+```
+
+The **agent executor** and **grader** are independent. The agent normally uses termish and sandboxed Python. Add `--executor dud` for a real Bash guest. Use `uv run --extra dud` whenever either component needs Dud. Grading always uses a separate disposable environment with networking disabled. No model runs occur in CI.
+
+## Try the discovery pilot
+
+Only `lab run` makes model requests. Set `OPENAI_API_KEY` for Luna or `ANTHROPIC_API_KEY` for Haiku in the shell. The lab sends public task files and, in the discovery conditions, prior model outputs to the selected provider. Keep private content out of experimental workspaces.
+
+```sh
+uv run lab run runs/luna --model luna --families E2-LS3 E6-LS4 --limit 2 \
+  --conditions isolated guided shared catalog
+uv run lab report runs/luna
+
+uv run lab run runs/haiku --model haiku \
+  --families E2-LS3 E6-LS4 --limit 2 --conditions isolated guided shared catalog
+uv run lab report runs/haiku
+```
+
+To grade locally with Dud, use `uv run --extra dud lab run` and add `--grader dud` to both runs. Luna uses OpenAI Responses with `gpt-6-luna`. Haiku uses `claude-haiku-5-5`. Use a new directory for each model, executor or family selection.
+
+The two-family example makes six history runs, two catalog runs and eight evaluation runs per model. Each agent run can make up to 15 model requests by default. For a smaller check use `--conditions isolated --limit 1`. For history alone use `--history-only`. Without filters, all four families run with the isolated and guided conditions. Explicitly select all four conditions for the 64-run experiment.
+
+### What changes between conditions?
+
+| Condition | Visible to the new agent |
+| --- | --- |
+| isolated | The task's starter project |
+| shared | Also a plain list of earlier session IDs |
+| catalog | Also a short agent-written description for each ID |
+| guided | Also a pointer to the three related prior sessions |
+
+Each learning task (T1–T3) starts independently. Retain partial work, too. Generate descriptions in shuffled batches of three from filenames, initial requests and final replies. The author never sees evaluation tasks or grades. Earlier files and agex runs are restored into a fresh store per trial. Agents can search `catalog.txt` and inspect code and traces with `ws-git`. No evaluated session can see another evaluation's output.
+
+Evaluate T4 (changed context) across the selected families before T5 (adversarial case) and T6 (composition). `--limit` counts evaluation tasks. Conditions rotate per task. The task families cover pagination, key alignment, record reconciliation and meeting scheduling. These are **adapted experiments**, unsuitable for direct leaderboard comparison.
+
+### Cost, resume and inspection
+
+The default budget is USD 5 per directory. Set `--budget` when starting a run. A ledger reserves the cost of a full context at high rates before each call, then adjusts using returned usage. This can stop a run well before the budget, particularly below $1.12 for Haiku. Unreported usage keeps the reservation. Estimates use [OpenAI](https://developers.openai.com/api/docs/models/gpt-6-luna) and [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing) standard API rates, including conservative cache-write estimates. Check rates before running large batches.
+
+Repeat a command to skip completed runs and grade any saved submissions still awaiting a score. You can add conditions and increase the evaluation limit on the same frozen corpus. A process killed mid-task can repeat that task. A recorded provider error stops the experiment to avoid silently retrying it.
+
+- `lab report DIRECTORY` prints paired comparisons and writes `results.jsonl`. A session ID in a tool argument indicates interest, not proof that a prior solution helped.
+- Each trial saves `request.json`, `trace.json`, `tree.tar`, `result.json` and, where applicable, `grade.json`. Inspect them locally. Never execute generated submissions on the host.
+- `lab rescore DIRECTORY` runs saved submissions through the grader again without calling a model. It preserves the original and writes `rescore.json`.
+- Keep artifacts under ignored `runs/`. Publish only reviewed summaries. Upstream tasks stay in ignored `.data/`.
+
+### Differences from upstream
+
+The lab removes family IDs from headings and omits Dockerfiles, hidden tests and reference solutions from the worker tree. Locally, the adapter provides a fallback for missing `__file__` and resolves mock API dataclass annotations eagerly. The data tasks receive pandas 2.2.3. The grader runs the pinned test scripts with their Python dependencies preinstalled, skipping their network install step. It records both outcome and process checks. A task can produce correct output yet fail an implementation-specific check. A model that runs out of steps may still have written a passing project.
+
+In an initial check, the unmodified cursor pagination starter (E2-LS3-T2) threw before its verifier emitted a score. Missing reports are surfaced as errors. The lab does not silently count them as failed checks.

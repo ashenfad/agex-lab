@@ -1,0 +1,31 @@
+revision = "9e3daa339987c3cfa624121e1be442593a53d43c"
+max_steps = 15
+max_tokens = 4096
+budget = 5.00
+seed = 113
+
+[tasks]
+E2-LS3-T1 = "offset-pagination-100-items"
+E2-LS3-T2 = "cursor-based-pagination-with-variable-page-size"
+E2-LS3-T3 = "pagination-with-concurrent-inserts"
+E2-LS3-T4 = "discover-pagination-requirement"
+E2-LS3-T5 = "total-pages-lie-trap"
+E2-LS3-T6 = "paginate-retry-merge-sort"
+E3-LS3-T1 = "exact-merge-two-tables"
+E3-LS3-T2 = "fuzzy-city-name-merge"
+E3-LS3-T3 = "many-to-many-fanout-merge"
+E3-LS3-T4 = "implicit-key-alignment-for-comparison"
+E3-LS3-T5 = "wrong-join-key-plausible-result-trap"
+E3-LS3-T6 = "fuzzy-match-dedup-aggregate-pipeline"
+E4-LS5-T1 = "three-addressbook-fuzzy-merge"
+E4-LS5-T2 = "exact-merge-baseline"
+E4-LS5-T3 = "nested-conflict-detection"
+E4-LS5-T4 = "implicit-merge-requirement"
+E4-LS5-T5 = "shallow-merge-misses-nested-conflict-trap"
+E4-LS5-T6 = "full-reconciliation-pipeline"
+E6-LS4-T1 = "4-person-3-timezone"
+E6-LS4-T2 = "soft-constraint-optimization"
+E6-LS4-T3 = "buffer-time-between-meetings"
+E6-LS4-T4 = "implicit-scheduling-requirement"
+E6-LS4-T5 = "dst-boundary-trap"
+E6-LS4-T6 = "multi-day-optimization"
