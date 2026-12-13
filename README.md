@@ -4,6 +4,26 @@ Can a fresh agent do better if it can find related work in other sessions? This 
 
 The [first pilot](reports/discovery-pilot.md) compares Luna and Haiku on pagination and meeting scheduling for about $0.17 in estimated model costs.
 
+## Round 4 · The commons
+
+The [commons study](reports/commons.md) asks what agents choose to share, how they find useful work and whether they run it. It uses synthetic inputs, local nontainer workspaces, GPT-6 Luna and Claude Haiku 5.5. No benchmark download or VM is needed. Set `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` before live runs. All commands below except `report` and `uv sync` can send synthetic task data and prior agent work to the providers and incur charges.
+
+```sh
+uv sync --locked
+uv run python -m agex_lab.commons runs/round4 produce --workers 2
+uv run python -m agex_lab.commons runs/round4 find --workers 4
+# Only if the producers created no listings
+uv run python -m agex_lab.commons_review runs/round4 --workers 4
+uv run python -m agex_lab.commons runs/round4 reuse --workers 4
+# Optional matched follow-up teaching how to use a script or module
+uv run python -m agex_lab.commons_tip runs/round4 --workers 4
+uv run python -m agex_lab.commons runs/round4 report
+```
+
+Keep the same output directory across stages. Use a new directory for an independent run. The shared ledger stops starting requests when settled estimated spend reaches USD 1. In-flight calls may still finish. The separate USD 4.80 reservation ceiling allows up to four concurrent worst-case context holds. Missing usage leaves the reservation outstanding. The live stages skip completed trials and reject changed protocols or producer snapshots.
+
+The offline report regrades saved outputs and writes `results.jsonl`. Its directory, filesystem, grep and truncation columns count trials. The filesystem count includes byte reads during scans. Inspect the per-turn `trace.json`, `events.json` when present, and `tree.tar` to check actual use. The generated workspaces and conversations stay under the ignored `runs/` directory.
+
 ## Round 3 · Returning to a changed workspace
 
 The [returning-session study](reports/returning-sessions.md) asks whether a short update helps agents use resources that appeared while they were away. Everything runs in agex-lab with synthetic data. No benchmark download, VM, inbox daemon or SDK changes are needed.
@@ -105,7 +125,7 @@ The **agent executor** and **grader** are independent. The agent normally uses t
 
 ## Try the discovery pilot
 
-Only `lab run`, `lab interfaces`, `lab returning` and `lab mounted-pointer` make model requests. Set `OPENAI_API_KEY` for Luna or `ANTHROPIC_API_KEY` for Haiku in the shell. The lab sends public task files and, in the discovery conditions, prior model outputs to the selected provider. Keep private content out of experimental workspaces.
+The `lab run`, `lab interfaces`, `lab returning` and `lab mounted-pointer` commands make model requests, as do the Round 4 live stages. Set `OPENAI_API_KEY` for Luna or `ANTHROPIC_API_KEY` for Haiku in the shell. The lab sends public task files and, in the discovery conditions, prior model outputs to the selected provider. Keep private content out of experimental workspaces.
 
 ```sh
 uv run lab run runs/luna --model luna --families E2-LS3 E6-LS4 --limit 2 \
