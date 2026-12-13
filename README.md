@@ -4,6 +4,22 @@ Can a fresh agent do better if it can find related work in other sessions? This 
 
 The [first pilot](reports/discovery-pilot.md) compares Luna and Haiku on pagination and meeting scheduling for about $0.17 in estimated model costs.
 
+## Round 9 · Choosing a source and reusing a library
+
+The [source and reuse study](reports/source-and-reuse.md) asks which calendar a returning planner trusts when two listings disagree, and whether more complex calendar and game tasks prompt agents to adopt existing libraries.
+
+## Round 8 · An evolving ecosystem
+
+The [Cedar study](reports/evolving-ecosystem.md) follows two sets of agents as they build overlapping apps, curate a directory and return after a calendar policy changes. It measures voluntary reuse and tests whether change notices help a returning agent apply revised rules.
+
+## Round 7 · Shell and Python ergonomics
+
+The [matched comparison](reports/ergonomics.md) measures friction across four models with local editable builds of Termish, Sandtrap and nontainer. It includes an offline report and instructions for repeating the live trials.
+
+## Round 6 · Local SDK integration
+
+The [integration report](reports/commons-integration.md) covers the local editable install, offline replay and matched discovery and vendoring tasks. It includes commands for repeating the study without replacing the original environment.
+
 ## Round 5 · Discovery and vendoring
 
 The [discovery and vendoring study](reports/commons-discovery.md) compares self-identifying descriptions, a generated index and `ws-commons`. It also compares hand copying with a lab-only `ws-lib` command over two versions of three Python packages.
