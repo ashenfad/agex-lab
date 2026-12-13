@@ -22,6 +22,7 @@ Live runs send tasks and workspace material to model providers and can incur cha
 
 | Round | Study |
 | --- | --- |
+| 16 | [An upstream calendar fix and returning consumers](reports/upstream.md) |
 | 15 | [Advertising work versus packaging libraries](reports/advertising.md) |
 | 14 | [Authoring shared libraries and opening the commons](reports/authoring.md) |
 | 13 | [Studio skills and primers on the editable stack](reports/skill-recheck.md) |
