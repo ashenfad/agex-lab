@@ -15,6 +15,7 @@ from .evolution_report import provenance, subtree
 from .interfaces import freeze
 from .pilot import load, restore_files
 from .primer_report import usage
+from .runner import export_tree
 
 
 def replay(case, tree, sample):
@@ -162,6 +163,58 @@ def author(case, tree):
     return row
 
 
+# Diagnostic only. All four project notes identified app.py. Keep the adapter
+# identical for a copied module and an installed package.
+ADAPTERS = {
+    "calendar": """for team in data["teams"]:
+    starts = solve(team)
+    out.append([len(starts), min(starts) if starts else None])
+""",
+    "game": """for level in data["levels"]:
+    turns = solve(level)
+    out.append([turns, 0 <= turns <= level["limit"]])
+""",
+    "expense": """totals = {}
+for bill in data["bills"]:
+    for person, share in zip(bill["people"], solve(bill)):
+        totals[person] = totals.get(person, 0) + share
+out = sorted(totals.items())
+""",
+}
+
+
+def scripted(case, source, score):
+    """Could a consumer use the advertised solve(case) unchanged?"""
+    if case == "one-off" or len(score["offers"]) != 1:
+        return None
+    name = score["offers"][0]
+    with workspace({SOURCE: (source, None)}, {}) as (ws, view, _):
+        if score["note_only"]:
+            if b"app.py" not in source[f"shared/{name}/ABOUT.md"]:
+                return None
+            ok = ws.terminal(f"ws-git show {SOURCE}:app.py > prior.py")
+            module = "prior"
+        else:
+            if not name.isidentifier():
+                return None
+            ok = ws.terminal(f"ws-lib install {name}")
+            module = "libs." + name
+        if not ok:
+            return False
+        ws.files.write(
+            "app.py",
+            f"""import json
+from {module} import solve
+data = json.load(open("input.json"))
+out = []
+{ADAPTERS[case]}
+json.dump(out, open("answer.json", "w"))
+""",
+        )
+        files = export_tree(ws, [*view.mounts, f"{ws.root}/libs"])
+    return all(replay(case, files, i) for i in range(3))
+
+
 def audit(base):
     freeze(base / "manifest.json", manifest())
     ledger = load(base / "ledger.json")
@@ -176,6 +229,7 @@ def audit(base):
             model, case, arm, *parent = job
             if stage == "author":
                 score = author(case, tree)
+                score["scripted"] = scripted(case, tree, score)
             else:
                 kw, _ = prepare(base, job)
                 score = consumer(

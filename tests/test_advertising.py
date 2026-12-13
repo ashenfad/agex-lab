@@ -137,3 +137,8 @@ if __name__=="__main__":
     grade = report.author("game", tree)
     assert grade["passed"] and grade["note_only"] and grade["mentions_file"]
     assert not grade["exposure"] and not grade["pin"]
+    assert report.scripted("game", tree, grade)
+    tree["shared/puzzle/__init__.py"] = reuse.MAZE_CODE.encode() + b"\nsolve = distance"
+    assert report.scripted("game", tree, report.author("game", tree))
+    tree["shared/puzzle/__init__.py"] = b"def solve(case): return -1"
+    assert not report.scripted("game", tree, report.author("game", tree))
