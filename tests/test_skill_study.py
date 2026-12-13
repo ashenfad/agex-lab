@@ -6,7 +6,7 @@ from importlib.util import find_spec
 import pytest
 
 from agex_lab.skill_catalog import LABELS, relabel, trials
-from agex_lab.skill_report import evidence, grade
+from agex_lab.skill_report import evidence, grade, timing
 from agex_lab.skill_study import (
     ARMS,
     CASES,
@@ -116,3 +116,24 @@ def test_replay_checks_settings_command_and_guide_mount():
         grade("edit", {"cron/scan.cron": SEED.encode()}, {"live_tables": []})
         == "inactive or wrong time"
     )
+
+
+@pytest.mark.parametrize("weekday", [False, True])
+@pytest.mark.parametrize(
+    ("expression", "zone", "expected"),
+    [
+        ("0 9 * *", "UTC", True),
+        ("0 9 * 1", "UTC", False),
+        ("0 10 * *", "Europe/Berlin", False),
+        ("0 9,10 * *", "UTC", False),
+    ],
+)
+def test_recurrence_across_months_and_dst(weekday, expression, zone, expected):
+    from nontainer.schedule_specs import parse_schedule
+
+    days = "1-5" if weekday else "*"
+    body = f"# tz={zone}\n{expression} {days}  echo ok\n"
+    spec = parse_schedule("trial", body.encode(), "author")
+    # The locked SDK has next_after. It agrees with next_nominal on these
+    # unbounded expressions without a start date or cutoff.
+    assert timing(spec.next_after, weekday) is expected
