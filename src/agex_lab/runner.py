@@ -69,10 +69,10 @@ class Meter:
         )
         save(self.path, self.calls)
 
-    def settle(self, usage):
+    def settle(self, usage, *, index=-1):
         if usage is None or not usage.input_tokens:
             return
-        self.calls[-1].update(
+        self.calls[index].update(
             **asdict(usage),
             reserved=False,
             usd=price(
@@ -105,9 +105,13 @@ class Live(PydanticAIProvider):
             raise
 
 
-def export_tree(ws) -> Tree:
+def export_tree(ws, mounts=()) -> Tree:
     output = {}
     for path in ws.files.list(ROOT, recursive=True):
+        # Mounted inputs are external to the submission. Avoid reading them
+        # during export, including when measuring reads by the worker.
+        if any(path == root or path.startswith(root + "/") for root in mounts):
+            continue
         name = path.removeprefix(ROOT + "/")
         if "__pycache__" in name.split("/") or name == "catalog.txt":
             continue
@@ -125,6 +129,11 @@ def populate(ws, tree: Tree):
 
 def restore(store, history):
     for name, (tree, run) in history.items():
+        if run is None:
+            with store.open(name, root=ROOT) as prior:
+                populate(prior, tree)
+                prior.commit()
+            continue
         with (
             store.open(name, root=ROOT) as prior,
             prior.turn(run["run_id"], harness="agex") as turn,
@@ -143,8 +152,10 @@ def solve(
     history=None,
     catalog="",
     hints=(),
+    directory=None,
+    primer=PRIMER,
+    mounts=None,
 ):
-    primer = PRIMER
     factory = None
     python = PythonConfig()
     if executor == "local" and "requirements.txt" in tree:
@@ -164,11 +175,14 @@ def solve(
     with closing(Store(memory=True, traces={"agex": AgexTraces()})) as store:
         restore(store, history or {})
         with store.open(
-            "current", root=ROOT, executor_factory=factory, python=python
+            "current", root=ROOT, executor_factory=factory, python=python, mounts=mounts
         ) as ws:
             populate(ws, tree)
             register_wsgit(ws)
-            if history:
+            if directory is not None:
+                directory.register(ws)
+                primer += "\n" + directory.primer
+            elif history:
                 ws.files.write("catalog.txt", catalog)
                 primer += "\n" + HISTORY
                 if hints:
@@ -198,4 +212,4 @@ def solve(
                     ],
                     "provider_error": getattr(provider, "failure", None),
                 }
-                return result, dump_run(run), export_tree(ws)
+                return result, dump_run(run), export_tree(ws, mounts or ())

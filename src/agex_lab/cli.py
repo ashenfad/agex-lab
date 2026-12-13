@@ -1,4 +1,4 @@
-"""Local experiment CLI. Only 'run' can contact a model."""
+"""Local experiment CLI. Live experiments are opt-in. Reports never contact a model."""
 
 import argparse
 import fcntl
@@ -115,6 +115,55 @@ def parser():
                 "--limit", type=int, help="Maximum number of distinct evaluation tasks"
             )
             cmd.add_argument("--history-only", action="store_true")
+    from .interfaces import ARMS, SIZES, SUITES, TRANSFER
+    from .scenarios import CASES
+
+    exp = cmds.add_parser("interfaces", help="Run the Round 2 discovery comparison")
+    exp.add_argument("directory", type=Path)
+    exp.add_argument("--budget", type=float, default=5.0)
+    exp.add_argument("--workers", type=int, choices=(1, 2, 3), default=1)
+    exp.add_argument("--suites", choices=SUITES, nargs="+", default=["find", "apply"])
+    exp.add_argument("--sizes", choices=SIZES, type=int, nargs="+", default=SIZES)
+    exp.add_argument("--apply-size", choices=SIZES, type=int, default=40)
+    exp.add_argument("--models", choices=MODELS, nargs="+", default=list(MODELS))
+    exp.add_argument("--arms", choices=ARMS, nargs="+", default=ARMS)
+    exp.add_argument("--cases", choices=[*CASES, *TRANSFER], nargs="+")
+    exp.add_argument("--grader", choices=["docker", "dud"], default="docker")
+    for model in MODELS:
+        exp.add_argument("--" + model + "-history", type=Path)
+    stats = cmds.add_parser(
+        "interface-report", help="Summarize Round 2 trials without model calls"
+    )
+    stats.add_argument("directory", type=Path)
+    stats.add_argument(
+        "--rescore-native",
+        action="store_true",
+        help="Recheck saved native answers against the current keys and use them in this report",
+    )
+    study = cmds.add_parser(
+        "returning", help="Run the three-phase returning-session study"
+    )
+    study.add_argument("directory", type=Path)
+    study.add_argument("--models", choices=MODELS, nargs="+", default=list(MODELS))
+    study.add_argument(
+        "--author", choices=MODELS, help="Single curator, defaults to the first model"
+    )
+    study.add_argument("--workers", type=int, choices=(1, 2, 3), default=1)
+    study.add_argument("--budget", type=float, default=4.4)
+    study.add_argument("--setup-only", action="store_true")
+    cmds.add_parser("returning-report").add_argument("directory", type=Path)
+    for name in ("mounted-pointer", "mounted-report"):
+        cmd = cmds.add_parser(
+            name,
+            help="Rerun the Round 3 pointer"
+            if name == "mounted-pointer"
+            else "Compare mounted and original pointers offline",
+        )
+        cmd.add_argument("source", type=Path, help="Original returning study")
+        cmd.add_argument("directory", type=Path, help="Separate mounted run")
+        if name == "mounted-pointer":
+            cmd.add_argument("--workers", type=int, choices=(1, 2, 3), default=1)
+            cmd.add_argument("--budget", type=float, default=3.90)
     return p
 
 
@@ -126,7 +175,47 @@ def main():
         raise SystemExit(str(exc)) from exc
 
 
+def check_backends(grader, executor="local"):
+    if grader == "docker":
+        subprocess.run(
+            ["docker", "image", "inspect", bench.IMAGE],
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+    if "dud" in (executor, grader):
+        from importlib.util import find_spec
+
+        if not find_spec("dud"):
+            raise RuntimeError("Dud requires uv run --extra dud lab ...")
+
+
 def dispatch(args):
+    if args.command == "mounted-pointer":
+        from .mounted import run as mounted
+
+        return mounted(args)
+    if args.command == "mounted-report":
+        from .mounted_report import summarize
+
+        return summarize(args.source, args.directory)
+    if args.command == "returning":
+        from .returning import run as returning
+
+        return returning(args)
+    if args.command == "returning-report":
+        from .returning_report import summarize
+
+        return summarize(args.directory)
+    if args.command == "interfaces":
+        from .interfaces import run as compare
+
+        if "transfer" in args.suites:
+            check_backends(args.grader)
+        return compare(args)
+    if args.command == "interface-report":
+        from .report import summarize
+
+        return summarize(args.directory, rescore_native=args.rescore_native)
     if args.command == "report":
         return report(args.directory)
     if args.command == "rescore":
@@ -175,17 +264,7 @@ def dispatch(args):
         config["tasks"] = {
             k: v for k, v in config["tasks"].items() if k[:-3] in args.families
         }
-    if args.grader == "docker":
-        subprocess.run(
-            ["docker", "image", "inspect", bench.IMAGE],
-            check=True,
-            stdout=subprocess.DEVNULL,
-        )
-    if "dud" in (args.executor, args.grader):
-        from importlib.util import find_spec
-
-        if not find_spec("dud"):
-            raise RuntimeError("Dud requires uv run --extra dud lab ...")
+    check_backends(args.grader, args.executor)
     args.directory.mkdir(exist_ok=True, parents=True)
     with (args.directory / ".lock").open("w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
