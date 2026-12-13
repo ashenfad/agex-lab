@@ -96,7 +96,15 @@ def test_skill_read_needs_output_and_control_preserves_input():
     find_spec("nontainer_studio") is None, reason="Round 12 Studio environment"
 )
 def test_replay_checks_settings_command_and_guide_mount():
-    with studio(arm="both") as session:
+    from unittest.mock import patch
+
+    from nontainer_studio.prompts import STUDIO_PRIMER
+
+    from agex_lab import skill_study
+    from agex_lab.skill_recheck import ROUTING
+
+    anchor = ROUTING if ROUTING in STUDIO_PRIMER else OLD
+    with patch.object(skill_study, "OLD", anchor), studio(arm="both") as session:
         doc = snapshot(session)
         assert NEW in doc["system"]
         assert "ws-app-cron" in doc["guides"]["building-apps"]
