@@ -4,6 +4,10 @@ Can a fresh agent do better if it can find related work in other sessions? This 
 
 The [first pilot](reports/discovery-pilot.md) compares Luna and Haiku on pagination and meeting scheduling for about $0.17 in estimated model costs.
 
+## Round 10 · Teaching library reuse
+
+The [primer comparison](reports/reuse-primer.md) tests three ways to introduce the commons to Luna, Haiku, Sonnet and Sol. It measures useful dependencies, behavior when a library disagrees with the task, and unnecessary searches on a one-line task.
+
 ## Round 9 · Choosing a source and reusing a library
 
 The [source and reuse study](reports/source-and-reuse.md) asks which calendar a returning planner trusts when two listings disagree, and whether more complex calendar and game tasks prompt agents to adopt existing libraries.
