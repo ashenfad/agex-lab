@@ -4,6 +4,10 @@ Can a fresh agent do better if it can find related work in other sessions? This 
 
 The [first pilot](reports/discovery-pilot.md) compares Luna and Haiku on pagination and meeting scheduling for about $0.17 in estimated model costs.
 
+## Round 7 · Shell and Python ergonomics
+
+The [matched comparison](reports/ergonomics.md) measures friction across four models with local editable builds of Termish, Sandtrap and nontainer. It includes an offline report and instructions for repeating the live trials.
+
 ## Round 6 · Local SDK integration
 
 The [integration report](reports/commons-integration.md) covers the local editable install, offline replay and matched discovery and vendoring tasks. It includes commands for repeating the study without replacing the original environment.

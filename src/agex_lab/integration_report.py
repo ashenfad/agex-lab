@@ -35,7 +35,10 @@ def audit(base, stage, job):
         checked = grade_native(CASES[case], expected, True, trace, tree)
     else:
         checked = grade(stage, job, tree)
-    if checked != score and load(base / "manifest.json")["study"] == "integration":
+    if checked != score and load(base / "manifest.json")["study"] in {
+        "integration",
+        "ergonomics",
+    }:
         raise ValueError(f"Grade mismatch in {folder}")
     parts = [p for m in trace["messages"] for p in m["parts"]]
     errors = [p["content"] for p in parts if p["kind"] == "tool_result"]
