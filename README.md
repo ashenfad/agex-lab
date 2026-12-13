@@ -4,6 +4,21 @@ Can a fresh agent do better if it can find related work in other sessions? This 
 
 The [first pilot](reports/discovery-pilot.md) compares Luna and Haiku on pagination and meeting scheduling for about $0.17 in estimated model costs.
 
+## Round 5 · Discovery and vendoring
+
+The [discovery and vendoring study](reports/commons-discovery.md) compares self-identifying descriptions, a generated index and `ws-commons`. It also compares hand copying with a lab-only `ws-lib` command over two versions of three Python packages.
+
+Use the completed Round 4 filesystem trials as the first directory and a separate output directory as the second. Keep the same locked dependencies. The three live stages use Luna and Haiku, require `OPENAI_API_KEY` and `ANTHROPIC_API_KEY`, and can send synthetic workspaces and prior model output to those providers. They share Round 4's spending rules with a fresh ledger. The update stage requires the install runs.
+
+```sh
+uv run python -m agex_lab.discovery runs/round4 runs/round5 find --workers 4
+uv run python -m agex_lab.discovery runs/round4 runs/round5 install --workers 4
+uv run python -m agex_lab.discovery runs/round4 runs/round5 update --workers 4
+uv run python -m agex_lab.discovery runs/round4 runs/round5 report
+```
+
+Only the last command runs offline. It verifies the saved baseline, regrades complete matched discovery sets, runs the saved consumer scripts in disposable nontainer sandboxes and writes `results.jsonl` to the new directory. The `commons` rows are historical. Exclude them when computing new spending. Keep run artifacts local.
+
 ## Round 4 · The commons
 
 The [commons study](reports/commons.md) asks what agents choose to share, how they find useful work and whether they run it. It uses synthetic inputs, local nontainer workspaces, GPT-6 Luna and Claude Haiku 5.5. No benchmark download or VM is needed. Set `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` before live runs. All commands below except `report` and `uv sync` can send synthetic task data and prior agent work to the providers and incur charges.
@@ -125,7 +140,7 @@ The **agent executor** and **grader** are independent. The agent normally uses t
 
 ## Try the discovery pilot
 
-The `lab run`, `lab interfaces`, `lab returning` and `lab mounted-pointer` commands make model requests, as do the Round 4 live stages. Set `OPENAI_API_KEY` for Luna or `ANTHROPIC_API_KEY` for Haiku in the shell. The lab sends public task files and, in the discovery conditions, prior model outputs to the selected provider. Keep private content out of experimental workspaces.
+The `lab run`, `lab interfaces`, `lab returning` and `lab mounted-pointer` commands make model requests, as do the Round 4 and Round 5 live stages. Set `OPENAI_API_KEY` for Luna or `ANTHROPIC_API_KEY` for Haiku in the shell. The lab sends public task files and, in the discovery conditions, prior model outputs to the selected provider. Keep private content out of experimental workspaces.
 
 ```sh
 uv run lab run runs/luna --model luna --families E2-LS3 E6-LS4 --limit 2 \
