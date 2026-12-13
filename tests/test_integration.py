@@ -28,6 +28,26 @@ def test_real_commands_work_with_independent_grader(tmp_path):
         rows = json.loads(ws.terminal("ws-commons search postage --json").stdout)
         assert rows[0]["name"] == "postage"
         assert ws.terminal("ws-lib install postage")
-        tree = export_tree(ws, kw["mounts"])
+        tree = export_tree(ws, [*kw["mounts"], f"{ROOT}/libs"])
         assert grade("install", job, tree)["pinned"]
         assert all(not path.startswith("commons/") for path in tree)
+
+
+def test_sdk_metadata_does_not_replace_source_or_revision():
+    from agex_lab.discovery import revision
+    from agex_lab.vendor_trial import LOCK, Vendor
+
+    job = ("luna", "postage", "managed")
+    source, files = Vendor("install", "managed").catalog["postage"]
+    digest = revision(files)
+
+    def pinned(sid, content):
+        lock = (
+            f'[libraries.postage]\nsource="{sid}"\nrevision="{content}"\n'
+            'version="1.0.0"\ncommit="abc"\n'
+        )
+        return grade("install", job, {LOCK: lock.encode()})["pinned"]
+
+    assert pinned(source, digest)
+    assert not pinned("other:shared/postage", digest)
+    assert not pinned(source, "0" * 64)
