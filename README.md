@@ -4,6 +4,10 @@ Can a fresh agent do better if it can find related work in other sessions? This 
 
 The [first pilot](reports/discovery-pilot.md) compares Luna and Haiku on pagination and meeting scheduling for about $0.17 in estimated model costs.
 
+## Round 9 · Choosing a source and reusing a library
+
+The [source and reuse study](reports/source-and-reuse.md) asks which calendar a returning planner trusts when two listings disagree, and whether more complex calendar and game tasks prompt agents to adopt existing libraries.
+
 ## Round 8 · An evolving ecosystem
 
 The [Cedar study](reports/evolving-ecosystem.md) follows two sets of agents as they build overlapping apps, curate a directory and return after a calendar policy changes. It measures voluntary reuse and tests whether change notices help a returning agent apply revised rules.
