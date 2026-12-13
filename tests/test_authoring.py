@@ -121,3 +121,53 @@ def test_explicit_consumer_controls():
         assert trial.request(case, "guided") == first | {
             "primer": first["primer"] + "\n" + trial.GUIDE
         }
+
+
+@pytest.mark.parametrize(
+    ("filename", "header", "requirement"),
+    [
+        (
+            "pyproject.toml",
+            '[project]\nname = "slotkit"\nversion = "1.2.0"\n',
+            (
+                'dependencies = ["timezones>=1,<2"]\n\n[tool.nontainer.sources]\n'
+                'timezones = "calendar:shared/timezones"\n'
+            ),
+        ),
+        (
+            "commons.toml",
+            'name = "slotkit"\nkind = "python"\nversion = "1.2.0"\n',
+            '\n[dependencies]\ntimezones = {source = "calendar:shared/timezones", version = ">=1,<2"}\n',
+        ),
+    ],
+)
+def test_calendar_manifest_controls(filename, header, requirement):
+    """Keep the maintenance fixtures out of the unversioned authoring prompts."""
+    require_projection()
+    pytest.importorskip("nontainer.commons_metadata")
+    from agex_lab.authoring import install, replay
+    from agex_lab.connected import workspace
+
+    files = reuse.package("calendar")
+    files["shared/slotkit/__init__.py"] = b"from .core import available as solve"
+    path = "shared/slotkit/" + filename
+    files[path] = header.encode()
+    local = install("slotkit", files)
+    assert local and replay(local, "calendar", 1, "libs.slotkit")
+
+    files[path] = (header + requirement).encode()
+    with workspace({"provider": (files, None)}, local) as (ws, _, _):
+        info = json.loads(ws.terminal("ws-commons info slotkit --json").stdout)
+        assert info["version"] == "1.2.0"
+        assert info["requirements"] == [
+            {
+                "name": "timezones",
+                "source": "calendar:shared/timezones",
+                "version": ">=1,<2",
+            }
+        ]
+        row = json.loads(ws.terminal("ws-lib outdated --jsonl").stdout)
+        assert row["status"] == "unsupported-requirements"
+        assert not ws.terminal("ws-lib update slotkit")
+        assert ws.files.get("ws-libs.toml") == local["ws-libs.toml"]
+        assert ws.files.get("vendor/slotkit/" + filename) == header.encode()
