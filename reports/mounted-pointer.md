@@ -46,4 +46,4 @@ A local path looks promising for subscriptions. The league example suggests a br
 
 All 24 turns completed. Offline regrading reproduced all 24 outcomes. The completed run used one worker, 99 requests and an estimated $0.03511, with no outstanding reservations. A separate initial launch had three connection timeouts before any tool actions or reported usage. Those attempts are excluded from that estimate. We allowed 30 seconds to connect for the rerun.
 
-The [reproduction instructions](../README.md#mounted-changelog-follow-up) use separate local output directories. The offline comparison writes paired results to `runs/round3-mounted/results.jsonl`. Raw conversations and run artifacts stay out of Git.
+The [reproduction instructions](early-studies.md#mounted-changelog-follow-up) use separate local output directories. The offline comparison writes paired results to `runs/round3-mounted/results.jsonl`. Raw conversations and run artifacts stay out of Git.

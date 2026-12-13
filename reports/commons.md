@@ -85,4 +85,4 @@ Keep a compact directory alongside ordinary files in the lab. Try a project wher
 
 ## Accounting
 
-[Local reproduction](../README.md#round-4--the-commons) uses 192 turns including both exploratory follow-ups. All grades reproduced offline. Five turns reached their call limit. Luna made 408 provider requests (estimated $0.10843) and Haiku made 387 ($0.22507). All 795 reservations settled for an estimated **$0.33350**. Costs use the lab's existing token estimates and exclude local compute. There was one observation per matched discovery condition. Small differences may disappear on repetition.
+[Local reproduction](early-studies.md#round-4--the-commons) uses 192 turns including both exploratory follow-ups. All grades reproduced offline. Five turns reached their call limit. Luna made 408 provider requests (estimated $0.10843) and Haiku made 387 ($0.22507). All 795 reservations settled for an estimated **$0.33350**. Costs use the lab's existing token estimates and exclude local compute. There was one observation per matched discovery condition. Small differences may disappear on repetition.

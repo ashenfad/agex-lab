@@ -66,4 +66,4 @@ Before choosing between subscriptions and a refreshed overview, test a larger ca
 
 Six opening turns, one curator turn and 120 follow-ups used 485 requests for an estimated **$0.17984**, including $0.00673 for setup. Luna used 253 requests ($0.04020) and Haiku used 232 ($0.13965). Totals use unrounded ledger values and exclude local compute. All reservations settled. Rechecking the saved artifacts reproduced all 127 grades.
 
-Use the [Round 3 commands](../README.md#round-3--returning-to-a-changed-workspace) to run a new comparison. The original local run used `runs/round3` with three workers and the default model order. Its `publication.json` holds the exact two texts and `results.jsonl` holds the individual outcomes. The repository excludes these generated artifacts.
+Use the [Round 3 commands](early-studies.md#round-3--returning-to-a-changed-workspace) to run a new comparison. The original local run used `runs/round3` with three workers and the default model order. Its `publication.json` holds the exact two texts and `results.jsonl` holds the individual outcomes. The repository excludes these generated artifacts.
