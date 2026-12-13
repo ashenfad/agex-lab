@@ -2,6 +2,8 @@
 
 **A short overview of what exists helped Luna find resources that a list of changes left out.** On 12 paired tasks requiring outside information, the overview produced 12 correct files, the digest 10, and a changelog pointer 9. Silence also produced 9. Haiku already solved all six of its tasks under silence. This is an exploratory comparison with one observation per model, project, task and condition.
 
+A [follow-up with a read-only local changelog](mounted-pointer.md) reran the pointer condition using the same opening turns and author text. It produced 11 correct files on those 12 tasks. The original results below remain unchanged.
+
 ## How we simulated a changing ecosystem
 
 1. **Start work.** GPT-6 Luna and Claude Haiku 5.5 each opened an offsite planner, an arcade league and a travel reimbursement project. They filtered an intake file into an active register and documented it. We verified the registers and saved the six workspaces and conversations.

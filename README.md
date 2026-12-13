@@ -26,6 +26,17 @@ The full run has six opening turns, one authoring turn and 120 follow-ups. For a
 
 `returning-report` is model-free. It writes `results.jsonl` with a row per follow-up, including parent run ID, grade, actions, usage, service calls, prior file reads, changelog attempts and successful reads. A successful read records access, not proof of reuse. The frozen notices live in `publication.json`. Inspect `request.json`, `events.json`, `trace.json` and the saved tree in each trial folder for more detail. Keep these files local.
 
+### Mounted changelog follow-up
+
+The [mounted pointer comparison](reports/mounted-pointer.md) replays just the 24 pointer tasks from a completed two-model Round 3 study. The notice points to a read-only file at `subscriptions/curator/changelog.md`. Use the original study directory as input and a separate directory for the new runs.
+
+```sh
+uv run lab mounted-pointer runs/round3 runs/round3-mounted --workers 1 --budget 1.90
+uv run lab mounted-report runs/round3 runs/round3-mounted
+```
+
+Only the first command makes model requests. It has its own budget and reuses the existing conversations, workspaces and curator text. To compare saved runs offline, use the second command alone. It writes `results.jsonl` in the mounted directory and distinguishes file access from full changelog text in tool output.
+
 ## Round 2 · Comparing discovery commands
 
 The [interface study](reports/discovery-interfaces.md) compares a short list, richer metadata and ranked lexical search. These commands exist only in disposable lab workspaces. No SDK changes or embeddings are required.
@@ -94,7 +105,7 @@ The **agent executor** and **grader** are independent. The agent normally uses t
 
 ## Try the discovery pilot
 
-Only `lab run`, `lab interfaces` and `lab returning` make model requests. Set `OPENAI_API_KEY` for Luna or `ANTHROPIC_API_KEY` for Haiku in the shell. The lab sends public task files and, in the discovery conditions, prior model outputs to the selected provider. Keep private content out of experimental workspaces.
+Only `lab run`, `lab interfaces`, `lab returning` and `lab mounted-pointer` make model requests. Set `OPENAI_API_KEY` for Luna or `ANTHROPIC_API_KEY` for Haiku in the shell. The lab sends public task files and, in the discovery conditions, prior model outputs to the selected provider. Keep private content out of experimental workspaces.
 
 ```sh
 uv run lab run runs/luna --model luna --families E2-LS3 E6-LS4 --limit 2 \

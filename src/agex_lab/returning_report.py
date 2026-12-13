@@ -46,11 +46,11 @@ def access(events, resource):
     }
 
 
-def records(base):
+def records(base, *, parents=None):
     for path in sorted(base.glob("resume/*/*/*/*/result.json")):
         folder = path.parent
         _, model, project, kind, arm = folder.relative_to(base).parts
-        parent_folder = base / Job(model, "start", project).label
+        parent_folder = (parents or base) / Job(model, "start", project).label
         parent = load(parent_folder / "trace.json")["run_id"]
         if load(folder / "request.json")["parent"] != parent:
             raise ValueError(f"Unexpected parent for {folder}")

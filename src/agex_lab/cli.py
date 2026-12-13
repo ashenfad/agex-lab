@@ -152,6 +152,18 @@ def parser():
     study.add_argument("--budget", type=float, default=4.4)
     study.add_argument("--setup-only", action="store_true")
     cmds.add_parser("returning-report").add_argument("directory", type=Path)
+    for name in ("mounted-pointer", "mounted-report"):
+        cmd = cmds.add_parser(
+            name,
+            help="Rerun the Round 3 pointer"
+            if name == "mounted-pointer"
+            else "Compare mounted and original pointers offline",
+        )
+        cmd.add_argument("source", type=Path, help="Original returning study")
+        cmd.add_argument("directory", type=Path, help="Separate mounted run")
+        if name == "mounted-pointer":
+            cmd.add_argument("--workers", type=int, choices=(1, 2, 3), default=1)
+            cmd.add_argument("--budget", type=float, default=3.90)
     return p
 
 
@@ -178,6 +190,14 @@ def check_backends(grader, executor="local"):
 
 
 def dispatch(args):
+    if args.command == "mounted-pointer":
+        from .mounted import run as mounted
+
+        return mounted(args)
+    if args.command == "mounted-report":
+        from .mounted_report import summarize
+
+        return summarize(args.source, args.directory)
     if args.command == "returning":
         from .returning import run as returning
 
