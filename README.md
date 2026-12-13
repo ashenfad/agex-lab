@@ -4,6 +4,10 @@ Can a fresh agent do better if it can find related work in other sessions? This 
 
 The [first pilot](reports/discovery-pilot.md) compares Luna and Haiku on pagination and meeting scheduling for about $0.17 in estimated model costs.
 
+## Round 6 · Local SDK integration
+
+The [integration report](reports/commons-integration.md) covers the local editable install, offline replay and matched discovery and vendoring tasks. It includes commands for repeating the study without replacing the original environment.
+
 ## Round 5 · Discovery and vendoring
 
 The [discovery and vendoring study](reports/commons-discovery.md) compares self-identifying descriptions, a generated index and `ws-commons`. It also compares hand copying with a lab-only `ws-lib` command over two versions of three Python packages.
