@@ -75,7 +75,7 @@ def test_expense_oracle():
 def test_review_meter_and_audit(tmp_path, monkeypatch):
     require_projection()
     job = ("luna", "one-off", "review")
-    monkeypatch.setattr(trial, "jobs", lambda: [job])
+    monkeypatch.setattr(trial, "jobs", lambda study: [job])
     folder = tmp_path.joinpath(*job)
     folder.mkdir(parents=True)
 
@@ -107,3 +107,17 @@ def test_review_meter_and_audit(tmp_path, monkeypatch):
     (folder / "review.tar").write_bytes(b"changed")
     with pytest.raises(ValueError, match="Changed artifacts"):
         trial.audit(tmp_path)
+
+
+def test_explicit_consumer_controls():
+    demand = trial.jobs("demand")
+    guided = trial.jobs("guided")
+    assert len(demand) == len(guided) == 6
+    for (model, case, arm), second in zip(demand, guided, strict=True):
+        assert second == (model, case, "guided") and case != "one-off"
+        info = trial.request(case, "info")
+        first = trial.request(case, arm)
+        assert first == info | {"prompts": [info["prompts"][0] + trial.DEMAND]}
+        assert trial.request(case, "guided") == first | {
+            "primer": first["primer"] + "\n" + trial.GUIDE
+        }

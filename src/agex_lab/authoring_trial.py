@@ -40,13 +40,31 @@ START = """When building functionality that could help other projects, implement
 REVIEW = """Review the finished work. If any functionality could help other projects, make it a documented package in shared/ and have your project import that single implementation. Skip sharing for one-off work. Check that the original deliverable still works."""
 
 
-def jobs():
+DEMAND = (
+    " A second project needs to call solve(case) without your app or its files."
+    " Offer it as a reusable package in the commons and use that package in app.py."
+)
+GUIDE = "The workspace automatically exposes shared/NAME/ as read-only libs/NAME/ for imports. Write package files only in shared/NAME/ and never create, copy or link files in libs/."
+STUDIES = ("authoring", "demand", "guided")
+
+
+def jobs(study="authoring"):
+    if study in ("demand", "guided"):
+        return [(m, c, study) for m, c, a in jobs() if c != "one-off" and a == "info"]
+    if study != "authoring":
+        raise ValueError(study)
     rows = [(m, c, a) for m in MODELS for c in CASES for a in ARMS]
     random.Random(1401).shuffle(rows)
     return rows
 
 
 def request(case, arm):
+    if arm in ("demand", "guided"):
+        spec = request(case, "info")
+        spec["prompts"][0] += DEMAND
+        if arm == "guided":
+            spec["primer"] += "\n" + GUIDE
+        return spec
     return {
         "primer": PRIMER + "\n" + INFO + ("\n" + START if arm == "start" else ""),
         "prompts": [task(case)] + ([REVIEW] if arm == "review" else []),
@@ -54,12 +72,12 @@ def request(case, arm):
     }
 
 
-def manifest():
+def manifest(study="authoring"):
     return {
-        "study": "authoring",
-        "jobs": jobs(),
+        "study": "authoring" if study == "authoring" else "authoring-" + study,
+        "jobs": jobs(study),
         "models": MODELS,
-        "target": TARGET,
+        "target": TARGET if study == "authoring" else 0.5,
         "settings": CONFIG,
         "sdk": sdk(),
         "versions": {
@@ -158,7 +176,7 @@ def conduct(provider, case, spec, folder):
     save(folder / "result.json", turns)
 
 
-def execute(job, *, base):
+def execute(job, *, base, target):
     key = "/".join(job)
     model, case, arm = job
     folder = base / key
@@ -170,19 +188,19 @@ def execute(job, *, base):
     timeout = copy(client.timeout)
     timeout.connect = 30
     client.timeout = timeout
-    with patch.object(ergonomics, "TARGET", TARGET):
+    with patch.object(ergonomics, "TARGET", target):
         conduct(provider, case, request(case, arm), folder)
     print(
         key, len(meter.calls), round(sum(c["usd"] for c in meter.calls), 5), flush=True
     )
 
 
-def audit(base):
+def audit(base, study="authoring"):
     ledger = load(base / "ledger.json")
     if any(c["reserved"] for c in ledger):
         raise ValueError("Unsettled calls in ledger")
     rows = []
-    for model, case, arm in jobs():
+    for model, case, arm in jobs(study):
         key = f"{model}/{case}/{arm}"
         folder = base / key
         turns = load(folder / "result.json")
@@ -216,17 +234,18 @@ def audit(base):
     )
 
 
-def run(base, workers, live):
+def run(base, workers, live, study="authoring"):
     preflight()
     base.mkdir(parents=True, exist_ok=True)
     with (base / ".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        freeze(base / "manifest.json", manifest())
-        for model, case, arm in jobs():
+        spec = manifest(study)
+        freeze(base / "manifest.json", spec)
+        for model, case, arm in jobs(study):
             folder = base / model / case / arm
             folder.mkdir(parents=True, exist_ok=True)
             freeze(folder / "request.json", request(case, arm))
-        print("Preflight passed", len(jobs()), "cells", flush=True)
+        print("Preflight passed", len(jobs(study)), "cells", flush=True)
         if live:
             if (base / "ledger.json").exists():
                 for call in load(base / "ledger.json"):
@@ -238,10 +257,14 @@ def run(base, workers, live):
             with ProcessPoolExecutor(
                 max_workers=workers, mp_context=get_context("spawn")
             ) as pool:
-                list(pool.map(partial(execute, base=base), jobs()))
+                list(
+                    pool.map(
+                        partial(execute, base=base, target=spec["target"]), jobs(study)
+                    )
+                )
         if (base / "ledger.json").exists():
-            audit(base)
-        freeze(base / "manifest.json", manifest())
+            audit(base, study)
+        freeze(base / "manifest.json", manifest(study))
 
 
 if __name__ == "__main__":
@@ -249,5 +272,6 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--workers", type=int, choices=range(1, 5), default=1)
     parser.add_argument("--live", action="store_true")
+    parser.add_argument("--study", choices=STUDIES, default="authoring")
     args = parser.parse_args()
-    run(args.output.resolve(), args.workers, args.live)
+    run(args.output.resolve(), args.workers, args.live, args.study)
