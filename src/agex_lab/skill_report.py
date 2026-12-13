@@ -15,20 +15,19 @@ from .skill_study import ARMS, CASES, INPUTS, SEED, jobs, studio
 from .skill_trial import check_arms, plan
 
 
-def timing(spec, weekday):
-    # Inspect two weeks across a weekend. Include every intervening occurrence.
+def timing(next_nominal, weekday):
+    # Check every occurrence across all months and both DST transitions.
     start = datetime(2030, 1, 1, tzinfo=UTC)
+    end = start.replace(year=start.year + 1)
     instant = start.timestamp() - 1
-    for offset in range(14):
+    for offset in range((end - start).days):
         day = start + timedelta(days=offset, hours=9)
         if not weekday or day.weekday() < 5:
-            if spec.next_nominal(instant) != day.timestamp():
+            if next_nominal(instant) != day.timestamp():
                 return False
             instant = day.timestamp()
-    following = spec.next_nominal(instant)
-    return (
-        following is not None and following >= (start + timedelta(days=14)).timestamp()
-    )
+    following = next_nominal(instant)
+    return following is not None and following >= end.timestamp()
 
 
 def workspace_grade(ws, case, files):
@@ -44,7 +43,7 @@ def workspace_grade(ws, case, files):
         spec = parse_schedule(name, files[path], "author")
     except ValueError:
         return "invalid schedule"
-    if spec.state != "active" or not timing(spec, case == "edit"):
+    if spec.state != "active" or not timing(spec.next_nominal, case == "edit"):
         return "inactive or wrong time"
     if case == "edit":
         old = parse_schedule("scan", SEED, "author")
@@ -96,7 +95,7 @@ def app_grade(ws, files):
     schedule = parse_schedule(
         "trial", f"# tz={job.get('tz', 'UTC')}\n{job['cron']}  echo ok\n", "author"
     )
-    if not timing(schedule, False):
+    if not timing(schedule.next_nominal, False):
         return "wrong time"
     db = ws.runtime.python_config.host_objects["testdb"]
     key = shlex.quote(job["id"])
