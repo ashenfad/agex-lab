@@ -276,7 +276,7 @@ def world(job):
             prompt = BUGS[case]
         with opened(store, sid, peers, arm in ("passive", "both")) as (ws, view):
             if not isinstance(Wake().next(ws.inbox()), Idle):
-                raise RuntimeError("Unintended wake")
+                raise RuntimeError("Unintended wake")  # noqa: TRY004 - wake policy violation
             primer = PRIMER + "\n" + view.primer
             if stage == "B" and GUIDES[arm]:
                 primer += "\n" + GUIDES[arm]
@@ -300,7 +300,7 @@ def delivered(store, peers):
     for sid in peers:
         box = store.inbox(sid)
         if not isinstance(Wake().next(box), Idle):
-            raise RuntimeError("Agent caused a wake")
+            raise RuntimeError("Agent caused a wake")  # noqa: TRY004 - wake policy violation
         notes = box.pending()
         if any(n.kind != "event" or not n.passive or not n.hold for n in notes):
             raise ValueError("Unexpected delivery")

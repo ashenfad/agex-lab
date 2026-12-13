@@ -1,0 +1,93 @@
+import json
+
+import pytest
+
+pytest.importorskip("nontainer.commons")
+
+from agex.providers.scripted import ScriptedProvider
+from nontainer.conformance.corpus import says
+
+from agex_lab.communication import (
+    ARMS,
+    BUGS,
+    CHANGES,
+    GUIDES,
+    OWNER,
+    delivered,
+    jobs,
+    package,
+    world,
+)
+from agex_lab.communication_grade import preflight
+from agex_lab.communication_report import comparable, preview, verify
+from agex_lab.communication_trial import conduct
+
+
+def test_matrix():
+    models = {"luna", "haiku", "sonnet", "sol"}
+    assert len(jobs()) == 120
+    assert set(jobs()) == {
+        (stage, model, case, arm)
+        for stage, cases, arms in (("A", CHANGES, ARMS), ("B", BUGS, GUIDES))
+        for model in models
+        for case in cases
+        for arm in arms
+    }
+
+
+def test_hidden_controls():
+    preflight()
+
+
+@pytest.mark.parametrize("arm", ARMS)
+def test_opening_and_archive(tmp_path, arm):
+    job = ("A", "luna", "affected", arm)
+    result = conduct(job, ScriptedProvider([says("ok")]), tmp_path)
+    assert result["status"] == "completed"
+    assert not result["notes"]
+    result.update(requests=1, usd=0)
+    calls = [{"reserved": False, "usd": 0}]
+    verify(tmp_path, result, calls)
+    with pytest.raises(ValueError, match="Ledger"):
+        verify(tmp_path, result, [{"reserved": True, "usd": 0}])
+    (tmp_path / "trace.json").write_text("{}")
+    with pytest.raises(ValueError, match="Corrupt"):
+        verify(tmp_path, result, calls)
+
+
+def test_different_guidance_and_heads_only():
+    def normalize(arm, text="same"):
+        return comparable(
+            ("B", "luna", "calendar", arm),
+            {
+                "head": None,
+                "primer": text + "\n" + GUIDES[arm],
+                "system": text + "\n" + GUIDES[arm],
+            },
+            {},
+        )
+
+    assert normalize("changelog") == normalize("stewardship")
+    assert normalize("changelog", "different") != normalize("stewardship")
+
+
+def test_pins_do_not_reveal_copies_and_messages_do_not_wake():
+    with world(("B", "sol", "expense", "info")) as (store, _, _, tools, spec):
+        found = tools.terminal("ws-lib consumers shares --json")
+        assert {row["session"] for row in json.loads(found.text)} == {
+            "project-22",
+            "project-09",
+            "project-54",
+        }
+        assert not tools.terminal(
+            "ws-sessions send project-09 'Check local tip'"
+        ).is_error
+        assert delivered(store, spec["peers"]) == {
+            "project-09": [{"label": "session " + OWNER, "text": "Check local tip"}]
+        }
+
+
+def test_preview_uses_first_change_message():
+    assert not preview("calendar", package("calendar"))
+    assert CHANGES["affected"] in preview("calendar", package("calendar", "affected"))
+    assert "split(bill)" in preview("expense", package("expense", "clean"))
