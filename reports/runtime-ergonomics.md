@@ -74,13 +74,73 @@ We preserved the user prompts and task inputs from Round 10, including the near-
 
 We added the `ws-pytest` script context after seeing collection failures in the teaching batch, before starting the updated batch. Test files receive `__file__` and synthetic `sys.argv`. An explicit exit interrupts the suite. Dud keeps using its guest standard library. The matched study used the local executor. These are subsets of the standard library. For example, the parser omits custom actions and file expansion, and copying rejects custom objects. We left subprocess execution and `unittest.TestCase` unavailable.
 
-## Recommendation
+## Initial recommendation
 
 Try a shorter hint before expanding the test runner. Make tests optional, show a direct import and explain what the command accepts.
 
 > Run the requested program and verify its output first. If you add tests, import the app directly (`from app import solve`) and run `ws-pytest` on plain `test_*()` functions with `assert` in `tests/test_*.py`. The workspace is already importable. Skip `sys.path` edits, `import pytest` and fixtures.
 
 A focused follow-up could compare that hint against the current one with Luna and Haiku. Check whether Luna finishes more turns and whether Haiku collects tests on the first try. Keep the hidden calendar priority cases independent of model-written tests. The shared-library question worth testing next is whether an adopted dependency saves work after an upstream change.
+
+## Follow-up · Making tests optional
+
+We repeated the 24 Luna and Haiku trials on the updated SDKs, preserving the Round 11 task inputs, catalog, tool availability, original order within this subset and all three reuse primers. We replaced the last teaching paragraph with the following text.
+
+> Run the requested program and verify its output first. If you add tests, import the app directly and use `ws-pytest` with plain assertions. The workspace is already importable. Skip `sys.path` edits, `import pytest` and fixtures.
+
+Both versions still ask for verification. The CLI tasks themselves ask the model to build and test the program. We varied only the additional guidance on how to do so. This trial used the lab primer and left the nontainer defaults alone.
+
+| Outcome | Previous hint | Optional tests |
+| --- | ---: | ---: |
+| Passing submissions | 20/24 | 18/24 |
+| Luna turns completed | 7/12 | 10/12 |
+| Haiku turns completed | 11/12 | 11/12 |
+| Luna trials using `ws-pytest` | 9 | 4 |
+| Haiku first runs with collection errors | 8/8 | 4/8 |
+| Saved suites passing in a fresh workspace | 15/17 | 7/12 |
+| Trials with missing fixture errors | 0 | 5 |
+| Trials with denied subprocess imports | 0 | 2 |
+| Tool actions | 173 | 156 |
+| Estimated USD | $0.1334 | $0.1225 |
+
+The 177 new calls reconciled with no reservations left. Luna finished more turns and Haiku collected tests more often on the first attempt. The revised wording dropped the explicit advice to call functions directly instead of launching subprocesses. Two Haiku trials tried to import `subprocess`. Two suites failed in fresh workspaces because they assumed `/tmp` existed. Both passed when I created the directory before rerunning. The table retains the original results.
+
+Luna passed all nine app tasks. Its count task lost an answer after verification, as described below. Four Haiku calendar programs matched the competing priority rule, including one that installed and used the incompatible library unchanged. A Haiku game turn was recorded as completed with only its input file. Test a compatible and an incompatible change in the next maintenance experiment, and grade the updated behavior independently of the agent's own tests.
+
+I would keep the optional framing in the lab and retain direct function testing advice in future experiments. This small comparison gives mixed results for the full paragraph. I would hold off on changing the production primer.
+
+### A delayed write after a failed script
+
+The Luna procedural count trace showed a rejected `print(file=...)`, a successful `file_write` of `7` with a newline, and a successful readback and assertion. The archived answer was empty. Replaying that sequence and forcing garbage collection after verification reproduced the empty file. Collecting immediately after the failure and before the replacement write preserved the corrected answer.
+
+The following standalone probe demonstrates the same problem with a nonempty stale buffer. It printed `b'old'` in the locked environment, the original editable environment and the updated editable environment. The expected result is `b'7\n'`. MonkeyFS 0.3.0 persists buffered virtual files on close, including finalization. A failed execution can leave a file awaiting finalization after the next tool call. A fix should ensure that earlier commands cannot overwrite later edits. The trace does not record the original collection time.
+
+```python
+from contextlib import closing
+import gc
+from nontainer import Store
+
+with closing(Store(memory=True)) as store, store.open("demo") as ws:
+    gc.collect()
+    gc.disable()
+    try:
+        result = ws.terminal(
+            """python -c "f = open('answer.json', 'w'); f.write('old'); raise ValueError()" """
+        )
+        assert result.exit_code == 1
+        ws.files.write("answer.json", "7\n")
+        assert ws.files.get("answer.json") == b"7\n"
+        gc.collect()
+        print(ws.files.get("answer.json"))
+    finally:
+        gc.enable()
+```
+
+With the updated environment described below, rerun the audit with the following command. Add `--live --workers 4` and choose a fresh output directory to repeat the provider calls.
+
+```sh
+runs/round7-editable/bin/python -m agex_lab.optional_tests runs/round11-runtime runs/round11-optional
+```
 
 ## Reproduction
 

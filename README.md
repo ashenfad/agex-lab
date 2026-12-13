@@ -6,7 +6,7 @@ The [first pilot](reports/discovery-pilot.md) compares Luna and Haiku on paginat
 
 ## Round 11 · Python runtime and testing
 
-The [runtime comparison](reports/runtime-ergonomics.md) repeats Round 10 on all four models with testing guidance, then with local shell and Python changes. Replaying saved apps and tests isolates the effect of changing the runtime on the same code.
+The [runtime comparison](reports/runtime-ergonomics.md) repeats Round 10 on all four models with testing guidance, then with local shell and Python changes. Replaying saved apps and tests isolates the effect of changing the runtime on the same code. A [Luna and Haiku follow-up](reports/runtime-ergonomics.md#follow-up--making-tests-optional) tests optional unit testing advice and documents a delayed write after a failed script.
 
 ## Round 10 · Teaching library reuse
 

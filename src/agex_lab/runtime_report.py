@@ -10,7 +10,7 @@ from . import primer_report, runtime_trial
 from .interfaces import digest
 from .pilot import load, restore_files
 from .primer_report import check, expected, replay
-from .primer_trial import SPECS, jobs, manifest
+from .primer_trial import jobs, manifest
 
 # Count affected turns, not repeated diagnostics in the same traceback.
 FEATURES = {
@@ -124,7 +124,7 @@ def audit(base, plan, taught):
     rows = []
     prepare = runtime_trial.prepare if taught else runtime_trial.original_prepare
     with patch.object(primer_report, "prepare", prepare):
-        for job in jobs():
+        for job in plan["jobs"]:
             row = primer_report.audit(base, job)
             calls = [x for x in ledger if x["label"] == "/".join(job)]
             if (
@@ -138,7 +138,7 @@ def audit(base, plan, taught):
     ):
         raise ValueError(f"Unsettled ledger at {base}")
     summarize(base.name, rows)
-    for model in SPECS:
+    for model in plan["models"]:
         summarize(model, [r for r in rows if r["model"] == model])
     return rows
 
