@@ -4,6 +4,10 @@ Can a fresh agent do better if it can find related work in other sessions? This 
 
 The [first pilot](reports/discovery-pilot.md) compares Luna and Haiku on pagination and meeting scheduling for about $0.17 in estimated model costs.
 
+## Round 11 · Python runtime and testing
+
+The [runtime comparison](reports/runtime-ergonomics.md) repeats Round 10 on all four models with testing guidance, then with local shell and Python changes. Replaying saved apps and tests isolates the effect of changing the runtime on the same code.
+
 ## Round 10 · Teaching library reuse
 
 The [primer comparison](reports/reuse-primer.md) tests three ways to introduce the commons to Luna, Haiku, Sonnet and Sol. It measures useful dependencies, behavior when a library disagrees with the task, and unnecessary searches on a one-line task.
