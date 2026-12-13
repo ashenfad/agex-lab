@@ -4,6 +4,28 @@ Can a fresh agent do better if it can find related work in other sessions? This 
 
 The [first pilot](reports/discovery-pilot.md) compares Luna and Haiku on pagination and meeting scheduling for about $0.17 in estimated model costs.
 
+## Round 3 · Returning to a changed workspace
+
+The [returning-session study](reports/returning-sessions.md) asks whether a short update helps agents use resources that appeared while they were away. Everything runs in agex-lab with synthetic data. No benchmark download, VM, inbox daemon or SDK changes are needed.
+
+With [uv](https://docs.astral.sh/uv/), `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` configured, run the following from the repository root. Both `returning` commands can spend money. They share a single ledger in the specified directory.
+
+```sh
+uv sync --locked
+uv run lab returning runs/round3 --workers 3 --setup-only
+cat runs/round3/publication.json
+uv run lab returning runs/round3 --workers 3
+uv run lab returning-report runs/round3
+```
+
+1. Each model starts three projects. The lab retains the full first conversation and files for each project. A failed setup check stops the experiment.
+2. The simulated environment gains three services, three relevant libraries and two distractions. A separate author sees only the directory metadata from before and after the change. It writes one changelog and one overview, frozen across every returning model and task. The author defaults to the first model (Luna).
+3. Restore one project's conversation and files in a fresh store per follow-up. Compare silence, generic awareness, a changelog pointer, the digest itself and an updated overview. All arms can access the same resources, including both documents. Only a short block of context at the start of the ordinary turn varies. No separate wake or message is sent.
+
+The full run has six opening turns, one authoring turn and 120 follow-ups. For a single-provider run add `--models haiku` or `--models luna` to both invocations. Keep model selection, budget and author fixed within a run. The default limit is USD 4.40 per directory across both models and all phases. The limit uses the same conservative reservation rules as Round 2. Use a new directory to change the protocol. Repeating a command skips graded work. Skipping `--setup-only` runs all phases in sequence.
+
+`returning-report` is model-free. It writes `results.jsonl` with a row per follow-up, including parent run ID, grade, actions, usage, service calls, prior file reads, changelog attempts and successful reads. A successful read records access, not proof of reuse. The frozen notices live in `publication.json`. Inspect `request.json`, `events.json`, `trace.json` and the saved tree in each trial folder for more detail. Keep these files local.
+
 ## Round 2 · Comparing discovery commands
 
 The [interface study](reports/discovery-interfaces.md) compares a short list, richer metadata and ranked lexical search. These commands exist only in disposable lab workspaces. No SDK changes or embeddings are required.
@@ -72,7 +94,7 @@ The **agent executor** and **grader** are independent. The agent normally uses t
 
 ## Try the discovery pilot
 
-Only `lab run` and `lab interfaces` make model requests. Set `OPENAI_API_KEY` for Luna or `ANTHROPIC_API_KEY` for Haiku in the shell. The lab sends public task files and, in the discovery conditions, prior model outputs to the selected provider. Keep private content out of experimental workspaces.
+Only `lab run`, `lab interfaces` and `lab returning` make model requests. Set `OPENAI_API_KEY` for Luna or `ANTHROPIC_API_KEY` for Haiku in the shell. The lab sends public task files and, in the discovery conditions, prior model outputs to the selected provider. Keep private content out of experimental workspaces.
 
 ```sh
 uv run lab run runs/luna --model luna --families E2-LS3 E6-LS4 --limit 2 \

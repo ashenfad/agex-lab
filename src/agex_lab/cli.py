@@ -1,4 +1,4 @@
-"""Local experiment CLI. Only 'run' and 'interfaces' can contact a model."""
+"""Local experiment CLI. Live experiments are opt-in. Reports never contact a model."""
 
 import argparse
 import fcntl
@@ -140,6 +140,18 @@ def parser():
         action="store_true",
         help="Recheck saved native answers against the current keys and use them in this report",
     )
+    study = cmds.add_parser(
+        "returning", help="Run the three-phase returning-session study"
+    )
+    study.add_argument("directory", type=Path)
+    study.add_argument("--models", choices=MODELS, nargs="+", default=list(MODELS))
+    study.add_argument(
+        "--author", choices=MODELS, help="Single curator, defaults to the first model"
+    )
+    study.add_argument("--workers", type=int, choices=(1, 2, 3), default=1)
+    study.add_argument("--budget", type=float, default=4.4)
+    study.add_argument("--setup-only", action="store_true")
+    cmds.add_parser("returning-report").add_argument("directory", type=Path)
     return p
 
 
@@ -166,6 +178,14 @@ def check_backends(grader, executor="local"):
 
 
 def dispatch(args):
+    if args.command == "returning":
+        from .returning import run as returning
+
+        return returning(args)
+    if args.command == "returning-report":
+        from .returning_report import summarize
+
+        return summarize(args.directory)
     if args.command == "interfaces":
         from .interfaces import run as compare
 
