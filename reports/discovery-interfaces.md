@@ -4,7 +4,7 @@
 
 ## Design
 
-We tested four interfaces in [agex-lab](../README.md#round-2--comparing-discovery-commands). The isolated control had no history. The short list exposed IDs and one-line summaries. The rich interface added keywords, entry points, usage notes, `ls --long` and `info ID`. Search added one ranked command to the rich interface. All three directories offered JSON output and access to the same files via `ws-git`. Only the command descriptions in the primer differed across sharing conditions. The experiment used local nontainer execution, GPT-6 Luna and Claude Haiku 5.5.
+We tested four interfaces in [agex-lab](early-studies.md#round-2--comparing-discovery-commands). The isolated control had no history. The short list exposed IDs and one-line summaries. The rich interface added keywords, entry points, usage notes, `ls --long` and `info ID`. Search added one ranked command to the rich interface. All three directories offered JSON output and access to the same files via `ws-git`. Only the command descriptions in the primer differed across sharing conditions. The experiment used local nontainer execution, GPT-6 Luna and Claude Haiku 5.5.
 
 Each trial started in a fresh store. We shuffled arm order with a fixed seed. Within a native case and size, both models saw the same IDs and projects. [Six cases](../src/agex_lab/scenarios.py) covered lunch availability, game collisions, two versions of a CSV importer, currency conversion described in different words, composing a parser with a currency converter, and a loyalty-card check with no suitable prior implementation. Eight hand-written projects formed the core. We expanded to 40 and 200 with small generated utilities spanning 24 domains. Every entry pointed to a real workspace file.
 
@@ -72,4 +72,4 @@ The synthetic catalog has recognizable patterns, one shuffle per case and no acc
 
 ## Run accounting
 
-172 trials, 730 model requests and **$0.3100** estimated provider cost. Luna made 391 requests ($0.1045) and Haiku made 339 ($0.2055). This excludes the reused pilot histories and local compute. All requests settled. All 172 artifacts received a grade, including eight unfinished discovery turns. The [run instructions](../README.md#round-2--comparing-discovery-commands) use the same settings and a shared $4.80 ceiling. Raw traces and generated files stay local under `runs/`.
+172 trials, 730 model requests and **$0.3100** estimated provider cost. Luna made 391 requests ($0.1045) and Haiku made 339 ($0.2055). This excludes the reused pilot histories and local compute. All requests settled. All 172 artifacts received a grade, including eight unfinished discovery turns. The [run instructions](early-studies.md#round-2--comparing-discovery-commands) use the same settings and a shared $4.80 ceiling. Raw traces and generated files stay local under `runs/`.

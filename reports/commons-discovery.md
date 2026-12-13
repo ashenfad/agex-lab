@@ -73,4 +73,4 @@ Eleven of twelve final package trees matched their pins exactly. After a success
 
 ## Accounting
 
-[Reproduction instructions](../README.md#round-5--discovery-and-vendoring) use one fresh ledger for all new stages. We rechecked all 144 new grades and 36 historical discovery grades offline. Discovery used 447 new requests, installation 149 and updates 96. The 692 requests cost an estimated **$0.30730**, excluding earlier baseline costs and local compute. All reservations settled. The two diagnostic probes used no additional model calls.
+[Reproduction instructions](early-studies.md#round-5--discovery-and-vendoring) use one fresh ledger for all new stages. We rechecked all 144 new grades and 36 historical discovery grades offline. Discovery used 447 new requests, installation 149 and updates 96. The 692 requests cost an estimated **$0.30730**, excluding earlier baseline costs and local compute. All reservations settled. The two diagnostic probes used no additional model calls.
