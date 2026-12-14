@@ -12,7 +12,7 @@ from nontainer.wake import Idle, Wake
 
 from .benchmark import ROOT
 from .ergonomics import SPECS
-from .library_options import installed_module, seed_files
+from .library_options import experimental_sdk, installed_module, seed_files
 from .runner import Agent, AgexTraces, Store, export_tree, populate, register_wsgit
 
 ARMS = ("silent", "passive", "direct", "both")
@@ -119,7 +119,13 @@ def package(kind, change=None):
             files["ABOUT.md"] = desc.replace("available(", "free_starts(")
         if change in ("feature", "docs"):
             files["ABOUT.md"] += "\n" + CHANGES[change]
-    files["commons.toml"] = f'name = "{name}"\nkind = "python"\nversion = "{version}"'
+    if experimental_sdk():
+        # Preserve the original Round 17 and 18 trees and their content hashes.
+        files["commons.toml"] = (
+            f'name = "{name}"\nkind = "python"\nversion = "{version}"'
+        )
+    else:
+        files["pyproject.toml"] = f'[project]\nname = "{name}"\nversion = "{version}"'
     return {f"shared/{name}/{k}": (v + "\n").encode() for k, v in files.items()}
 
 

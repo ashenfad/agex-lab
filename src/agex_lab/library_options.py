@@ -3,18 +3,22 @@
 from inspect import signature
 
 
-def calendar_options():
-    """Round 19 introduced ordinary imports and managed files as opt-ins."""
+def experimental_sdk():
+    """The original lab SDK offered ordinary imports as an opt-in."""
     from nontainer.commons import Commons
 
-    if "implicit_imports" in signature(Commons).parameters:
+    return "implicit_imports" in signature(Commons).parameters
+
+
+def calendar_options():
+    if experimental_sdk():
         return {"managed": True, "implicit_imports": True}
     return {}
 
 
 def installed_module(name):
     """Rounds 17 and 18 originally used a projected libs/ directory."""
-    return "libs." + name if calendar_options() else name
+    return "libs." + name if experimental_sdk() else name
 
 
 def seed_files(ws, tree):

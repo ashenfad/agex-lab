@@ -11,6 +11,8 @@
 
 The checked-in dependency lock runs the portable subset. The SDK-specific checks require the editable Python stack. Use [Sandtrap's additional roots](https://github.com/ashenfad/sandtrap/pull/102) with [the integrated Nontainer branch](https://github.com/ashenfad/nontainer/pull/469) for the new API. Enabling Commons includes discovery, managed packages and ordinary Python imports. Messaging remains a separate grant. The lab seeds previously edited dependency trees as a host before the trial.
 
+New Python fixtures use optional `pyproject.toml` metadata. The historical SDK keeps the original `commons.toml` fixtures for the communication trials so their content hashes remain unchanged.
+
 The original runs used experimental SDK revisions. The SDK hashes in each run manifest identify the code used at collection time. The earlier projected `libs/` and writable-vendor arms require the original experimental branches. A run on the new SDK is a new condition. Never replace a frozen manifest to make a later run compare equal. Preserve the collection commits and use fresh output directories. Raw model traces, ledgers, generated workspaces and local SDK archives stay outside Git.
 
 ## Next test idea · Common free intervals

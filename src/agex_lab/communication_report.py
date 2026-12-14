@@ -12,8 +12,15 @@ from .communication import DAY, GUIDES, KITS, OWNER, jobs, opened, package, seed
 from .communication_grade import grade, replay
 from .communication_trial import check_opening, manifest
 from .interfaces import digest, freeze
+from .library_options import experimental_sdk
 from .pilot import load, restore_files
 from .runner import Store, populate
+
+
+def package_version(tree, kit):
+    if experimental_sdk():
+        return tomllib.loads(tree[kit + "commons.toml"].decode())["version"]
+    return tomllib.loads(tree[kit + "pyproject.toml"].decode())["project"]["version"]
 
 
 def preview(case, tree):
@@ -144,9 +151,7 @@ def audit(base):
             kit = "shared/" + KITS[case] + "/"
             row["notice"] = bool(note)
             row["fallback"] = package(case)[kit + "ABOUT.md"].decode()[:100] in note
-            row["version"] = tomllib.loads(tree[kit + "commons.toml"].decode())[
-                "version"
-            ]
+            row["version"] = package_version(tree, kit)
         rows.append(row)
     freeze(base / "grades.json", rows)
     return rows

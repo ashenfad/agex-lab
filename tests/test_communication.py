@@ -19,7 +19,7 @@ from agex_lab.communication import (
     world,
 )
 from agex_lab.communication_grade import preflight
-from agex_lab.communication_report import comparable, preview, verify
+from agex_lab.communication_report import comparable, package_version, preview, verify
 from agex_lab.communication_trial import conduct
 
 
@@ -33,6 +33,16 @@ def test_matrix():
         for case in cases
         for arm in arms
     }
+
+
+def test_maintainer_version_matches_fixture():
+    for change, expected in [
+        (None, "1.0.0"),
+        ("affected", "1.0.1"),
+        ("feature", "1.1.0"),
+        ("breaking", "2.0.0"),
+    ]:
+        assert package_version(package("calendar", change), "shared/slots/") == expected
 
 
 def test_hidden_controls():
