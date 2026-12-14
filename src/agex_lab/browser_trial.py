@@ -1,6 +1,7 @@
 """Round 23. One author, two independent consumers, a repair and an upgrade."""
 
 import argparse
+import fcntl
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import closing
 from functools import partial
@@ -16,6 +17,7 @@ from . import workplace_services as service
 from .benchmark import archive
 from .ergonomics import EXTRA, SPECS, Meter, sdk
 from .interfaces import digest, freeze
+from .pilot import load
 from .runner import MODELS, Agent, Live, Settings, dump_run, export_tree, save
 from .sharing import restore
 from .workplace import REFERENCE, offer, records
@@ -134,6 +136,15 @@ def execute(job, *, base, assets, target):
     print(label, result, flush=True)
 
 
+def check_resume(base):
+    ledger = base / "ledger.json"
+    if ledger.exists() and any(
+        entry["reserved"] or not (base / entry["label"] / "result.json").is_file()
+        for entry in load(ledger)
+    ):
+        raise ValueError("Inspect interrupted run before resuming")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("base", type=Path)
@@ -148,28 +159,37 @@ def main():
     base = args.base
     assets = args.assets.resolve()
     base.mkdir(parents=True, exist_ok=True)
-    freeze(
-        base / "manifest.json",
-        {
-            "models": {m: SPECS[m] for m in PILOT},
-            "arms": TECH,
-            "stages": STAGES,
-            "sdk": sdk(),
-            "code": digest(Path(__file__).read_bytes()),
-            "assets": {p.name: digest(p.read_bytes()) for p in assets.glob("*.js")},
-            "target": args.target,
-        },
-    )
-    if args.live:
-        with ProcessPoolExecutor(4, mp_context=get_context("spawn")) as pool:
-            for stages in (["author"], ["analytics", "dashboard", "fix"], ["upgrade"]):
-                jobs = [(m, a, s) for s in stages for m in PILOT for a in TECH]
-                list(
-                    pool.map(
-                        partial(execute, base=base, assets=assets, target=args.target),
-                        jobs,
+    with (base / ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        check_resume(base)
+        freeze(
+            base / "manifest.json",
+            {
+                "models": {m: SPECS[m] for m in PILOT},
+                "arms": TECH,
+                "stages": STAGES,
+                "sdk": sdk(),
+                "code": digest(Path(__file__).read_bytes()),
+                "assets": {p.name: digest(p.read_bytes()) for p in assets.glob("*.js")},
+                "target": args.target,
+            },
+        )
+        if args.live:
+            with ProcessPoolExecutor(4, mp_context=get_context("spawn")) as pool:
+                for stages in (
+                    ["author"],
+                    ["analytics", "dashboard", "fix"],
+                    ["upgrade"],
+                ):
+                    jobs = [(m, a, s) for s in stages for m in PILOT for a in TECH]
+                    list(
+                        pool.map(
+                            partial(
+                                execute, base=base, assets=assets, target=args.target
+                            ),
+                            jobs,
+                        )
                     )
-                )
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
 
 import argparse
 import ast
+import json
 import tomllib
 from pathlib import Path
 
@@ -22,14 +23,39 @@ OBSERVE = """() => ({
 })"""
 
 
-def check(observation, stage, changed, site):
-    rows = [
+def expected_rows(changed, site):
+    return [
         r
         for r in records("staffing", changed)
         if r["day"] == DAY
         and not r["sick"]
         and (not site or (r["certified"] and r["site"] == site))
     ]
+
+
+def actions_for(stage, changed, site):
+    """Wait for the requested view, including independently fetched totals."""
+    actions = []
+    if site == "South":
+        actions.extend(
+            [
+                {
+                    "assert": "Array.from(document.querySelectorAll('#site option')).some(o => o.value === 'South')"
+                },
+                {"select": ["#site", "South"]},
+            ]
+        )
+    ids = sorted(row["id"] for row in expected_rows(changed, site))
+    ready = "rows.map(r => r[0]).sort().join(',') === " + json.dumps(",".join(ids))
+    if stage in ("dashboard", "upgrade"):
+        ready += f" && pickups?.trim() === '{6 if changed else 5}'"
+    actions.append({"assert": f"(({{rows, pickups}}) => {ready})(({OBSERVE})())"})
+    actions.append({"eval": "(" + OBSERVE + ")()"})
+    return actions
+
+
+def check(observation, stage, changed, site):
+    rows = expected_rows(changed, site)
     found = observation["rows"]
     if sorted(r[0] for r in found) != sorted(r["id"] for r in rows):
         return False
@@ -100,12 +126,7 @@ def replay(folder, stage, app):
                         lab.populate(source, True)
                 for site in ["North", "South"] if role == "analytics" else [None]:
                     start = len(lab.calls)
-                    actions = [
-                        {"assert": "document.querySelector('[data-shift]') !== null"}
-                    ]
-                    if site == "South":
-                        actions += [{"select": ["#site", "South"]}, {"wait": 150}]
-                    actions.append({"eval": "(" + OBSERVE + ")()"})
+                    actions = actions_for(stage, changed, site)
                     report = rt.test_app(
                         actions, max_screenshots=0, assert_timeout_ms=4000
                     )

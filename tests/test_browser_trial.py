@@ -5,7 +5,8 @@ import pytest
 pytest.importorskip("nontainer.apps.libraries")
 
 from agex_lab.browser_grade import adopted_fix, check
-from agex_lab.browser_trial import TECH, app_config, setup
+from agex_lab.browser_trial import TECH, app_config, check_resume, setup
+from agex_lab.runner import save
 from agex_lab.workplace_services import Lab
 
 
@@ -61,3 +62,19 @@ def test_repair_requires_changed_vendor_bytes_and_unchanged_app():
     assert not adopted_fix(after, after, owner, pins)
     assert not adopted_fix(before, after, {}, pins)
     assert not adopted_fix(before, after | {"app/app.js": b"edit"}, owner, pins)
+
+
+def test_browser_resume_protects_unfinished_and_reserved_turns(tmp_path):
+    label = "luna/esm/author"
+    turn = tmp_path / label
+    turn.mkdir(parents=True)
+    ledger = tmp_path / "ledger.json"
+    check_resume(tmp_path)
+    save(ledger, [{"label": label, "reserved": False}])
+    with pytest.raises(ValueError, match="interrupted"):
+        check_resume(tmp_path)
+    save(turn / "result.json", {"requests": 1})
+    check_resume(tmp_path)
+    save(ledger, [{"label": label, "reserved": True}])
+    with pytest.raises(ValueError, match="interrupted"):
+        check_resume(tmp_path)
