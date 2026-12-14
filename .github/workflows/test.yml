@@ -34,7 +34,7 @@ jobs:
         run: |
           uv sync --locked --extra browser
           # Remove the Git pin when the locked SDK includes service dispatch.
-          uv pip install --no-deps "nontainer @ git+https://github.com/ashenfad/nontainer.git@c139d3f8d4b1f6911a7e24bbd619f6ab089c404a"
+          uv pip install --no-deps "nontainer @ git+https://github.com/ashenfad/nontainer.git@14fe82075d94042fddec2a8274d56f62a3fbbd9e"
           .venv/bin/python -c "from nontainer.apps import with_services"
           .venv/bin/python -m playwright install --with-deps chromium
           AGEX_LAB_BROWSER=1 .venv/bin/python -m pytest -q tests/test_workplace_sdk.py
