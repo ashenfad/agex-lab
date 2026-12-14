@@ -83,15 +83,18 @@ def collection(stage):
     return list(projection(workspaces, workspaces, "current"))
 
 
-def pins(data):
+def pins(data, *, sdk=False):
+    """The grader also accepts the SDK's extended pins. The fixture stays strict."""
     decoded = tomllib.loads(data.decode())
     if set(decoded) != {"libraries"} or not isinstance(decoded["libraries"], dict):
         raise ValueError("Unrecognized ws-libs.toml")
+    required = {"source", "revision"}
+    allowed = required | {"commit", "version"} if sdk else required
     for name, pin in decoded["libraries"].items():
         if (
             not re.fullmatch(r"[a-z][a-z0-9_]*", name)
             or not isinstance(pin, dict)
-            or set(pin) != {"source", "revision"}
+            or not required <= pin.keys() <= allowed
             or not all(isinstance(v, str) for v in pin.values())
         ):
             raise ValueError("Unrecognized library record")
@@ -261,10 +264,8 @@ def grade(stage, job, tree: Tree):
     shown = matches(tree.get("answer.json", b""), answer(name, stage, EXAMPLES[stage]))
     unchanged = matches(tree.get("input.json", b""), EXAMPLES[stage])
     try:
-        pinned = pins(tree.get(LOCK, b"")).get(name) == {
-            "source": source,
-            "revision": revision(files),
-        }
+        pin = pins(tree.get(LOCK, b""), sdk=True).get(name, {})
+        pinned = pin.get("source") == source and pin.get("revision") == revision(files)
     except ValueError:
         pinned = False
     hidden = offline(tree, name, stage)
