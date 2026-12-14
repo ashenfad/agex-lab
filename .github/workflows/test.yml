@@ -23,6 +23,8 @@ jobs:
       - run: uv run --locked ruff check
       - run: uv run --locked ruff format --check
       - run: uv run --locked pytest -q
+      - name: Exercise workplace services on the Commons SDK
+        run: uv run --locked --with nontainer==0.27.0 python -m pytest -q tests/test_workplace.py
       - name: Check the pinned grader with a broken project and reference solution
         if: matrix.python == '3.13'
         run: |
