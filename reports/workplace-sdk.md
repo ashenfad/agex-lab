@@ -3,7 +3,8 @@
 Four offline checks passed on the local Nontainer integration branch, including
 one headless Chromium run. This exercises the SDK with hand-written apps and
 synthetic data. It measures runtime behavior. It does not measure whether
-agents discover or bind services without help.
+agents discover or bind services without help. The [Round 24 proposal](round-24-plan.md)
+describes the live follow-up.
 
 The [replay](../tests/test_workplace_sdk.py) reuses the [Round 21](workplace.md)
 rental counter fixtures, interval helpers and independent minute-by-minute
