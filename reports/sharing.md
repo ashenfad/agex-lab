@@ -46,14 +46,16 @@ We reused the two original producer pairs and blocked dashboards from Round 21 f
 
 ## Reproduction
 
+The original study used Nontainer 0.27.0. Use the same lockfile for new Round 21 inputs and their Round 22 continuations.
+
 The pilot added **42 turns, 379 model requests and an estimated $4.02**. This excludes the six reused turns. The estimate uses the lab pricing table. The shared $6 target is checked between calls. Live commands send synthetic material to model providers. Use fresh output directories. The measured protocol is in local commit `368efe1`. Later cleanup removed unused variable names and fixed an unused fallback for broken providers.
 
 Run with the saved Round 21 directory (or [generate one first](workplace.md#reproduce)). The first test command requires no model credentials.
 
 ```sh
-uv run --locked --with nontainer==0.27.0 python -m pytest -q tests/test_sharing.py
-uv run --locked --with nontainer==0.27.0 python -m agex_lab.sharing runs/new-22 --live
-uv run --locked --with nontainer==0.27.0 python -m agex_lab.sharing_stages runs/new-22 runs/new-21 inspect
+uv run --locked python -m pytest -q tests/test_sharing.py
+uv run --locked python -m agex_lab.sharing runs/new-22 --live
+uv run --locked python -m agex_lab.sharing_stages runs/new-22 runs/new-21 inspect
 ```
 
 Review the initial replies. Save the explicit invitations to share data as a JSON array in `runs/new-22/offers.json`. Use `[]` if there are none. This pilot had `["luna/offer/staffing"]`. Use each run's actual offers. The next command answers those invitations and only intervenes on missing sources. Stages with no eligible sessions make no model calls.
@@ -61,10 +63,10 @@ Review the initial replies. Save the explicit invitations to share data as a JSO
 ```sh
 for stage in yes dashboard-build natural dashboard-natural explicit dashboard-explicit dashboard-reference
 do
-  uv run --locked --with nontainer==0.27.0 python -m agex_lab.sharing_stages runs/new-22 runs/new-21 "$stage" --live || break
+  uv run --locked python -m agex_lab.sharing_stages runs/new-22 runs/new-21 "$stage" --live || break
 done
-uv run --locked --with nontainer==0.27.0 python -m agex_lab.sharing_grade runs/new-22 runs/new-21
-uv run --locked --with 'nontainer[apps]==0.27.0' python -m agex_lab.sharing_grade runs/new-22 runs/new-21 --browser
+uv run --locked python -m agex_lab.sharing_grade runs/new-22 runs/new-21
+uv run --locked --extra browser python -m agex_lab.sharing_grade runs/new-22 runs/new-21 --browser
 ```
 
 The optional last command requires Playwright Chromium. Inspect `summary.json`, `browser-summary.json`, and per-session replays in the new directory. Review traces for context before treating diagnostic counts as defects.

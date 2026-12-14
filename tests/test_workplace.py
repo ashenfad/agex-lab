@@ -1,7 +1,4 @@
 import pytest
-
-pytest.importorskip("nontainer.apps.skill")
-
 from nontainer.apps import request
 
 from agex_lab.workplace import DAY, REFERENCE, offer

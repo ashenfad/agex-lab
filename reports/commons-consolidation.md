@@ -9,7 +9,9 @@
 
 ## Replaying the studies
 
-The checked-in dependency lock runs the portable subset. The SDK-specific checks require the editable Python stack. Use [Sandtrap's additional roots](https://github.com/ashenfad/sandtrap/pull/102) with [the integrated Nontainer branch](https://github.com/ashenfad/nontainer/pull/469) for the new API. Enabling Commons includes discovery, managed packages, ordinary Python imports and consumer lookup. A maintainer can see eligible sessions that pinned its packages. Direct messages still require a separate grant.
+The lockfile includes Nontainer 0.28.0 and the workplace trials. With agex 0.18.0 from PyPI, five Round 17 and 18 checks require a different agent loop. The released loop only reads held events on wake turns. The lab checks SDK delivery directly in all four conditions and uses a scripted probe to enable the historical agent assertions with the [original agex checkout](communication.md#reproduction). To run those five tests, use the local agex commit `6ceb15b` with the locked SDK. Live trials retain the original delivery checks and stop during offline preflight if the harness lacks this feature.
+
+Enabling Commons includes discovery, managed packages, ordinary Python imports and consumer lookup. A maintainer can see eligible sessions that pinned its packages. Direct messages still require a separate grant.
 
 An installed pin automatically receives passive updates through the workspace inbox. The Round 17 silent and direct-only controls suppress the library event hook inside the lab. The trace checks verify exactly which events reached each trial. Round 17B also removes the default changelog advice before adding the assigned guidance. The lab seeds previously edited dependency trees as a host before the trial.
 

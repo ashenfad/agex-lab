@@ -5,12 +5,13 @@ description = "Reproducible experiments in cross-session reuse with agex and non
 requires-python = ">=3.12"
 dependencies = [
     "agex[openai,anthropic]>=0.18.0",
-    "nontainer>=0.24",
+    "nontainer>=0.28.0",
     "pandas==2.2.3",
 ]
 
 [project.optional-dependencies]
 dud = ["nontainer[dud]"]
+browser = ["nontainer[apps]"]
 
 [project.scripts]
 lab = "agex_lab.cli:main"

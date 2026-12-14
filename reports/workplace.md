@@ -68,20 +68,22 @@ Keep the four prompts and vary what happens when discovery fails. Compare a conc
 
 ## Reproduce
 
+The original study used Nontainer 0.27.0. These commands run a new comparison on the current lockfile.
+
 Use a fresh directory. The first two commands are offline with respect to model providers. The live command sends only lab tasks and workspace material to providers. The pilot used 184 requests across 20 turns for an estimated **$1.55** at the lab's price table. The shared $4 target is an estimate. Each turn allows 16 requests and 4,000 output tokens per request.
 
 ```sh
-uv run --locked --with nontainer==0.27.0 python -m pytest -q tests/test_workplace.py
-uv run --locked --with nontainer==0.27.0 python -m agex_lab.workplace_trial runs/new-21
-uv run --locked --with nontainer==0.27.0 python -m agex_lab.workplace_trial runs/new-21 --workers 4 --live
-uv run --locked --with nontainer==0.27.0 python -m agex_lab.workplace_grade runs/new-21
+uv run --locked python -m pytest -q tests/test_workplace.py
+uv run --locked python -m agex_lab.workplace_trial runs/new-21
+uv run --locked python -m agex_lab.workplace_trial runs/new-21 --workers 4 --live
+uv run --locked python -m agex_lab.workplace_grade runs/new-21
 ```
 
 For optional browser replay, install Playwright Chromium if needed. Replay uses the saved work and makes no model calls.
 
 ```sh
-uv run --locked --with 'nontainer[apps]==0.27.0' python -m playwright install chromium
-uv run --locked --with 'nontainer[apps]==0.27.0' python -m agex_lab.workplace_grade runs/new-21 --browser
+uv run --locked --extra browser python -m playwright install chromium
+uv run --locked --extra browser python -m agex_lab.workplace_grade runs/new-21 --browser
 ```
 
-Inspect `summary.json` and `browser-summary.json` alongside per-turn traces and grades. Keep the default portable lockfile for the historical suite. Running all historical inbox cases with Nontainer 0.27 requires the local agex passive-notes change at `6ceb15b`. Released agex 0.18.0 suffices for this study.
+Inspect `summary.json` and `browser-summary.json` alongside per-turn traces and grades.
