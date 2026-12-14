@@ -23,6 +23,11 @@ jobs:
       - run: uv run --locked ruff check
       - run: uv run --locked ruff format --check
       - run: uv run --locked pytest -q
+      - name: Exercise workplace services on the Commons SDK
+        run: uv run --locked --with nontainer==0.27.0 python -m pytest -q tests/test_workplace.py tests/test_sharing.py
+      - name: Exercise the browser trial against nontainer PR 478
+        run: |
+          uv run --locked --with "nontainer @ git+https://github.com/ashenfad/nontainer.git@574018726c9d271add9f0960ffe543a3120e6991" python -m pytest -q tests/test_browser_trial.py
       - name: Check the pinned grader with a broken project and reference solution
         if: matrix.python == '3.13'
         run: |
