@@ -81,6 +81,12 @@ def test_different_guidance_and_heads_only():
     assert normalize("changelog", "different") != normalize("stewardship")
 
 
+@pytest.mark.parametrize("arm", GUIDES)
+def test_only_changelog_condition_teaches_changelog(arm):
+    with world(("B", "sol", "expense", arm)) as (_, _, _, _, spec):
+        assert spec["primer"].count("CHANGELOG.md") == int(arm == "changelog")
+
+
 def test_pins_do_not_reveal_copies_and_messages_do_not_wake():
     with world(("B", "sol", "expense", "info")) as (store, _, _, tools, spec):
         found = tools.terminal("ws-lib consumers shares --json")

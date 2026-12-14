@@ -10,6 +10,13 @@ def experimental_sdk():
     return "implicit_imports" in signature(Commons).parameters
 
 
+def notice_options(enabled=True):
+    """Only older SDKs need a separate opt-in for library notices."""
+    from nontainer.commons import Commons
+
+    return {"notices": enabled} if "notices" in signature(Commons).parameters else {}
+
+
 def calendar_options():
     if experimental_sdk():
         return {"managed": True, "implicit_imports": True}

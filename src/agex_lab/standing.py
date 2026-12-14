@@ -124,7 +124,7 @@ def world(job, source):
                 raise ValueError("Incomplete release")
             populate(ws, source)
             head = ws.commit()
-        with opened(store, SID, [OWNER], notices=True) as (ws, view):
+        with opened(store, SID, [OWNER]) as (ws, view):
             if Wake().next(ws.inbox()) != Idle() or ws.inbox().pending():
                 raise ValueError("Premature notification")
             spec = {

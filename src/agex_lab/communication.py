@@ -4,6 +4,7 @@ import json
 import random
 import shlex
 from contextlib import closing, contextmanager
+from unittest.mock import patch
 
 from agex.providers.scripted import ScriptedProvider
 from nontainer.adapters.tools import Toolset
@@ -12,7 +13,12 @@ from nontainer.wake import Idle, Wake
 
 from .benchmark import ROOT
 from .ergonomics import SPECS
-from .library_options import experimental_sdk, installed_module, seed_files
+from .library_options import (
+    experimental_sdk,
+    installed_module,
+    notice_options,
+    seed_files,
+)
 from .runner import Agent, AgexTraces, Store, export_tree, populate, register_wsgit
 
 ARMS = ("silent", "passive", "direct", "both")
@@ -186,9 +192,10 @@ def customize(body, kind):
 
 
 @contextmanager
-def opened(store, sid, peers, notices=False):
+def opened(store, sid, peers, notices=True):
     from nontainer.commons import Commons
 
+    options = notice_options(notices)
     with (
         closing(
             Commons(
@@ -196,15 +203,22 @@ def opened(store, sid, peers, notices=False):
                 sessions=peers,
                 viewer=sid,
                 root=ROOT,
-                notices=notices,
                 consumers=True,
+                **options,
             )
         ) as view,
         store.open(sid, root=ROOT, mounts=view.mounts) as ws,
     ):
         register_wsgit(ws)
         view.register(ws)
-        yield ws, view
+        if not notices and not options:
+            # Round 17's silent and direct-only controls need a counterfactual
+            # on SDKs where subscribing is inherent to installation. Keep the
+            # real inbox for direct messages and verify each opening in conduct.
+            with patch.object(ws.inbox(), "_opening_events", None):
+                yield ws, view
+        else:
+            yield ws, view
 
 
 def seed(store, sid, role, kind, original):
@@ -281,12 +295,21 @@ def world(job):
         else:
             head = None
             prompt = BUGS[case]
-        with opened(store, sid, peers, arm in ("passive", "both")) as (ws, view):
+        with opened(store, sid, peers, notices=arm not in ("silent", "direct")) as (
+            ws,
+            view,
+        ):
             if not isinstance(Wake().next(ws.inbox()), Idle):
                 raise RuntimeError("Unintended wake")  # noqa: TRY004 - wake policy violation
             primer = PRIMER + "\n" + view.primer
-            if stage == "B" and GUIDES[arm]:
-                primer += "\n" + GUIDES[arm]
+            if stage == "B":
+                # The current SDK teaches the intervention by default. Only the
+                # changelog condition should include this advice in Round 17B.
+                primer = "\n".join(
+                    line for line in primer.split("\n") if "CHANGELOG.md" not in line
+                )
+                if GUIDES[arm]:
+                    primer += "\n" + GUIDES[arm]
             yield (
                 store,
                 ws,

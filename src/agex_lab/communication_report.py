@@ -36,7 +36,7 @@ def preview(case, tree):
                 owner.files.remove(path)
             populate(owner, tree)
             owner.commit()
-        with opened(store, "project-22", [OWNER], notices=True) as (ws, _):
+        with opened(store, "project-22", [OWNER]) as (ws, _):
             if ws.inbox().pending():
                 raise ValueError("Unexpected pending mail")
             with ws.turn(inbox=ws.inbox()) as turn:
