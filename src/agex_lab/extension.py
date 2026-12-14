@@ -10,6 +10,7 @@ from nontainer.commons import Commons
 from .benchmark import ROOT
 from .communication import KITS, OWNER, PRIMER, consumer, delivered, package
 from .ergonomics import SPECS
+from .library_options import communication_options
 from .runner import (
     Agent,
     AgexTraces,
@@ -95,8 +96,7 @@ def project(store, job, peers):
                 sessions=peers,
                 viewer=SID,
                 root=ROOT,
-                notices=True,
-                consumers=True,
+                **communication_options(consumers=True),
                 **options(job),
             )
         ) as view,

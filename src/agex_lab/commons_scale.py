@@ -16,7 +16,7 @@ from monkeyfs import VirtualFS
 from nontainer import Store
 from nontainer.commons import Commons
 
-from .library_options import calendar_options, notice_options
+from .library_options import calendar_options, communication_options
 
 
 def holds(store):
@@ -69,7 +69,7 @@ def run(n, files=1, size=128, concurrency=0):
                 viewer=viewer,
                 sessions=ids,
                 **calendar_options(),
-                **notice_options(),
+                **communication_options(),
             )
 
         v, count = measure("open", make, heads)

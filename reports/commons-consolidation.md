@@ -9,7 +9,9 @@
 
 ## Replaying the studies
 
-The checked-in dependency lock runs the portable subset. The SDK-specific checks require the editable Python stack. Use [Sandtrap's additional roots](https://github.com/ashenfad/sandtrap/pull/102) with [the integrated Nontainer branch](https://github.com/ashenfad/nontainer/pull/469) for the new API. Enabling Commons includes discovery, managed packages and ordinary Python imports. An installed pin automatically receives passive updates through the workspace inbox. The Round 17 silent and direct-only controls suppress the library event hook inside the lab. The trace checks verify exactly which events reached each trial. Round 17B also removes the default changelog advice before adding the assigned guidance. Consumer lookup and direct messaging remain separate grants. The lab seeds previously edited dependency trees as a host before the trial.
+The checked-in dependency lock runs the portable subset. The SDK-specific checks require the editable Python stack. Use [Sandtrap's additional roots](https://github.com/ashenfad/sandtrap/pull/102) with [the integrated Nontainer branch](https://github.com/ashenfad/nontainer/pull/469) for the new API. Enabling Commons includes discovery, managed packages, ordinary Python imports and consumer lookup. A maintainer can see eligible sessions that pinned its packages. Direct messages still require a separate grant.
+
+An installed pin automatically receives passive updates through the workspace inbox. The Round 17 silent and direct-only controls suppress the library event hook inside the lab. The trace checks verify exactly which events reached each trial. Round 17B also removes the default changelog advice before adding the assigned guidance. The lab seeds previously edited dependency trees as a host before the trial.
 
 New Python fixtures use optional `pyproject.toml` metadata. The historical SDK keeps the original `commons.toml` fixtures for the communication trials so their content hashes remain unchanged.
 

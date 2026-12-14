@@ -10,11 +10,13 @@ def experimental_sdk():
     return "implicit_imports" in signature(Commons).parameters
 
 
-def notice_options(enabled=True):
-    """Only older SDKs need a separate opt-in for library notices."""
+def communication_options(*, notices=True, consumers=False):
+    """Pass opt-ins only to SDKs that predate the corresponding defaults."""
     from nontainer.commons import Commons
 
-    return {"notices": enabled} if "notices" in signature(Commons).parameters else {}
+    parameters = signature(Commons).parameters
+    flags = {"notices": notices, "consumers": consumers}
+    return {key: value for key, value in flags.items() if key in parameters}
 
 
 def calendar_options():

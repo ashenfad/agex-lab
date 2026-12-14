@@ -14,9 +14,9 @@ from nontainer.wake import Idle, Wake
 from .benchmark import ROOT
 from .ergonomics import SPECS
 from .library_options import (
+    communication_options,
     experimental_sdk,
     installed_module,
-    notice_options,
     seed_files,
 )
 from .runner import Agent, AgexTraces, Store, export_tree, populate, register_wsgit
@@ -195,7 +195,7 @@ def customize(body, kind):
 def opened(store, sid, peers, notices=True):
     from nontainer.commons import Commons
 
-    options = notice_options(notices)
+    options = communication_options(notices=notices, consumers=True)
     with (
         closing(
             Commons(
@@ -203,7 +203,6 @@ def opened(store, sid, peers, notices=True):
                 sessions=peers,
                 viewer=sid,
                 root=ROOT,
-                consumers=True,
                 **options,
             )
         ) as view,
@@ -211,7 +210,7 @@ def opened(store, sid, peers, notices=True):
     ):
         register_wsgit(ws)
         view.register(ws)
-        if not notices and not options:
+        if not notices and "notices" not in options:
             # Round 17's silent and direct-only controls need a counterfactual
             # on SDKs where subscribing is inherent to installation. Keep the
             # real inbox for direct messages and verify each opening in conduct.
