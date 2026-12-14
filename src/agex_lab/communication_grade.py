@@ -8,6 +8,7 @@ from .benchmark import ROOT
 from .communication import DAY, KITS, OWNER, files, opened, package, world
 from .discovery import revision
 from .evolution_report import subtree
+from .library_options import installed_module, seed_files
 from .runner import Store, populate
 
 
@@ -90,7 +91,7 @@ def replay(tree, rows, probe=None, expected=None):
         if k not in ("answer.json", "input.json", "_probe.py")
     }
     with Store(memory=True) as store, opened(store, "grader", []) as (ws, _):
-        populate(ws, copy | {"input.json": body})
+        seed_files(ws, copy | {"input.json": body})
         if probe:
             ws.files.write("_probe.py", probe)
         out = ws.terminal("python " + ("_probe.py" if probe else "app.py"))
@@ -125,7 +126,7 @@ def maintained(case, tree):
         ]
         expected = [[1, 0], [2, 2, 1], [2, 4, 1], [0], [2**54 + 1, 2**54], [1, 2]]
         fn = "split"
-    probe = f"""from libs.{name} import {fn}
+    probe = f"""from {installed_module(name)} import {fn}
 import json
 with open('input.json') as src:
     out = [{fn}(row) for row in json.load(src)]
@@ -237,11 +238,13 @@ def preflight():
                 raise ValueError("Local edit protection failed")
             if case == "local":
                 path = "vendor/slots/__init__.py"
-                ws.files.write(
-                    path,
-                    ws.files.get(path).replace(
-                        b"fixed or repeated", b"(fixed or repeated)"
-                    ),
+                seed_files(
+                    ws,
+                    {
+                        path: ws.files.get(path).replace(
+                            b"fixed or repeated", b"(fixed or repeated)"
+                        )
+                    },
                 )
             if case == "breaking":
                 ws.files.write("app.py", reference.replace("available", "free_starts"))

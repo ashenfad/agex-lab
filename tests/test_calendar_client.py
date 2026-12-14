@@ -12,6 +12,8 @@ from nontainer import PythonConfig, Store
 from nontainer.apps import enable_apps, request
 from nontainer.commons import Commons
 
+from agex_lab.library_options import library_options
+
 
 class ExampleDB:
     def __init__(self, name):
@@ -34,7 +36,7 @@ class CalendarService:
 
 
 @pytest.mark.skipif(
-    "managed" not in inspect.signature(Commons).parameters,
+    not {"managed", "libraries"}.intersection(inspect.signature(Commons).parameters),
     reason="requires Round 19 SDK",
 )
 def test_author_and_consumer_share_client_but_execute_in_distinct_sessions():
@@ -66,8 +68,7 @@ def test_author_and_consumer_share_client_but_execute_in_distinct_sessions():
                     store,
                     sessions=["maker"],
                     viewer=sid,
-                    implicit_imports=True,
-                    managed=True,
+                    **library_options(implicit=True),
                 )
                 with (
                     closing(view),
@@ -86,7 +87,7 @@ def test_author_and_consumer_share_client_but_execute_in_distinct_sessions():
             # The pin persists if access is withdrawn. It cannot grant itself
             # a connection or fall back to reading the other session's database.
             offline = Commons(
-                store, sessions=[], viewer="other", implicit_imports=True, managed=True
+                store, sessions=[], viewer="other", **library_options(implicit=True)
             )
             with (
                 closing(offline),
@@ -118,8 +119,7 @@ def test_author_and_consumer_share_client_but_execute_in_distinct_sessions():
                 store,
                 sessions=[],
                 viewer="summary",
-                implicit_imports=True,
-                managed=True,
+                **library_options(implicit=True),
             )
             with (
                 closing(empty),

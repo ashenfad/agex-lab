@@ -211,7 +211,10 @@ def execute(base, stage, job):
 
 
 def protocol(names):
-    return {n: digest(Path(__file__).with_name(n + ".py").read_bytes()) for n in names}
+    sources = {n: Path(__file__).with_name(n + ".py") for n in names}
+    if any(b"from .library_options import" in p.read_bytes() for p in sources.values()):
+        sources["library_options"] = Path(__file__).with_name("library_options.py")
+    return {n: digest(p.read_bytes()) for n, p in sources.items()}
 
 
 def run(base, stage, workers):

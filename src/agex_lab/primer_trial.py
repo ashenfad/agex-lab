@@ -82,7 +82,7 @@ def data(case, sample):
 
 
 def prepare(job):
-    from nontainer.commons import Commons
+    from .library_options import library_primer
 
     _, case, arm = job
     prompt = (
@@ -97,7 +97,7 @@ def prepare(job):
     )
     tree = {"input.json": json.dumps(data(case, 0)).encode()}
     history = peers(case)
-    primer = "\n".join(filter(None, [PRIMER, ACCESS, VARIANTS[arm], Commons.primer]))
+    primer = "\n".join(filter(None, [PRIMER, ACCESS, VARIANTS[arm], library_primer()]))
     kw = {
         "prompt": prompt,
         "tree": tree,

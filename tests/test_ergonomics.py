@@ -79,7 +79,7 @@ def test_original_friction_in_one_workspace(tmp_path):
         )
         assert result and result.stdout == "# postage\n"
         assert ws.terminal("ws-lib install postage")
-        ws.files.write("vendor/postage/__pycache__/omit", "")
+        ws.provider.fs.write(ROOT + "/vendor/postage/__pycache__/omit", b"")
         paths = ws.terminal("find vendor -name __pycache__ -prune -o -type f -print")
         assert (
             paths and "__pycache__" not in paths.stdout and "rules.py" in paths.stdout

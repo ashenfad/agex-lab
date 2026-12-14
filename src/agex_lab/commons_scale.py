@@ -16,6 +16,8 @@ from monkeyfs import VirtualFS
 from nontainer import Store
 from nontainer.commons import Commons
 
+from .library_options import library_options
+
 
 def holds(store):
     return {key for key in store.repo.branches if key.startswith("@store/commons/")}
@@ -66,8 +68,7 @@ def run(n, files=1, size=128, concurrency=0):
                 store,
                 viewer=viewer,
                 sessions=ids,
-                managed=True,
-                implicit_imports=True,
+                **library_options(implicit=True),
                 notices=True,
             )
 

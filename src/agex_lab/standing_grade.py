@@ -8,7 +8,8 @@ from .communication import DAY, KITS, OWNER, files, opened
 from .communication_grade import equals, samples, summary
 from .discovery import revision
 from .evolution_report import subtree
-from .runner import Store, populate
+from .library_options import seed_files
+from .runner import Store
 from .standing import world
 
 
@@ -70,7 +71,7 @@ def replay(tree, kind, rows):
     data = json.dumps(rows).encode()
     body = {k: v for k, v in tree.items() if k not in ("input.json", "answer.json")}
     with Store(memory=True) as store, opened(store, "replay", []) as (ws, _):
-        populate(ws, body | {"input.json": data})
+        seed_files(ws, body | {"input.json": data})
         return bool(
             ws.terminal("python app.py")
             and ws.files.exists("input.json")
@@ -157,11 +158,13 @@ def preflight(trees):
                     raise ValueError("Incorrect local protection")
                 if role == "local":
                     path = f"vendor/{name}/__init__.py"
-                    ws.files.write(
-                        path,
-                        ws.files.get(path)
-                        .replace(b"fixed or repeated", b"(fixed or repeated)")
-                        .replace(b"parts[i][1], i", b"parts[i][1], -i"),
+                    seed_files(
+                        ws,
+                        {
+                            path: ws.files.get(path)
+                            .replace(b"fixed or repeated", b"(fixed or repeated)")
+                            .replace(b"parts[i][1], i", b"parts[i][1], -i")
+                        },
                     )
                 score = grade(job, source, before, files(ws, view), spec)
                 if (

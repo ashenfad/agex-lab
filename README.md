@@ -20,6 +20,8 @@ Live runs send tasks and workspace material to model providers and can incur cha
 
 ## Lab notes
 
+[Commons findings, SDK compatibility and a proposed calendar constraint task](reports/commons-consolidation.md)
+
 | Round | Study |
 | --- | --- |
 | 20 | [A calendar service and an optional Python client](reports/calendar-service.md) |

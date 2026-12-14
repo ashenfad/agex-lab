@@ -11,7 +11,7 @@ from agex_lab.calendar_service import CLIENT, jobs, world
 from agex_lab.runner import export_tree
 
 pytestmark = pytest.mark.skipif(
-    "managed" not in inspect.signature(Commons).parameters,
+    not {"managed", "libraries"}.intersection(inspect.signature(Commons).parameters),
     reason="requires Round 19 SDK",
 )
 

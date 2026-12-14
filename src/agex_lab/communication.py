@@ -12,6 +12,7 @@ from nontainer.wake import Idle, Wake
 
 from .benchmark import ROOT
 from .ergonomics import SPECS
+from .library_options import installed_module, library_options, seed_files
 from .runner import Agent, AgexTraces, Store, export_tree, populate, register_wsgit
 
 ARMS = ("silent", "passive", "direct", "both")
@@ -128,7 +129,7 @@ def old(case):
 
 def consumer(kind, role):
     name = KITS[kind]
-    module = name if role == "copy" else "libs." + name
+    module = name if role == "copy" else installed_module(name)
     func = "available" if kind == "calendar" else "split"
     key = "starts" if kind == "calendar" else "shares"
     data = (
@@ -191,6 +192,7 @@ def opened(store, sid, peers, notices=False):
                 root=ROOT,
                 notices=notices,
                 consumers=True,
+                **library_options(),
             )
         ) as view,
         store.open(sid, root=ROOT, mounts=view.mounts) as ws,
@@ -211,7 +213,7 @@ def seed(store, sid, role, kind, original):
             if not ws.terminal(f"ws-lib install {name}"):
                 raise ValueError("Install failed")
             if role == "local":
-                ws.files.write(f"vendor/{name}/__init__.py", customize(body, kind))
+                seed_files(ws, {f"vendor/{name}/__init__.py": customize(body, kind)})
         if not ws.terminal("python app.py"):
             raise ValueError("Broken consumer fixture")
         ws.commit()

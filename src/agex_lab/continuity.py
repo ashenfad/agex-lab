@@ -15,6 +15,7 @@ from .benchmark import ROOT, archive
 from .cedar import OWNERS, PROMPTS, grade, inputs
 from .commons import RESERVE_LIMIT, StudyMeter, protocol
 from .evolution import ACCESS, CONFIG, PRIMER, manifest
+from .library_options import library_options
 from .pilot import load, restore_files
 from .runner import (
     MODELS,
@@ -69,7 +70,9 @@ def play(store, base, model, stage, key, viewer, sessions, changes=()):
     timeout = copy(client.timeout)
     timeout.connect = 30
     client.timeout = timeout
-    view = Commons(store, sessions=sessions, viewer=viewer, root=ROOT)
+    view = Commons(
+        store, sessions=sessions, viewer=viewer, root=ROOT, **library_options()
+    )
     primer = PRIMER + "\n" + ACCESS
     if changes:
         primer += "\nChanged files since your last turn (read commands)\n" + "\n".join(

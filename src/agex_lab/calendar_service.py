@@ -11,6 +11,7 @@ from nontainer.commons import Commons
 
 from .benchmark import ROOT
 from .ergonomics import SPECS
+from .library_options import library_options
 from .runner import AgexTraces, populate, register_wsgit
 
 OWNER = "project-37"
@@ -210,8 +211,7 @@ def world(job, revision=0, saved=None, revoke=False):
                 sessions=[OWNER] if saved is None else [],
                 viewer=READER,
                 root=ROOT,
-                implicit_imports=True,
-                managed=True,
+                **library_options(implicit=True),
             )
             cfg = PythonConfig(host_objects={"services": svc}, isolation="process")
             with (

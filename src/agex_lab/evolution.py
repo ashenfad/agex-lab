@@ -17,6 +17,7 @@ from .cedar import ARMS, CONSUMERS, MARKER, OWNERS, PROMPTS, grade, inputs
 from .commons import RESERVE_LIMIT, TARGET, StudyMeter, protocol
 from .ergonomics import sdk
 from .interfaces import digest, freeze
+from .library_options import library_options
 from .pilot import load, restore_files
 from .runner import MODELS, Live, restore, save, solve
 
@@ -86,7 +87,9 @@ def access(history):
                 if sid != "current"
             },
         )
-        return Commons(store, sessions=history, viewer="current", root=ROOT)
+        return Commons(
+            store, sessions=history, viewer="current", root=ROOT, **library_options()
+        )
 
 
 def setup(base, job):
