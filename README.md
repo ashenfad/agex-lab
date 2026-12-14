@@ -24,6 +24,7 @@ Live runs send tasks and workspace material to model providers and can incur cha
 
 | Round | Study |
 | --- | --- |
+| 23 | [Browser libraries and adopting a shared shift grid repair](reports/browser-libraries.md) |
 | 22 | [Sharing offers and recovery after a user request](reports/sharing.md) |
 | 21 | [Workplace apps, live data and optional clients](reports/workplace.md) |
 | 20 | [A calendar service and an optional Python client](reports/calendar-service.md) |
