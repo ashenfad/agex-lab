@@ -2,9 +2,6 @@ import json
 from collections import Counter
 
 import pytest
-
-pytest.importorskip("nontainer.commons")
-
 from agex.providers.scripted import ScriptedProvider
 from nontainer.conformance.corpus import says
 
@@ -55,11 +52,7 @@ def test_oracles_and_controls():
 
 
 @pytest.mark.parametrize("kind", KITS)
-def test_real_delivery_and_comparison(tmp_path, kind, prompted_notes):
-    if not prompted_notes:
-        pytest.skip(
-            "Prompted turn delivery requires the Round 17 agex checkout (6ceb15b)"
-        )
+def test_real_delivery_and_comparison(tmp_path, kind):
     src = package(kind, "affected")
     name = KITS[kind]
     src[f"shared/{name}/CHANGELOG.md"] = b"Independent message.\nSecond line."

@@ -1,9 +1,6 @@
 import json
 
 import pytest
-
-pytest.importorskip("nontainer.commons")
-
 from agex.providers.scripted import ScriptedProvider
 from nontainer.conformance.corpus import says
 
@@ -69,11 +66,7 @@ def test_sdk_prompted_opening(arm):
 
 
 @pytest.mark.parametrize("arm", ARMS)
-def test_opening_and_archive(tmp_path, arm, prompted_notes):
-    if arm != "silent" and not prompted_notes:
-        pytest.skip(
-            "Prompted turn delivery requires the Round 17 agex checkout (6ceb15b)"
-        )
+def test_opening_and_archive(tmp_path, arm):
     job = ("A", "luna", "affected", arm)
     result = conduct(job, ScriptedProvider([says("ok")]), tmp_path)
     assert result["status"] == "completed"

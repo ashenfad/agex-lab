@@ -8,16 +8,16 @@ resolution-markers = [
 
 [[package]]
 name = "agex"
-version = "0.18.0"
+version = "0.18.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "nontainer" },
     { name = "pydantic-ai-slim" },
     { name = "reprobate" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b7/da/abeaa417136b0935a193493c0859fd88cd88094d0b3171c0cc210ae9295f/agex-0.18.0.tar.gz", hash = "sha256:2f4d3b62ba677604d10429893d35dcb19efda573fffe9622c7d874d8afc1d5f8", size = 206836, upload-time = "2026-12-09T07:17:57.583Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/17/21/d28d67dc80c0b5d6c221ab78bf628e629adc5fac0cc83ffe195654f25916/agex-0.18.1.tar.gz", hash = "sha256:5ac0d719240fbe095c80f5c60ac487b750c4f39f84e0a687258b5e0413259357", size = 207441, upload-time = "2026-12-14T19:47:28.443Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a3/55/f73d9ef1e758e5a99bba024f144f7aee37bb19ce997bb008be898e1d30c5/agex-0.18.0-py3-none-any.whl", hash = "sha256:4d310fce1e252cd219e3dea9d3a1fb4edba365620d9ec5d41dac672ef2050f19", size = 134174, upload-time = "2026-12-09T07:17:56.329Z" },
+    { url = "https://files.pythonhosted.org/packages/ec/26/d17aa55e40d4e555b5ec9a4bb0e7b3cfe1c81aa8976a7094f4963f5c2ced/agex-0.18.1-py3-none-any.whl", hash = "sha256:a615b11b884057204027752408148b848d08420a4942a896d0402ec516966fcf", size = 134332, upload-time = "2026-12-14T19:47:27.49Z" },
 ]
 
 [package.optional-dependencies]
@@ -54,7 +54,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "agex", extras = ["openai", "anthropic"], specifier = ">=0.18.0" },
+    { name = "agex", extras = ["openai", "anthropic"], specifier = ">=0.18.1" },
     { name = "nontainer", specifier = ">=0.28.0" },
     { name = "nontainer", extras = ["apps"], marker = "extra == 'browser'" },
     { name = "nontainer", extras = ["dud"], marker = "extra == 'dud'" },

@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Reproducible experiments in cross-session reuse with agex and nontainer"
 requires-python = ">=3.12"
 dependencies = [
-    "agex[openai,anthropic]>=0.18.0",
+    "agex[openai,anthropic]>=0.18.1",
     "nontainer>=0.28.0",
     "pandas==2.2.3",
 ]
