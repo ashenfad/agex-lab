@@ -9,7 +9,7 @@
 
 ## Replaying the studies
 
-The lockfile includes Nontainer 0.28.0 and the workplace trials. With agex 0.18.0 from PyPI, five Round 17 and 18 checks require a different agent loop. The released loop only reads held events on wake turns. The lab checks SDK delivery directly in all four conditions and uses a scripted probe to enable the historical agent assertions with the [original agex checkout](communication.md#reproduction). To run those five tests, use the local agex commit `6ceb15b` with the locked SDK. Live trials retain the original delivery checks and stop during offline preflight if the harness lacks this feature.
+The lockfile includes Nontainer 0.28.0 and agex 0.18.1. Run `uv run --locked pytest -q tests/test_communication.py tests/test_standing.py` to check the Round 17 and 18 inbox behavior offline. The tests cover SDK delivery and verify that the agent receives held notes before the next prompt, even without a tool call. The [original trial environment](communication.md#reproduction) used editable SDKs.
 
 Enabling Commons includes discovery, managed packages, ordinary Python imports and consumer lookup. A maintainer can see eligible sessions that pinned its packages. Direct messages still require a separate grant.
 
