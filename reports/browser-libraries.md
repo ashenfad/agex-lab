@@ -39,12 +39,13 @@ This is one sample per combination in each pass. The naming rule, diagnostics an
 
 ## Repeating the exercise
 
-Use the lab environment with the local Nontainer checkout, Playwright Chromium and a sibling Studio checkout with its offline assets. The live command incurs provider charges. Use a fresh directory. The grader alone uses saved trees and no model API.
+Use the browser extra with Nontainer 0.28.0 or newer and a sibling Studio checkout with its offline assets. The live command incurs provider charges. Use a fresh directory. The grader alone uses saved trees and no model API.
 
 ```sh
-export PYTHONPATH="../nontainer:src"
-python -m agex_lab.browser_trial runs/grid-new --target 2.35 --live
-python -m agex_lab.browser_grade runs/grid-new
+uv sync --locked --extra browser
+uv run --locked --extra browser playwright install chromium
+uv run --locked --extra browser python -m agex_lab.browser_trial runs/grid-new --target 2.35 --live
+uv run --locked --extra browser python -m agex_lab.browser_grade runs/grid-new
 ```
 
 The original runs used Nontainer `2de422a` then `409e62a` with Studio assets at `78ce013`. The spending targets were $4.00 and $2.35. Per-turn limits were unchanged. The final offline replay used Nontainer `b203f56` and Studio `e358623` with the TSX loader. Local run folders hold manifests, prompts, traces, workspaces and replay results. The historical results remain in `replay.json`, with the final recheck saved separately in `final.json`.

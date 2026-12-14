@@ -1,7 +1,4 @@
 import pytest
-
-pytest.importorskip("nontainer.apps.skill")
-
 from agex.providers.scripted import ScriptedProvider
 from nontainer.conformance.corpus import says
 

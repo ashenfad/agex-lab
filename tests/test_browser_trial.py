@@ -2,8 +2,6 @@
 
 import pytest
 
-pytest.importorskip("nontainer.apps.libraries")
-
 from agex_lab.browser_grade import adopted_fix, check
 from agex_lab.browser_trial import TECH, app_config, check_resume, setup
 from agex_lab.runner import save

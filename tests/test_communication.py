@@ -50,7 +50,30 @@ def test_hidden_controls():
 
 
 @pytest.mark.parametrize("arm", ARMS)
-def test_opening_and_archive(tmp_path, arm):
+def test_sdk_prompted_opening(arm):
+    job = ("A", "luna", "affected", arm)
+    with world(job) as (_, ws, *_):
+        with ws.turn(inbox=ws.inbox()) as turn:
+            note = turn.opening(woken=False) or ""
+        assert note.count("event from ws-lib " + OWNER) == int(
+            arm in ("passive", "both")
+        )
+        assert note.count("event from session " + OWNER) == int(
+            arm in ("direct", "both")
+        )
+        assert note.count(CHANGES["affected"]) == (
+            0 if arm == "silent" else 2 if arm == "both" else 1
+        )
+        with ws.turn(inbox=ws.inbox()) as turn:
+            assert not turn.opening(woken=False)
+
+
+@pytest.mark.parametrize("arm", ARMS)
+def test_opening_and_archive(tmp_path, arm, prompted_notes):
+    if arm != "silent" and not prompted_notes:
+        pytest.skip(
+            "Prompted turn delivery requires the Round 17 agex checkout (6ceb15b)"
+        )
     job = ("A", "luna", "affected", arm)
     result = conduct(job, ScriptedProvider([says("ok")]), tmp_path)
     assert result["status"] == "completed"
