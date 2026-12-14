@@ -16,7 +16,6 @@ from .benchmark import ROOT, archive
 from .commons import RESERVE_LIMIT, TARGET, StudyMeter, protocol
 from .discovery import inputs, request, trials
 from .interfaces import digest, freeze
-from .library_options import library_options
 from .pilot import load, restore_files
 from .runner import MODELS, Live, restore, save, solve
 from .scenarios import CASES, grade_native
@@ -48,9 +47,7 @@ def prepare(base, stage, job):
     # detached, so the source store can be closed before opening the consumer.
     with closing(Store(memory=True)) as store:
         restore(store, sources)
-        view = Commons(
-            store, sessions=sources, viewer="current", root=ROOT, **library_options()
-        )
+        view = Commons(store, sessions=sources, viewer="current", root=ROOT)
     kw.update(directory=view, mounts=view.mounts)
     return kw, expected
 

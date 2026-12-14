@@ -1,19 +1,20 @@
-"""Select the library capability on the consolidated and experimental SDKs."""
+"""Compatibility for the historical Commons experiments."""
 
 from inspect import signature
 
 
-def library_options(*, implicit=False):
+def calendar_options():
+    """Round 19 introduced ordinary imports and managed files as opt-ins."""
     from nontainer.commons import Commons
 
-    if "libraries" in signature(Commons).parameters:
-        return {"libraries": True}
-    return {"managed": True, "implicit_imports": True} if implicit else {}
+    if "implicit_imports" in signature(Commons).parameters:
+        return {"managed": True, "implicit_imports": True}
+    return {}
 
 
 def installed_module(name):
     """Rounds 17 and 18 originally used a projected libs/ directory."""
-    return name if library_options() else "libs." + name
+    return "libs." + name if calendar_options() else name
 
 
 def seed_files(ws, tree):
@@ -27,19 +28,3 @@ def seed_files(ws, tree):
             ws.provider.fs.write(f"{ws.root}/{path}", body)
         else:
             ws.files.write(path, body)
-
-
-def library_primer():
-    """Use the same instructions as a workspace with library support enabled."""
-    from contextlib import closing
-
-    from nontainer import Store
-    from nontainer.commons import Commons
-
-    if not library_options():
-        return Commons.primer
-    with (
-        Store(memory=True) as store,
-        closing(Commons(store, sessions=[], viewer="current", libraries=True)) as view,
-    ):
-        return view.primer

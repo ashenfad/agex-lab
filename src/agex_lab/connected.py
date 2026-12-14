@@ -8,7 +8,7 @@ from dataclasses import asdict
 
 from .benchmark import ROOT
 from .discovery import revision
-from .library_options import library_options, seed_files
+from .library_options import seed_files
 from .runner import (
     Agent,
     AgexTraces,
@@ -64,9 +64,7 @@ def workspace(history, tree):
 
     with closing(Store(memory=True, traces={"agex": AgexTraces()})) as store:
         restore(store, history)
-        view = Commons(
-            store, sessions=history, viewer="current", root=ROOT, **library_options()
-        )
+        view = Commons(store, sessions=history, viewer="current", root=ROOT)
         with store.open("current", root=ROOT, mounts=view.mounts) as ws:
             seed_files(ws, tree)
             register_wsgit(ws)

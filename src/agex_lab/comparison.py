@@ -59,9 +59,9 @@ def manifest(study, jobs):
 
 def prepare(module, source, job):
     history, tree, prompt, note = module.setup(source, *job)
-    from .library_options import library_primer
+    from nontainer.commons import Commons
 
-    primer = "\n".join(filter(None, [PRIMER, ACCESS, note, library_primer()]))
+    primer = "\n".join(filter(None, [PRIMER, ACCESS, note, Commons.primer]))
     kw = {
         "prompt": prompt,
         "primer": primer,

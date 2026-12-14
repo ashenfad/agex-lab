@@ -12,7 +12,7 @@ from nontainer.wake import Idle, Wake
 
 from .benchmark import ROOT
 from .ergonomics import SPECS
-from .library_options import installed_module, library_options, seed_files
+from .library_options import installed_module, seed_files
 from .runner import Agent, AgexTraces, Store, export_tree, populate, register_wsgit
 
 ARMS = ("silent", "passive", "direct", "both")
@@ -192,7 +192,6 @@ def opened(store, sid, peers, notices=False):
                 root=ROOT,
                 notices=notices,
                 consumers=True,
-                **library_options(),
             )
         ) as view,
         store.open(sid, root=ROOT, mounts=view.mounts) as ws,

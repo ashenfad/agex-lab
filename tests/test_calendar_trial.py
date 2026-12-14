@@ -1,19 +1,11 @@
-import inspect
-
 import pytest
 
-pytest.importorskip("nontainer.commons")
+pytest.importorskip("nontainer.managed_fs")
 
-from nontainer.commons import Commons
 
 from agex_lab.calendar_grade import expected, grade, replay
 from agex_lab.calendar_service import CLIENT, jobs, world
 from agex_lab.runner import export_tree
-
-pytestmark = pytest.mark.skipif(
-    not {"managed", "libraries"}.intersection(inspect.signature(Commons).parameters),
-    reason="requires Round 19 SDK",
-)
 
 
 def test_matched_calendar_offers():

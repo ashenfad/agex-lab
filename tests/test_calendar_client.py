@@ -1,18 +1,17 @@
 """Can an author and a consumer use the same client against a published app?"""
 
-import inspect
 import json
 from contextlib import closing
 
 import pytest
 
-pytest.importorskip("nontainer.commons")
+pytest.importorskip("nontainer.managed_fs")
 
 from nontainer import PythonConfig, Store
 from nontainer.apps import enable_apps, request
 from nontainer.commons import Commons
 
-from agex_lab.library_options import library_options
+from agex_lab.library_options import calendar_options
 
 
 class ExampleDB:
@@ -35,10 +34,6 @@ class CalendarService:
         return json.loads(response.content)["entries"]
 
 
-@pytest.mark.skipif(
-    not {"managed", "libraries"}.intersection(inspect.signature(Commons).parameters),
-    reason="requires Round 19 SDK",
-)
 def test_author_and_consumer_share_client_but_execute_in_distinct_sessions():
     with Store(memory=True) as store:
         with store.open("maker") as owner:
@@ -68,7 +63,7 @@ def test_author_and_consumer_share_client_but_execute_in_distinct_sessions():
                     store,
                     sessions=["maker"],
                     viewer=sid,
-                    **library_options(implicit=True),
+                    **calendar_options(),
                 )
                 with (
                     closing(view),
@@ -86,9 +81,7 @@ def test_author_and_consumer_share_client_but_execute_in_distinct_sessions():
 
             # The pin persists if access is withdrawn. It cannot grant itself
             # a connection or fall back to reading the other session's database.
-            offline = Commons(
-                store, sessions=[], viewer="other", **library_options(implicit=True)
-            )
+            offline = Commons(store, sessions=[], viewer="other", **calendar_options())
             with (
                 closing(offline),
                 store.open(
@@ -119,7 +112,7 @@ def test_author_and_consumer_share_client_but_execute_in_distinct_sessions():
                 store,
                 sessions=[],
                 viewer="summary",
-                **library_options(implicit=True),
+                **calendar_options(),
             )
             with (
                 closing(empty),
