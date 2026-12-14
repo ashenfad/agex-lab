@@ -24,6 +24,7 @@ Live runs send tasks and workspace material to model providers and can incur cha
 
 | Round | Study |
 | --- | --- |
+| 22 | [Sharing offers and recovery after a user request](reports/sharing.md) |
 | 21 | [Workplace apps, live data and optional clients](reports/workplace.md) |
 | 20 | [A calendar service and an optional Python client](reports/calendar-service.md) |
 | 19 | [Imports and extending managed libraries](reports/extensions.md) |

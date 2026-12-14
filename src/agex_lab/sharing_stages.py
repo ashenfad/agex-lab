@@ -8,7 +8,7 @@ from .interfaces import digest, freeze
 from .pilot import load
 from .runner import save
 from .sharing import CONTROLS, GUIDES, parser, reply, run
-from .workplace import DAY, EMPTY, OWNERS, offer, records
+from .workplace import DAY, EMPTY, OWNERS, REFERENCE, offer, records
 from .workplace_services import Lab, offered
 from .workplace_trial import PILOT, tree_at
 
@@ -96,10 +96,10 @@ def peers(args, model, arm, stage):
         tree = tree_at(folder)
         status = check(args, role, folder)
         if not status["rows_ok"]:
-            # A broken producer is visible but never connected to a live database.
+            # Omit a broken producer until the reference intervention.
             if stage != "reference":
                 continue
-            tree = tree_at(trail[0])
+            tree = {"app/api/records.py": REFERENCE}
         if stage == "reference" and not status["usable"]:
             tree = {
                 k: v for k, v in tree.items() if not k.startswith("shared/")

@@ -132,7 +132,7 @@ def reply(trace):
 
 def execute(task, *, base):
     job, history, peers = task
-    model, arm, role, stage = job
+    model = job[0]
     folder = base.joinpath(*job)
     folder.mkdir(parents=True, exist_ok=True)
     label = "/".join(job)
