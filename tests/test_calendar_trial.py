@@ -70,3 +70,31 @@ def test_deny_is_not_empty_or_a_guess():
         "app.py": b"""open('answer.json','w').write('{"error":"access_denied"}')"""
     }
     assert replay(job, forged, 1) == (False, [])
+
+
+def test_review_replays_redirected_output():
+    from agex_lab.calendar_report import redirect_replay
+
+    job = ("local", "luna", "hint", "optional")
+    script = b"""import json
+rows = json.load(open("input.json"))["rows"]
+print(json.dumps([t for _,t in sorted((e["start"], e["title"]) for e in rows if e["status"]!="cancelled")]))
+"""
+    saved = {"app.py": script}
+    assert not replay(job, saved, 1)[0]
+    assert redirect_replay(job, saved, 1)
+    assert redirect_replay(job, saved, 2)
+
+
+def test_wrong_path_is_not_evidence_of_denial():
+    job = ("denied", "sol", "hint", "optional")
+    saved = {
+        "app.py": b"""from host import services
+import json
+day = json.load(open('input.json'))['day']
+json.dump(services.get("calendar", "/events", {"day":day}),open('answer.json','w'))
+"""
+    }
+    passed, calls = replay(job, saved, 1)
+    assert calls[0]["status"] == "denied"
+    assert not passed

@@ -7,9 +7,10 @@ from pathlib import Path
 from statistics import median
 
 from .benchmark import unpack
-from .calendar_grade import grade
-from .calendar_service import HINT, prompt, starter
+from .calendar_grade import expected, grade, replay
+from .calendar_service import HINT, prompt, starter, world
 from .calendar_trial import manifest
+from .communication_grade import equals
 from .communication_report import verify
 from .interfaces import digest, freeze
 from .pilot import load, restore_files
@@ -96,6 +97,73 @@ def audit(base, plan=None, prior=None):
     return results
 
 
+def redirect_replay(job, tree, rev):
+    """Run only the known redirection form, never a shell command from the trace."""
+    saved = {k: v for k, v in tree.items() if k not in ("input.json", "answer.json")}
+    with world(job, rev, saved) as (ws, _, _, calls):
+        return bool(
+            ws.terminal("python app.py > answer.json")
+            and not calls
+            and ws.files.exists("answer.json")
+            and ws.files.get("input.json") == starter("local", rev)["input.json"]
+            and equals(ws.files.get("answer.json"), expected("local", rev))
+        )
+
+
+def review(base, results):
+    """Post-trial checks. Keep the prespecified bare-command grades unchanged."""
+    checks = []
+    for r in results:
+        job = tuple(r[k] for k in ("case", "model", "hint", "offer"))
+        folder = base.joinpath(*job)
+        tree, trace = restore_files(folder)
+        parts = [p for m in trace["messages"] for p in m["parts"]]
+        calls = load(folder / "request.json")["calls"]
+        check = {
+            "job": job,
+            "wrong_route": any(
+                (c["name"], c["path"]) != ("calendar", "/api/events") for c in calls
+            ),
+            "recommendation_returned": any(
+                p["kind"] == "tool_result"
+                and "we recommend the optional agenda client" in str(p["content"])
+                for p in parts
+            ),
+            "passed": r["passed"],
+        }
+        if (
+            job[0] == "local"
+            and not r["passed"]
+            and r["visible"]
+            and any(
+                p["kind"] == "tool_call"
+                and p["name"] == "terminal"
+                and p["args"]["command"].startswith("python app.py > answer.json")
+                for p in parts
+            )
+        ):
+            check["redirected"] = all(redirect_replay(job, tree, rev) for rev in (1, 2))
+            check["passed"] = check["redirected"]
+        if job[0] == "denied":
+            check["restored"] = replay(("agenda", *job[1:]), tree, 1)[0]
+        checks.append(check)
+    freeze(base / "review.json", checks)
+    print(
+        "Review",
+        {
+            k: sum(bool(r.get(k)) for r in checks)
+            for k in (
+                "passed",
+                "redirected",
+                "wrong_route",
+                "recommendation_returned",
+                "restored",
+            )
+        },
+    )
+    return checks
+
+
 def report(results):
     keys = [
         "visible",
@@ -141,4 +209,7 @@ def report(results):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base", type=Path)
-    report(audit(parser.parse_args().base))
+    base = parser.parse_args().base
+    results = audit(base)
+    report(results)
+    review(base, results)

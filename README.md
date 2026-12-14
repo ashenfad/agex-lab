@@ -22,6 +22,7 @@ Live runs send tasks and workspace material to model providers and can incur cha
 
 | Round | Study |
 | --- | --- |
+| 20 | [A calendar service and an optional Python client](reports/calendar-service.md) |
 | 19 | [Imports and extending managed libraries](reports/extensions.md) |
 | 18 | [Standing permission for dependency fixes](reports/standing.md) |
 | 17 | [Passive updates and maintainer outreach](reports/communication.md) |
