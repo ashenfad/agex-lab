@@ -1,6 +1,10 @@
 # Round 24 proposal · Can agents connect their own workplace apps?
 
-**Planned, no live trials yet.** Use the [offline replay](workplace-sdk.md)
+**Completed.** See the [results and deviations](round-24.md).
+
+Original proposal follows.
+
+Use the [offline replay](workplace-sdk.md)
 as the grader calibration. [Round 22](sharing.md) connected the services
 for the agent. Here a successful consumer must select stable sources and
 keep both bindings in its own workspace.
