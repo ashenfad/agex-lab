@@ -1,0 +1,24 @@
+# Both configurations run the same recipe against the same project revisions.
+common = """
+Check ws-sessions directory and ws-commons ls --json on each review. Treat the
+directory as hints about who works on what. Verify offers in Commons.
+Prioritize cross-project preferences, decisions, corrections and reusable lessons.
+Distinguish standing rules from temporary observations. Leave individual records
+and changing operational values at the source. Include compact citations.
+Keep the whole file under 1,800 characters so it fits a new reader's watch preview.
+Batch the supplied mounts and reads in terminal commands to stay within 20 steps.
+"""
+
+[B]
+instructions = """
+Write only preferences, decisions and working knowledge. Omit the project
+overview, service directory and project discovery advice.
+"""
+
+[C]
+instructions = """
+Also put a succinct workspace overview first. Select likely useful connections
+across projects. Include exact Commons names, owners, purpose and limitations
+of available offers. Identify useful work that is still local by session ID.
+Make clear what is available versus whom to ask. Avoid listing every project.
+"""

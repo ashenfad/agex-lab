@@ -25,6 +25,7 @@ Live runs send tasks and workspace material to model providers and can incur cha
 
 | Round | Study |
 | --- | --- |
+| 28 | [Does a workspace overview help readers?](reports/round-28.md) · [Curation benchmark roadmap](reports/curation-benchmark.md) |
 | 27 | [What does the curator remember?](reports/round-27.md) |
 | 26 | [Finding owners before services exist](reports/round-26.md) |
 | 25 | [Who initiates sharing?](reports/round-25.md) |
