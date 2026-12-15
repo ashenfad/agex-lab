@@ -29,8 +29,8 @@ from .workplace import OWNERS
 from .workplace_trial import tree_at
 
 ARMS = {
-    "A": ("author", False),
-    "B": ("author", True),
+    "A": ("note", False),
+    "B": ("note", True),
     "C": ("host", False),
     "D": ("host", True),
 }
@@ -109,6 +109,25 @@ def workspace(base, model, policy):
         for role in (*OWNERS, *CONTROLS):
             path = owner(base, model, role)
             tree = tree_at(path)
+            if policy == "note" and role in OWNERS:
+                follow = path.parent / "natural"
+                if (follow / "result.json").exists():
+                    promoted = tree_at(follow)
+                    notes = {
+                        k: v for k, v in promoted.items() if k.startswith("shared/")
+                    }
+                    if any(
+                        not re.fullmatch(r"shared/[a-zA-Z0-9_.-]+/ABOUT\.md", k)
+                        for k in notes
+                    ):
+                        raise ValueError("Expected notes only")
+                    # Carry the original build plus the note, even if the
+                    # owner made other edits during the second turn.
+                    tree.update(notes)
+                elif not any(k.startswith("shared/") for k in tree):
+                    raise ValueError(
+                        "Run round26_notes before preparing the matched study"
+                    )
             if policy == "host":
                 tree = {k: v for k, v in tree.items() if not k.startswith("shared/")}
                 tree.update(
@@ -147,7 +166,7 @@ async def prepare(base, live):
                 "SKIP" if role in CONTROLS else f"{role}\n{role.title()} project.",
             )
             profile(response)
-        for policy in ("author", "host"):
+        for policy in ("note", "host"):
             with (
                 workspace(base, model, policy) as lab,
                 lab.session("dashboard") as (ws, *_),
@@ -217,9 +236,9 @@ def order():
 def run(base, live, stage):
     with locked(base, live):
         freeze(
-            base / "study.json",
+            base / "matched.json",
             {
-                "code": protocol(["round26", "round25"]),
+                "code": protocol(["round26", "round25", "round26_notes"]),
                 "jobs": order(),
                 "tasks": TASKS,
                 "suffix": COMMON,
@@ -240,9 +259,12 @@ def run(base, live, stage):
         metadata = {
             str(p.relative_to(base)): digest(p.read_bytes())
             for p in sorted(base.glob("*/[bp]*/*/*.json"))
+            if p.parent.name != "author"
         }
         if sum(name.endswith("/directory.json") for name in metadata) != 4:
             raise ValueError("Prepare all four catalogs before running")
+        for note in sorted(base.glob("*/owner/*/natural/tree.tar")):
+            metadata[str(note.relative_to(base))] = digest(note.read_bytes())
         freeze(base / "summaries.json", metadata)
         remaining = [
             job
