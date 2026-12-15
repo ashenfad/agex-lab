@@ -25,8 +25,8 @@ from .curator import HOME, INSTRUCTIONS, MEMORY, provision
 from .ergonomics import EXTRA, sdk
 from .interfaces import freeze
 from .pilot import load
-from .round24 import RESERVE, TARGET, Budget
-from .round27 import SPECS, ReviewProvider, command, observe, tick
+from .round24 import TARGET
+from .round27 import RESERVE, SPECS, Budget, ReviewProvider, command, observe, tick
 from .round28_catalog import CatalogCurator, summarize
 from .round28_readers import TASKS, read, score
 from .runner import MODELS, Live, save

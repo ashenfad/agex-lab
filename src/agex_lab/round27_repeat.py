@@ -11,7 +11,7 @@ from unittest.mock import patch
 from . import round27
 from .interfaces import freeze
 from .pilot import load
-from .round24 import Budget
+from .round27 import Budget
 from .runner import save
 
 BLOCKS = ("b2", "b3")

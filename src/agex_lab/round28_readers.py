@@ -23,8 +23,7 @@ from . import round28_world as world
 from .curator import HOME
 from .ergonomics import EXTRA
 from .pilot import load
-from .round24 import Budget
-from .round27 import SPECS, ReviewProvider, command
+from .round27 import SPECS, Budget, ReviewProvider, command
 from .runner import MODELS, save
 
 PRIMER = """Work in this user's rental-business workspace. You can inspect existing
