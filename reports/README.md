@@ -1,0 +1,41 @@
+# Lab notes
+
+[Lab setup](../README.md) · [Replaying Rounds 24–33](../replay.md)
+
+[Commons findings, SDK compatibility and a proposed calendar constraint task](commons-consolidation.md)
+
+| Round | Study |
+| --- | --- |
+| 33 | [Watch formats after an inventory handoff](round-33.md) |
+| 32 | [What agents tell us after the task](round-32.md) |
+| 31 | [How many calls do readers and curators need?](round-31.md) |
+| 30 | [Can another session act on the answer?](round-30.md) |
+| 29 | [What belongs in a watched overview?](round-29.md) |
+| 28 | [Does a workspace overview help readers?](round-28.md) · [Curation benchmark roadmap](curation-benchmark.md) |
+| 27 | [What does the curator remember?](round-27.md) |
+| 26 | [Finding owners before services exist](round-26.md) |
+| 25 | [Who initiates sharing?](round-25.md) |
+| 24 | [Native service discovery, sharing and isolated writes](round-24.md) |
+| 23 | [Browser libraries and adopting a shared shift grid repair](browser-libraries.md) |
+| 22 | [Sharing offers and recovery after a user request](sharing.md) |
+| 21 | [Workplace apps, live data and optional clients](workplace.md) · [SDK replay](workplace-sdk.md) |
+| 20 | [A calendar service and an optional Python client](calendar-service.md) |
+| 19 | [Imports and extending managed libraries](extensions.md) |
+| 18 | [Standing permission for dependency fixes](standing.md) |
+| 17 | [Passive updates and maintainer outreach](communication.md) |
+| 16 | [An upstream calendar fix and returning consumers](upstream.md) |
+| 15 | [Advertising work versus packaging libraries](advertising.md) |
+| 14 | [Authoring shared libraries and opening the commons](authoring.md) |
+| 13 | [Studio skills and primers on the editable stack](skill-recheck.md) |
+| 12 | [Studio trials](skills-and-primers.md) and [instruction audit](studio-instructions.md) |
+| 11 | [Python runtime and testing](runtime-ergonomics.md) |
+| 10 | [Teaching library reuse](reuse-primer.md) |
+| 9 | [Choosing between conflicting sources](source-and-reuse.md) |
+| 8 | [An evolving ecosystem](evolving-ecosystem.md) |
+| 7 | [Shell and Python ergonomics](ergonomics.md) |
+| 6 | [Local SDK integration](commons-integration.md) |
+| 5 | [Discovery and vendoring](commons-discovery.md) |
+| 4 | [The commons](commons.md) |
+| 3 | [Returning sessions](returning-sessions.md) and [mounted changelogs](mounted-pointer.md) |
+| 2 | [Discovery interfaces](discovery-interfaces.md) |
+| 1 | [Discovery pilot](discovery-pilot.md) |
