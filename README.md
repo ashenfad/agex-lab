@@ -25,6 +25,7 @@ Live runs send tasks and workspace material to model providers and can incur cha
 
 | Round | Study |
 | --- | --- |
+| 27 | [What does the curator remember?](reports/round-27.md) |
 | 26 | [Finding owners before services exist](reports/round-26.md) |
 | 25 | [Who initiates sharing?](reports/round-25.md) |
 | 24 | [Native service discovery, sharing and isolated writes](reports/round-24.md) |
