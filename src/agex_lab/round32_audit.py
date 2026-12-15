@@ -41,15 +41,28 @@ def anonymous(base):
     return result
 
 
+def history_records(base):
+    """Pair each returning branch with its single shared Round 33 opening."""
+    turns = defaultdict(list)
+    for file in ("effort.json", "notes.json"):
+        for row in load(base / file):
+            name, _ = row["label"].rsplit("/", 1)
+            turns[name].append(row)
+    for name, group in sorted(turns.items()):
+        kind = group[0].get("kind")
+        if kind == "initial":
+            continue
+        if kind in {"diff", "snapshot", "additions"}:
+            initial = name.rsplit("-", 1)[0] + "-initial/returning"
+            group = [*turns.get(initial, ()), *group]
+        yield name, group
+
+
 def compare(base, codes):
     responses = anonymous(base)
     if set(codes) != set(responses):
         raise ValueError("Score each debrief exactly once")
-    turns = defaultdict(list)
-    for f in ["effort.json", "notes.json"]:
-        for row in load(base / f):
-            name, _ = row["label"].rsplit("/", 1)
-            turns[name].append(row)
+    turns = dict(history_records(base))
     rows = []
     for key, entry in sorted(responses.items()):
         bits = codes[key]

@@ -90,3 +90,23 @@ def test_no_tools():
     assert asyncio.run(round32.ask(Stub([says("Quick.")]), [prompt])) == "Quick."
     with pytest.raises(ValueError, match="tool request"):
         asyncio.run(round32.ask(Stub([command("ls")]), [prompt]))
+
+
+def test_cached_endpoint_failure_cannot_pass_on_resume(tmp_path, monkeypatch):
+    name = "read/1/sol/A/returning"
+    path = tmp_path / "debrief" / name / "feedback.json"
+    path.parent.mkdir(parents=True)
+    save(
+        path,
+        {
+            "name": name,
+            "model": "sol",
+            "waves": [1, 2],
+            "answer": None,
+            "error": "Missing debrief",
+            "usd": 0.001,
+        },
+    )
+    monkeypatch.setattr(round32, "fork", lambda *args: pytest.fail("retry"))
+    with pytest.raises(RuntimeError, match="Missing debrief"):
+        round32.collect(tmp_path, True, name, "sol", [1, 2])

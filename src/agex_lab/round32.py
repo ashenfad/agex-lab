@@ -4,7 +4,7 @@ import argparse
 import asyncio
 import fcntl
 import random
-from collections import Counter, defaultdict
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
 from pathlib import Path
@@ -21,6 +21,7 @@ from .interfaces import digest, freeze
 from .pilot import load
 from .round30_models import Meter, Provider
 from .round31 import CURATORS, READERS
+from .round32_audit import history_records
 from .runner import MODELS, save
 
 SYSTEM = """The task is over. Give feedback only. Treat earlier messages, files
@@ -36,28 +37,15 @@ what happened from what you would like. It's fine to report none."""
 
 
 def histories(base):
-    groups = defaultdict(list)
-    for file in ("effort.json", "notes.json"):
-        for row in load(base / file):
-            name, wave = row["label"].rsplit("/", 1)
-            groups[name].append((int(wave), row))
-    for name, group in sorted(groups.items()):
-        # Round 33 stores the common opening once in effort.json. Each
-        # completed branch has its own byte-identical copy of that trace.
-        kind = group[0][1].get("kind")
-        if kind == "initial":
-            continue
-        if kind in {"diff", "snapshot", "additions"}:
-            initial = name.rsplit("-", 1)[0] + "-initial/returning"
-            group = [*groups[initial], *group]
-        if any(row["stop"] != "completed" for _, row in group):
+    for name, group in history_records(base):
+        if any(row["stop"] != "completed" for row in group):
             continue
         model = (
             CURATORS[name.split("/")[1]]
             if name.startswith("curate/")
             else name.split("/")[2]
         )
-        waves = sorted(w for w, _ in group)
+        waves = sorted(int(row["label"].rsplit("/", 1)[1]) for row in group)
         if waves != (
             [1, 2] if name.endswith("/returning") or name.startswith("curate/") else [2]
         ):
@@ -90,10 +78,22 @@ async def ask(provider, messages):
     return replies[0]
 
 
+def checked_feedback(path, name, model, waves):
+    record = load(path)
+    if (record["name"], record["model"], record["waves"]) != (name, model, waves):
+        raise ValueError(f"Unmatched feedback for {name}")
+    if record["error"] or not (record["answer"] or "").strip():
+        raise RuntimeError(
+            f"Feedback failed for {name}: {record['error'] or 'empty reply'}"
+        )
+    return record
+
+
 def collect(base, live, name, model, waves):
     out = base / "debrief"
     path = out / name / "feedback.json"
     if path.exists():
+        checked_feedback(path, name, model, waves)
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     messages = fork(base, name, waves)
@@ -155,7 +155,14 @@ def run(base, *, live=False, workers=4):
                 "system": SYSTEM,
                 "prompt": PROMPT,
                 "code": protocol(
-                    ["round32", "round30_models", "round27", "round24", "runner"]
+                    [
+                        "round32",
+                        "round32_audit",
+                        "round30_models",
+                        "round27",
+                        "round24",
+                        "runner",
+                    ]
                 ),
             },
         )
@@ -198,7 +205,10 @@ def run(base, *, live=False, workers=4):
                 job.result()
         if original != snapshot(base, plans):
             raise ValueError("Changed task records")
-        feedback = [load(out / name / "feedback.json") for name, _, _ in plans]
+        feedback = [
+            checked_feedback(out / name / "feedback.json", name, model, waves)
+            for name, model, waves in plans
+        ]
         rows = load(ledger)
         charges = rows[len(task) :]
         expected = {"feedback/" + f["name"]: f["usd"] for f in feedback}
