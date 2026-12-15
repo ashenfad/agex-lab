@@ -40,13 +40,11 @@ parsing from the host.
 
 ## Reproduce
 
-Use a checkout of Nontainer with the integrated services and environments
-API. The historical lockfile predates that API, so the replay skips there.
-The commands below leave the lockfile unchanged. They require no model keys.
+The locked SDK includes service dispatch and test environments. These
+checks require no model keys.
 
 ```sh
 uv sync --locked --extra browser
-uv pip install --no-deps -e /path/to/nontainer
 .venv/bin/python -m pytest -q tests/test_workplace_sdk.py
 .venv/bin/playwright install chromium
 AGEX_LAB_BROWSER=1 .venv/bin/python -m pytest -q tests/test_workplace_sdk.py

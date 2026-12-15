@@ -8,7 +8,7 @@ from copy import deepcopy
 
 import pytest
 from nontainer import PythonConfig, Store
-from nontainer.apps import AppsConfig, enable_apps, request
+from nontainer.apps import AppsConfig, enable_apps, request, with_services
 from nontainer.commons import Commons
 
 from agex_lab.benchmark import ROOT
@@ -23,7 +23,6 @@ from agex_lab.workplace import (
     records,
 )
 
-sdk = pytest.importorskip("nontainer.apps.services", exc_type=ModuleNotFoundError)
 IDS = {
     "calendar": "project-14",
     **{k: ROLES[k] for k in ("staffing", "inventory", "dashboard")},
@@ -143,7 +142,7 @@ def workplace():
                 store.open(
                     sid,
                     root=ROOT,
-                    python=sdk.with_services(python, view),
+                    python=with_services(python, view),
                     mounts=view.mounts,
                 )
             )
