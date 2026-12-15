@@ -158,9 +158,12 @@ class Curator:
             self.store, [HOME], open=self.open_for_fire, registry=self.registry
         )
 
+    def open_for_review(self):
+        return self.store.open(HOME, create=False)
+
     def review(self, provider_factory):
         """Service a queued wake. Only the host chooses and enables a provider."""
-        with self.store.open(HOME, create=False) as ws:
+        with self.open_for_review() as ws:
             notes = [
                 n
                 for n in ws.inbox().pending()
