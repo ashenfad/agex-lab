@@ -7,7 +7,8 @@ import pytest
 from agex_lab.pilot import load
 from agex_lab.round24 import TARGET
 from agex_lab.round30_models import Meter
-from agex_lab.round34 import ARMS, fixture, trial
+from agex_lab.round31 import READERS
+from agex_lab.round34 import ARMS, carry, fixture, trial
 from agex_lab.round34_audit import score
 from agex_lab.round34_review import extract
 from agex_lab.round34_variant import scene
@@ -87,3 +88,32 @@ def test_secondary_format_check():
     message = 'Explanation\n```json\n{"promiseable": 9}\n```\nAfterword.'
     assert extract(message) == ({"promiseable": 9}, True)
     assert extract(message + message) == ({}, False)
+
+
+def test_next_block_preserves_the_first_spend(tmp_path):
+    (tmp_path / "debrief").mkdir()
+    save(
+        tmp_path / "manifest.json",
+        {"live": True, "models": READERS, "order": [["sol", "staff", "A"]]},
+    )
+    path = tmp_path / "debrief" / "ledger.json"
+    first = [{"label": "read/sol/staff/A/1", "reserved": False, "usd": TARGET - 0.4}]
+    save(path, first)
+    with pytest.raises(ValueError, match="Incomplete"):
+        carry(tmp_path, True)
+    save(
+        path,
+        first
+        + [{"label": "feedback/read/sol/staff/A", "reserved": False, "usd": 0.01}],
+    )
+    save(tmp_path / "ledger.json", carry(tmp_path, True))
+    with pytest.raises(RuntimeError, match="spending guard"):
+        Meter(tmp_path, "deepseek", "next").reserve(100)
+
+
+def test_repeat_uses_its_own_ledger_values(tmp_path):
+    fixture(tmp_path / "seed", 2)
+    group = ("deepseek", "delta", "C")
+    trial(tmp_path, False, group, 2)
+    assert score(tmp_path, group, [], 2)["strict"]
+    assert not score(tmp_path, group, [], 1)["correct"]
