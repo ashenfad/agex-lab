@@ -9,6 +9,7 @@ if not hasattr(wssessions, "scheduled_directory"):
     pytest.skip("Needs the editable session directory SDK", allow_module_level=True)
 
 from agex_lab import round28, round29
+from agex_lab.pilot import load
 from agex_lab.round29_audit import audit, blind, score_note
 from agex_lab.runner import save
 
@@ -45,7 +46,17 @@ def test_replay(tmp_path, monkeypatch):
         d = source / "C" / str(i)
         d.mkdir(parents=True)
         (d / "memory.md").write_text(note)
+    manifest = source / "manifest.json"
+    original = load(manifest)
+    round29.run(source, tmp_path / "current", prepare_only=True)
+    save(manifest, {**original, "code": {**round29.ROUND28_CODE, "curator": "changed"}})
+    with pytest.raises(ValueError, match="protocol changed"):
+        round29.run(source, base, prepare_only=True)
+    save(manifest, {**original, "code": round29.ROUND28_CODE})
     round29.run(source, base, blocks=1, workers=2)
+    replay = load(base / "manifest.json")
+    assert replay["source_code"] == round29.ROUND28_CODE
+    assert replay["code"]["round24"] == original["code"]["round24"]
     assert not (base / "ledger.json").exists()
     responses = blind(base)
     assert len(responses) == 8
