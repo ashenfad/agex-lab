@@ -25,6 +25,7 @@ Live runs send tasks and workspace material to model providers and can incur cha
 
 | Round | Study |
 | --- | --- |
+| 33 | [Watch formats after an inventory handoff](reports/round-33.md) |
 | 32 | [What agents tell us after the task](reports/round-32.md) |
 | 31 | [How many calls do readers and curators need?](reports/round-31.md) |
 | 30 | [Can another session act on the answer?](reports/round-30.md) |

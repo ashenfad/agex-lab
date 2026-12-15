@@ -42,6 +42,14 @@ def histories(base):
             name, wave = row["label"].rsplit("/", 1)
             groups[name].append((int(wave), row))
     for name, group in sorted(groups.items()):
+        # Round 33 stores the common opening once in effort.json. Each
+        # completed branch has its own byte-identical copy of that trace.
+        kind = group[0][1].get("kind")
+        if kind == "initial":
+            continue
+        if kind in {"diff", "snapshot", "additions"}:
+            initial = name.rsplit("-", 1)[0] + "-initial/returning"
+            group = [*groups[initial], *group]
         if any(row["stop"] != "completed" for _, row in group):
             continue
         model = (
