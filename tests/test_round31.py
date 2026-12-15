@@ -12,8 +12,8 @@ from agex.providers import Settings
 from agex.record import Usage
 
 from agex_lab.pilot import load
-from agex_lab.round24 import RESERVE, TARGET
-from agex_lab.round27 import CONTEXT_BYTES, FRAMING_ALLOWANCE, MAX_OUTPUT
+from agex_lab.round24 import TARGET
+from agex_lab.round27 import CONTEXT_BYTES, FRAMING_ALLOWANCE, MAX_OUTPUT, RESERVE
 from agex_lab.round30_audit import blind
 from agex_lab.round30_models import MAX_PRICE, Meter, Provider
 from agex_lab.round31 import CALLS, CURATORS, READERS, run

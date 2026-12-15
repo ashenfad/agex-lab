@@ -22,8 +22,8 @@ from .curator import HOME, INSTRUCTIONS, provision
 from .ergonomics import EXTRA, sdk
 from .interfaces import freeze
 from .pilot import load
-from .round24 import RESERVE, TARGET
-from .round27 import CONTEXT_BYTES, observe, tick
+from .round24 import TARGET
+from .round27 import CONTEXT_BYTES, RESERVE, observe, tick
 from .round28 import scripted_review
 from .round28_catalog import CatalogCurator
 from .round28_readers import move

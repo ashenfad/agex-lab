@@ -22,9 +22,23 @@ from .curator import HOME, MEMORY, provision
 from .ergonomics import sdk
 from .interfaces import digest, freeze
 from .pilot import load
-from .round24 import RESERVE, TARGET
-from .round27 import CONTEXT_BYTES, SPECS
+from .round24 import TARGET
+from .round27 import CONTEXT_BYTES, RESERVE, SPECS
 from .runner import save
+
+# Module hashes from the original Round 28 manifest, verified at 8ba7945.
+# Accept the entire set together, never a mix of old and current modules.
+ROUND28_CODE = {
+    "curator": "c787e8c7686bff5460b7372dfa4e16d13467595af97dc4268a43234a624a9ebc",
+    "runner": "3376089b140d265988e9afe6e1c6f6e9f52ea3044db8ff506270c984a1d54a77",
+    "round24": "c19c0a06a3050996d592cab73f76ce0e4818070a7ddbcbc6bcb43d24c49cf066",
+    "round27": "0c0f33a6d096c6ddf7110918bc699262807281a03e2279a606a6a5bd44380318",
+    "round28": "8a99dffade84395ccb3b439fe5a02e010e9cb7ce03822a3fffafa6aec156e7cf",
+    "round28_world": "23fa8db1516250674f6ae1f8bf4279ed5511cdc190ca600df3776ddcfc00aee7",
+    "round28_readers": "c6939ee276838ca6b87d4d99cd98d67fb675ee36788299f9b0cd47a779168065",
+    "round28_catalog": "d89b9b259df43750505762d3587ea5b0e1c87854856d0bc1f7c316e4041a2a9d",
+}
+
 
 DASHBOARD = """I'd like a dashboard that automatically updates with staffing, calendar
 events and inventory. Investigate what's available and tell me what we need to
@@ -127,10 +141,8 @@ def run(source, base, *, live=False, blocks=2, workers=5, prepare_only=False):
     old = load(source / "manifest.json")
     if old["sdk"] != sdk() or old["agex"] != version("agex") or old["models"] != SPECS:
         raise ValueError("Use the original Round 28 environment")
-    code = protocol(
-        ["round28_readers", "round28_world", "round27", "round24", "runner", "curator"]
-    )
-    if any(old["code"][k] != v for k, v in code.items()):
+    current = protocol(ROUND28_CODE)
+    if old["code"] not in (ROUND28_CODE, current):
         raise ValueError("Round 28 protocol changed")
     base.mkdir(parents=True, exist_ok=True)
     with (base / ".lock").open("a") as lock:
@@ -154,7 +166,8 @@ def run(source, base, *, live=False, blocks=2, workers=5, prepare_only=False):
                 "live": live,
                 "blocks": blocks,
                 "tasks": TASKS,
-                "code": {**code, **protocol(["round29"])},
+                "source_code": old["code"],
+                "code": {**current, **protocol(["round29"])},
                 "inputs": {f: digest((source / f).read_bytes()) for f in files},
             },
         )
