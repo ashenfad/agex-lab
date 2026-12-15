@@ -9,6 +9,8 @@ from agex_lab.round24 import TARGET
 from agex_lab.round30_models import Meter
 from agex_lab.round34 import ARMS, fixture, trial
 from agex_lab.round34_audit import score
+from agex_lab.round34_review import extract
+from agex_lab.round34_variant import scene
 from agex_lab.round34_world import CASES, FILES, SKILL
 from agex_lab.runner import save
 
@@ -63,3 +65,25 @@ def test_shared_ceiling(tmp_path):
     third = Meter(tmp_path, "deepseek", "feedback")
     third.reserve(100)
     assert sum(row["usd"] for row in load(tmp_path / "ledger.json")) <= TARGET
+
+
+def test_second_block_is_separate():
+    files, cases = scene(2)
+    assert "dispatch desk only" in files["birch:teams/rules.md"]
+    assert "dispatch desk" not in FILES["birch:teams/rules.md"]
+    assert "projector,5" in files["cedar:counters/delta/export.csv"]
+    assert "Q4,paid option,3" in files["quay:orders/delta.csv"]
+    assert cases["delta"].expected == {
+        "physical": 17,
+        "promiseable": 10,
+        "accept": True,
+    }
+    for key, case in cases.items():
+        assert case.prompt == CASES[key].prompt
+    assert not CASES["delta"].expected["accept"]
+
+
+def test_secondary_format_check():
+    message = 'Explanation\n```json\n{"promiseable": 9}\n```\nAfterword.'
+    assert extract(message) == ({"promiseable": 9}, True)
+    assert extract(message + message) == ({}, False)

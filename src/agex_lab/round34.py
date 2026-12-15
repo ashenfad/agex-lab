@@ -37,7 +37,8 @@ from .round28_readers import PRIMER
 from .round30_models import Meter, Provider
 from .round31 import CALLS, READERS
 from .round32 import collect
-from .round34_world import CASES, FILES, HINT, OVERVIEW, PROFILES, SKILL, TITLE
+from .round34_variant import scene
+from .round34_world import CASES, HINT, OVERVIEW, PROFILES, SKILL, TITLE
 from .runner import MODELS, save
 
 ARMS = "ABCD"
@@ -48,6 +49,7 @@ SOURCES = [*PROFILES, HOME]
 MODULES = [
     "round34",
     "round34_world",
+    "round34_variant",
     "round34_audit",
     "round32",
     "round30_models",
@@ -57,11 +59,12 @@ MODULES = [
 ]
 
 
-def fixture(db):
+def fixture(db, block=1):
+    files, _ = scene(block)
     with Store(db, traces={"agex": AgexTraces()}) as store:
         for name in PROFILES:
             with store.open(name) as ws:
-                for ref, body in FILES.items():
+                for ref, body in files.items():
                     owner, path = ref.split(":")
                     if name == owner:
                         ws.files.write(path, body)
@@ -101,8 +104,9 @@ def scripted(case, arm):
     return ScriptedProvider([command(" && ".join(reads)), says(json.dumps(answer))])
 
 
-def play(store, folder, meter, task, arm, live):
-    case = CASES[task]
+def play(store, folder, meter, task, arm, live, block):
+    files, cases = scene(block)
+    case = cases[task]
     setup(store, arm)
     owners = SOURCES + ([AUTHOR] if arm in "CD" else [])
 
@@ -164,12 +168,12 @@ def play(store, folder, meter, task, arm, live):
         register_wsgit(verifier)
         for ref in case.refs:
             read = verifier.terminal(f"ws-git show {ref}")
-            if not read or read.stdout.strip() != FILES[ref].strip():
+            if not read or read.stdout.strip() != files[ref].strip():
                 raise RuntimeError(f"Cannot reopen {ref}")
     return result
 
 
-def trial(base, live, group):
+def trial(base, live, group, block=1):
     model, task, arm = group
     label = f"read/{model}/{task}/{arm}/1"
     folder = base / label
@@ -179,7 +183,7 @@ def trial(base, live, group):
         db = Path(tmp) / "store"
         shutil.copytree(base / "seed", db)
         with Store(db, traces={"agex": AgexTraces()}) as store:
-            result = play(store, folder, meter, task, arm, live)
+            result = play(store, folder, meter, task, arm, live, block)
     save(folder / "result.json", result)
     print(
         label, result["status"], len(meter.calls), round(result["usd"], 5), flush=True
@@ -188,7 +192,26 @@ def trial(base, live, group):
         raise RuntimeError("Shared spending guard")
 
 
-def run(base, *, live=False, workers=4):
+def carry(previous, live):
+    manifest = load(previous / "manifest.json")
+    if (
+        manifest["live"] != live
+        or manifest.get("block", 1) != 1
+        or manifest["models"] != READERS
+    ):
+        raise ValueError("Require the matching first block")
+    rows = load(previous / "debrief" / "ledger.json")
+    if live and (
+        not rows
+        or any(row["reserved"] for row in rows)
+        or sum(r["label"].startswith("feedback/") for r in rows)
+        != len(manifest["order"])
+    ):
+        raise ValueError("Incomplete first ledger")
+    return rows
+
+
+def run(base, *, live=False, workers=4, previous=None):
     from .round34_audit import grade
 
     if os.getenv("NONTAINER_KV") or not 1 <= workers <= 4:
@@ -196,7 +219,11 @@ def run(base, *, live=False, workers=4):
     if live and not all(os.getenv(k) for k in ("OPENAI_API_KEY", "OPENROUTER_API_KEY")):
         raise ValueError("Both providers must be configured")
     base.mkdir(parents=True, exist_ok=False)
-    rng = random.Random(34)
+    block = 2 if previous is not None else 1
+    prior = carry(previous, live) if previous is not None else []
+    if prior:
+        save(base / "ledger.json", prior)
+    rng = random.Random(34 if block == 1 else 3402)
     groups = [(model, task) for model in READERS for task in CASES]
     rng.shuffle(groups)
     order = [(m, t, a) for m, t in groups for a in rng.sample(ARMS, 4)]
@@ -204,6 +231,9 @@ def run(base, *, live=False, workers=4):
         base / "manifest.json",
         {
             "live": live,
+            "block": block,
+            "carried_calls": len(prior),
+            "carried_usd": sum(r["usd"] for r in prior),
             "models": READERS,
             "budget": TARGET,
             "order": order,
@@ -214,18 +244,18 @@ def run(base, *, live=False, workers=4):
             "code": protocol(MODULES),
         },
     )
-    fixture(base / "seed")
+    fixture(base / "seed", block)
     with ProcessPoolExecutor(
         max_workers=workers, mp_context=get_context("spawn")
     ) as pool:
         for i in range(0, len(order), 4):
             if (
                 live
-                and i
+                and (i or prior)
                 and sum(r["usd"] for r in load(base / "ledger.json")) > TARGET - 2
             ):
                 raise RuntimeError("Stop before the next quartet")
-            jobs = [pool.submit(trial, base, live, g) for g in order[i : i + 4]]
+            jobs = [pool.submit(trial, base, live, g, block) for g in order[i : i + 4]]
             for job in jobs:
                 job.result()
     rows = grade(base)
@@ -281,5 +311,9 @@ if __name__ == "__main__":
     parser.add_argument("base", type=Path)
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--feedback", action="store_true")
+    parser.add_argument("--repeat-of", type=Path)
     args = parser.parse_args()
-    (feedback if args.feedback else run)(args.base, live=args.live)
+    if args.feedback:
+        feedback(args.base, live=args.live)
+    else:
+        run(args.base, live=args.live, previous=args.repeat_of)

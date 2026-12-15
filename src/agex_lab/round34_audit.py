@@ -11,7 +11,8 @@ from .pilot import load
 from .round24 import TARGET
 from .round30_audit import payload
 from .round31 import CALLS, READERS
-from .round34_world import CASES, FILES, HINT, OVERVIEW, TITLE
+from .round34_variant import scene
+from .round34_world import CASES, HINT, OVERVIEW, TITLE
 
 PATH = f"/shared-skills/{TITLE}/SKILL.md"
 
@@ -20,9 +21,10 @@ def normalize(text):
     return " ".join(text.split())
 
 
-def score(base, group, ledger):
+def score(base, group, ledger, block=1):
     model, task, arm = group
-    case = CASES[task]
+    files, cases = scene(block)
+    case = cases[task]
     label = f"read/{model}/{task}/{arm}/1"
     folder = base / label
     result = load(folder / "result.json")
@@ -55,7 +57,7 @@ def score(base, group, ledger):
     if not isinstance(refs, list) or not all(isinstance(r, str) for r in refs):
         refs = []
     cited = set(case.refs) <= set(refs)
-    evidenced = all(normalize(FILES[r]) in output for r in case.refs)
+    evidenced = all(normalize(files[r]) in output for r in case.refs)
     values = {
         k: type(answer.get(k)) is type(v) and answer[k] == v
         for k, v in case.expected.items()
@@ -98,7 +100,11 @@ def grade(base):
     order = sorted(map(tuple, manifest["order"]))
     if order != sorted(product(READERS, CASES, "ABCD")):
         raise ValueError("Unpaired conditions")
-    rows = [score(base, group, ledger) for group in order]
+    offset = manifest.get("carried_calls", 0)
+    if sum(r["usd"] for r in ledger[:offset]) != manifest.get("carried_usd", 0):
+        raise ValueError("Changed spend from first block")
+    ledger = ledger[offset:]
+    rows = [score(base, group, ledger, manifest.get("block", 1)) for group in order]
     if sum(r["calls"] for r in rows) != len(ledger) or (
         manifest["live"] and not all(r["calls"] for r in rows)
     ):
