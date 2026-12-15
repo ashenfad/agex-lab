@@ -9,13 +9,12 @@ sessions because `ws-git` can read branches beyond the discovery list.
 ## Try it offline
 
 Use a nontainer checkout with the session directory, leading-dot IDs and
-`ws-watch`. The lab lock predates these experiments. Point `PYTHONPATH` at the
-checkout root in the shell for this exercise. The locked environment skips the
+`ws-watch`. The lab lock predates these experiments. Install the local checkout in editable mode for this exercise. The locked environment skips the
 integration tests without the experimental SDK.
 
 ```sh
 uv sync --locked
-export PYTHONPATH=../nontainer
+uv pip install --no-deps -e /path/to/nontainer
 .venv/bin/python -m pytest -q tests/test_curator.py
 .venv/bin/python -m agex_lab.curator runs/curator
 ```
@@ -53,7 +52,7 @@ nor starting helpers. Each five-minute check runs read-only.
 ws-sessions directory --jsonl | python check.py | ws-wake -
 ```
 
-The check reads activity tokens and two private JSON files. It never loads
+The check reads activity tokens and two workspace JSON files. It never loads
 transcripts. Empty conversations and activity already in `cursors.json`
 produce no output, even when files changed. Failures appear in the scheduler
 history.

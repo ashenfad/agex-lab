@@ -156,21 +156,28 @@ def test_consumer_opts_in():
         with closing(view), store.open("reader", mounts=view.mounts) as ws:
             view.register(ws)
 
-            def opening():
-                assert isinstance(Wake().next(ws.inbox()), Idle)
-                with ws.turn(inbox=ws.inbox()) as turn:
-                    return turn.opening(woken=False) or ""
+            provider = ScriptedProvider([says("Ready.") for _ in range(5)])
+            with closing(Agent(provider).session(ws)) as reader:
 
-            assert not opening()
-            assert ws.terminal("ws-watch add /commons/memory/MEMORY.md")
-            assert f"{HOME}:{MEMORY}" in ws.files.read("ws-watch.toml").decode()
-            assert "# Shared memory" in opening()
-            assert not opening()
-            first = work(store, "planner", "Use UTC")
-            assert tick(curator)
-            assert curator.review(lambda _: review(first, publish=True)) == ["planner"]
-            assert f"+Use UTC ({first}, run 001)." in opening()
-            assert not opening()
+                def opening():
+                    assert isinstance(Wake().next(ws.inbox()), Idle)
+                    assert reader.say("Check for changes.").status == "completed"
+                    return next(
+                        m.text for m in reader.runs[-1].messages if m.role == "user"
+                    )
+
+                assert "ws-watch" not in opening()
+                assert ws.terminal("ws-watch add /commons/memory/MEMORY.md")
+                assert f"{HOME}:{MEMORY}" in ws.files.read("ws-watch.toml").decode()
+                assert "# Shared memory" in opening()
+                assert "ws-watch" not in opening()
+                first = work(store, "planner", "Use UTC")
+                assert tick(curator)
+                assert curator.review(lambda _: review(first, publish=True)) == [
+                    "planner"
+                ]
+                assert f"+Use UTC ({first}, run 001)." in opening()
+                assert "ws-watch" not in opening()
 
 
 @pytest.mark.parametrize("resume", [True, False])
