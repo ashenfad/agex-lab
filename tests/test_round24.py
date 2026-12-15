@@ -10,19 +10,31 @@ from agex.providers import pydanticai as adapter
 from test_workplace_sdk import REPORT
 
 from agex_lab.native_workplace import IDS, Lab, bind_controls, command, fixture, http
-from agex_lab.round24 import RESERVE, TARGET, Budget
+from agex_lab.round24 import LIMITS, MODELS24, RESERVE, TARGET, Budget
 from agex_lab.round24_followup import retain_rejections, text_errors
 from agex_lab.round24_grade import audit, compare, rehearsal
 from agex_lab.workplace import CLIENTS, DAY, EMPTY, expected, records
+
+
+@pytest.mark.parametrize("model", MODELS24)
+def test_full_response_fits_reservation(tmp_path, model):
+    from agex.record import Usage
+
+    assert LIMITS == {"max_tokens": 16_000, "max_steps": 16}
+    assert TARGET == 6
+    meter = Budget(tmp_path, model, "long-response")
+    meter.reserve(LIMITS["max_tokens"])
+    meter.settle(Usage(input_tokens=32_000, output_tokens=LIMITS["max_tokens"]))
+    assert 0 < meter.calls[0]["usd"] <= RESERVE
 
 
 def test_concurrent_reservations_share_limit(tmp_path):
     a = Budget(tmp_path, "sol", "one")
     b = Budget(tmp_path, "sonnet", "two")
     for i in range(int(TARGET / RESERVE)):
-        (a if i % 2 else b).reserve(4000)
+        (a if i % 2 else b).reserve(LIMITS["max_tokens"])
     with pytest.raises(RuntimeError, match="spending guard"):
-        b.reserve(4000)
+        b.reserve(LIMITS["max_tokens"])
     assert b.stopped
     assert sum(row["usd"] for row in json.loads(a.path.read_text())) <= TARGET
 
@@ -95,7 +107,7 @@ def test_frozen_dashboard_and_rehearsal():
 
 def test_confirmed_rejection_keeps_its_entire_reserve(tmp_path):
     meter = Budget(tmp_path, "sonnet", "sonnet/bound/dashboard/build")
-    meter.reserve(4000)
+    meter.reserve(LIMITS["max_tokens"])
     directory = tmp_path / meter.label
     directory.mkdir(parents=True)
     result = directory / "result.json"
