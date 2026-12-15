@@ -153,7 +153,7 @@ def evaluate(base, folder, store, recipient, marks):
     return row
 
 
-def audit(base, marks):
+def audit(base, marks, *, arms="ABC", overhead=None):
     if set(blind(base)) != set(marks):
         raise ValueError("Review all booking notes")
     manifest = load(base / "manifest.json")
@@ -161,7 +161,7 @@ def audit(base, marks):
         f"read/{b}/{m}/{a}/{task}/{wave}"
         for b in range(1, manifest["blocks"] + 1)
         for m in manifest["models"]
-        for a in "ABC"
+        for a in arms
         for task, turns in TASKS.items()
         for wave, _ in turns
     }
@@ -195,6 +195,9 @@ def audit(base, marks):
             raise ValueError("Unsettled reservation")
         costs[req["label"]] += req["usd"]
     total = sum(costs.values())
+    for label, expected_usd in (overhead or {}).items():
+        if abs(costs.pop(label, 0) - expected_usd) > 1e-8:
+            raise ValueError(f"Cost mismatch for {label}")
     for r in rows:
         if abs(costs.pop(r["label"], 0) - r["usd"]) > 1e-8:
             raise ValueError("Cost mismatch")

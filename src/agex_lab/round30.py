@@ -137,7 +137,7 @@ def build(base, live):
             save(target / "waves.json", revisions)
 
 
-def job(base, block, model, arm, task, live):
+def job(base, block, model, arm, task, live, *, max_steps=14):
     # Use the previous task harness unchanged in each isolated worker.
     with (
         patch.object(readers, "world", world),
@@ -146,7 +146,7 @@ def job(base, block, model, arm, task, live):
         patch.object(readers, "Budget", Meter),
         patch.object(readers, "ReviewProvider", Provider),
     ):
-        readers.read(base, block, model, arm, task, live)
+        readers.read(base, block, model, arm, task, live, max_steps=max_steps)
 
 
 def run(base, *, live=False, blocks=2, workers=5, prepare_only=False):

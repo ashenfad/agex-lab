@@ -64,7 +64,9 @@ def move(store, previous, target):
             branches.create(sid, at=head)
 
 
-def reader_turn(store, profiles, meter, task, wave, prompt, folder, live, watch):
+def reader_turn(
+    store, profiles, meter, task, wave, prompt, folder, live, watch, *, max_steps=14
+):
     peers = [SessionPeer(sid, **profiles[sid]) for sid in world.PEERS]
     sources = [*world.PEERS, HOME] if watch else world.PEERS
     with (
@@ -91,7 +93,7 @@ def reader_turn(store, profiles, meter, task, wave, prompt, folder, live, watch)
                     ]
                 )
             )
-            agent = Agent(provider, primer=PRIMER, max_steps=14)
+            agent = Agent(provider, primer=PRIMER, max_steps=max_steps)
             with closing(agent.session(ws, toolset=tools)) as session:
                 if len(session.runs) != int(task == "returning" and wave == 2):
                     raise RuntimeError("Unexpected reader history")
@@ -113,7 +115,7 @@ def reader_turn(store, profiles, meter, task, wave, prompt, folder, live, watch)
                 }
 
 
-def read(base, block, model, arm, task, live):
+def read(base, block, model, arm, task, live, *, max_steps=14):
     root = base / "world" if arm == "A" else base / arm
     waves = load(root / "waves.json")
     label = f"read/{block}/{model}/{arm}/{task}"
@@ -135,7 +137,16 @@ def read(base, block, model, arm, task, live):
                 profiles = load(base / "world" / f"profiles{wave}.json")
                 meter = Budget(base, model, f"{label}/{wave}")
                 result = reader_turn(
-                    store, profiles, meter, task, wave, prompt, stage, live, arm != "A"
+                    store,
+                    profiles,
+                    meter,
+                    task,
+                    wave,
+                    prompt,
+                    stage,
+                    live,
+                    arm != "A",
+                    max_steps=max_steps,
                 )
                 if world.heads(store) != {k: target[k] for k in world.PEERS}:
                     raise RuntimeError("Source modified")

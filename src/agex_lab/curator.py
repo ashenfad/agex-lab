@@ -161,7 +161,7 @@ class Curator:
     def open_for_review(self):
         return self.store.open(HOME, create=False)
 
-    def review(self, provider_factory):
+    def review(self, provider_factory, *, max_steps=20):
         """Service a queued wake. Only the host chooses and enables a provider."""
         with self.open_for_review() as ws:
             notes = [
@@ -187,7 +187,7 @@ class Curator:
             agent = Agent(
                 provider_factory(self.model),
                 primer=_instructions(ws, plan, cursors),
-                max_steps=20,
+                max_steps=max_steps,
             )
             try:
                 with closing(agent.session(ws, toolset=tools)) as session:
