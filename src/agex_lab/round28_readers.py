@@ -64,7 +64,18 @@ def move(store, previous, target):
 
 
 def reader_turn(
-    store, profiles, meter, task, wave, prompt, folder, live, watch, *, max_steps=14
+    store,
+    profiles,
+    meter,
+    task,
+    wave,
+    prompt,
+    folder,
+    live,
+    watch,
+    *,
+    max_steps=14,
+    change_mode=None,
 ):
     peers = [SessionPeer(sid, **profiles[sid]) for sid in world.PEERS]
     sources = [*world.PEERS, HOME] if watch else world.PEERS
@@ -74,6 +85,19 @@ def reader_turn(
     ):
         view.register(ws)
         register_wsgit(ws)
+        if change_mode is not None:
+            if (
+                not watch
+                or task != "returning"
+                or wave != 2
+                or change_mode not in ("diff", "snapshot", "additions")
+            ):
+                raise ValueError("Expected a returning reader and a known watch mode")
+            changed = ws.terminal(
+                f"ws-watch add --mode {change_mode} /commons/memory/MEMORY.md"
+            )
+            if not changed:
+                raise ValueError(changed.stderr)
         if watch and (wave == 1 or task != "returning"):
             added = ws.terminal("ws-watch add /commons/memory/MEMORY.md")
             if not added:
@@ -179,7 +203,8 @@ def score(folder):
         "tools": len(calls),
         "errors": sum(bool(c.get("is_error")) for c in calls),
         "watch": "ws-watch" in user,
-        "truncated": "[truncated, read the file for more]" in user,
+        "truncated": "[truncated, read the file for more]" in user
+        or "[truncated, run: " in user,
         "usd": result["usd"],
     }
     if control:

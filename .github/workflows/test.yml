@@ -22,7 +22,8 @@ jobs:
       - run: uv sync --locked
       - run: uv run --locked ruff check
       - run: uv run --locked ruff format --check
-      - run: uv run --locked pytest -q
+      - name: Test the released SDK and show skipped integrations
+        run: uv run --locked pytest -q -rs
       - name: Check the pinned grader with a broken project and reference solution
         if: matrix.python == '3.13'
         run: |
