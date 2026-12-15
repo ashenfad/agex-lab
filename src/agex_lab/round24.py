@@ -41,6 +41,8 @@ GUIDED = """Please inspect the providers using ws-commons and bind the available
 class Budget:
     """Lock reservations across workers. Unreported calls retain their reserve."""
 
+    reservation = RESERVE
+
     def __init__(self, base, model, label):
         self.path = base / "ledger.json"
         self.model = model
@@ -52,7 +54,7 @@ class Budget:
         with self.path.with_suffix(".lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             rows = load(self.path) if self.path.exists() else []
-            if sum(r["usd"] for r in rows) + RESERVE > TARGET:
+            if sum(r["usd"] for r in rows) + self.reservation > TARGET:
                 self.stopped = True
                 raise RuntimeError("Round 24 spending guard")
             self.index = len(rows)
@@ -60,7 +62,7 @@ class Budget:
                 {
                     "label": self.label,
                     "reserved": True,
-                    "usd": RESERVE,
+                    "usd": self.reservation,
                     "started": time.time(),
                 }
             )
