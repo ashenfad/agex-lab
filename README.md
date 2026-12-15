@@ -12,6 +12,7 @@ uv run --locked pytest -q
 uv run --locked lab --help
 ```
 
+- [Try the local memory curator](reports/curator.md) offline with the experimental nontainer SDK.
 - [Try a small discovery experiment](reports/early-studies.md#round-2--comparing-discovery-commands) with synthetic workspaces and a model key.
 - [Run the SkillEvolBench pilot](reports/early-studies.md#set-up-skillevolbench) with Docker or Dud.
 - [Inspect Studio’s instructions](reports/skills-and-primers.md#reproduce) offline with a separate Studio environment.
@@ -24,6 +25,8 @@ Live runs send tasks and workspace material to model providers and can incur cha
 
 | Round | Study |
 | --- | --- |
+| 28 | [Does a workspace overview help readers?](reports/round-28.md) · [Curation benchmark roadmap](reports/curation-benchmark.md) |
+| 27 | [What does the curator remember?](reports/round-27.md) |
 | 26 | [Finding owners before services exist](reports/round-26.md) |
 | 25 | [Who initiates sharing?](reports/round-25.md) |
 | 24 | [Native service discovery, sharing and isolated writes](reports/round-24.md) |
