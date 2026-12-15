@@ -117,14 +117,14 @@ def ask(role, stage):
     return FOLLOW[stage]
 
 
-def turn(base, label, live):
+def turn(base, label, live, *, guide="", override=None, organic=False):
     model, arm, role, stage = label.split("/")
     root = base / model / arm
     folder = base / label
     folder.mkdir(parents=True, exist_ok=False)
     meter = Budget(base, model, label)
     with Lab() as lab:
-        prior = setup(lab, root, arm, role, stage)
+        prior = setup(lab, root, "organic" if organic else arm, role, stage)
         with lab.session(role) as (ws, app, mounts, primer):
             if arm == "bound" and not prior:
                 bind_controls(ws)
@@ -135,7 +135,7 @@ def turn(base, label, live):
             tools = Toolset(ws, apps=app, schedules=False)
             agent = Agent(
                 provider,
-                primer=primer,
+                primer=primer + ("\n" + guide if guide else ""),
                 max_steps=LIMITS["max_steps"],
                 settings=Settings(
                     max_tokens=LIMITS["max_tokens"], extra={"timeout": 90}
@@ -147,7 +147,7 @@ def turn(base, label, live):
                     load(p / "trace.json")["run_id"] for p in prior
                 ]:
                     raise RuntimeError("History mismatch")
-                question = ask(role, stage)
+                question = override or ask(role, stage)
                 save(
                     folder / "request.json",
                     {
