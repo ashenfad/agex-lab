@@ -26,7 +26,16 @@ from .ergonomics import EXTRA, sdk
 from .interfaces import freeze
 from .pilot import load
 from .round24 import TARGET
-from .round27 import RESERVE, SPECS, Budget, ReviewProvider, command, observe, tick
+from .round27 import (
+    CONTEXT_BYTES,
+    RESERVE,
+    SPECS,
+    Budget,
+    ReviewProvider,
+    command,
+    observe,
+    tick,
+)
 from .round28_catalog import CatalogCurator, summarize
 from .round28_readers import TASKS, read, score
 from .runner import MODELS, Live, save
@@ -221,7 +230,8 @@ def run(base, stages, config, *, live=False, blocks=2, workers=3):
                 "live": live,
                 "models": SPECS,
                 "budget": TARGET,
-                "reserve": RESERVE,
+                "reserve_floor": RESERVE,
+                "context_bytes": CONTEXT_BYTES,
                 "blocks": blocks,
                 "config": recipe,
                 "agex": version("agex"),
