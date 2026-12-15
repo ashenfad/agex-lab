@@ -17,6 +17,7 @@ from unittest.mock import patch
 from agex import Agent
 from agex.providers.scripted import ScriptedProvider
 from agex.traces import AgexTraces
+from genai_prices import Usage, calc_price
 from nontainer import Store, conversation
 from nontainer.commons import Commons
 from nontainer.conformance.corpus import calls, says, writes
@@ -215,15 +216,44 @@ def tick(curator):
         return result.wake
 
 
+CONTEXT_BYTES = 500_000
+FRAMING_ALLOWANCE = 20_000
+
+
 class ReviewProvider(Live):
-    """Bound every text request before using the lab's shared $6 ledger."""
+    """Bound text requests independently of the shared $6 ledger."""
+
+    def _max_cost(self, inputs):
+        # Include long-context tiers. Assume the entire prompt is a cache
+        # write if that costs more than uncached input.
+        model = SPECS[self.meter.model].split(":")[1]
+        return max(
+            float(
+                calc_price(
+                    Usage(
+                        input_tokens=inputs,
+                        cache_write_tokens=writes,
+                        output_tokens=MAX_OUTPUT,
+                    ),
+                    model,
+                ).total_price
+            )
+            for writes in (0, inputs)
+        )
 
     async def stream(self, messages, tools, settings):
-        # 140k bytes of text leaves ample room for protocol framing inside
-        # the 160k input tokens reserved by Budget at Sol's uncached rate.
-        if len(repr((messages, tools)).encode()) > 140_000:
-            raise ValueError("Review context limit")
-        settings = replace(settings, max_tokens=MAX_OUTPUT, extra={"timeout": 90})
+        size = len(repr((messages, tools)).encode())
+        if size > CONTEXT_BYTES:
+            raise ValueError(
+                f"Review context limit: {size} bytes exceeds {CONTEXT_BYTES}"
+            )
+        # Conservative text estimate of one token per byte plus framing.
+        self.meter.reservation = max(RESERVE, self._max_cost(size + FRAMING_ALLOWANCE))
+        settings = replace(
+            settings,
+            max_tokens=MAX_OUTPUT,
+            extra={"timeout": 90, **(settings.extra or {})},
+        )
         async for event in super().stream(messages, tools, settings):
             yield event
 
@@ -311,7 +341,8 @@ def run(base, live):
                 "agex": version("agex"),
                 "code": protocol(["curator", "round27", "round24", "runner"]),
                 "budget": TARGET,
-                "reserve": RESERVE,
+                "reserve_floor": RESERVE,
+                "context_bytes": CONTEXT_BYTES,
                 "max_output": MAX_OUTPUT,
             },
         )

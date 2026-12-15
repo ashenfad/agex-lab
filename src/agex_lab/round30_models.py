@@ -1,22 +1,25 @@
 """OpenRouter support for the shared, locked Round 30 spending ledger."""
 
 import asyncio
-import fcntl
-import math
 from dataclasses import asdict, replace
 from unittest.mock import patch
 
 from agex.providers import Message, Reply, Settings, pydanticai
 from agex.record import Text
 
-from .pilot import load
-from .round24 import RESERVE, Budget
+from .round24 import Budget
 from .round27 import MAX_OUTPUT, SPECS, ReviewProvider
-from .runner import MODELS, Live, save
+from .runner import MODELS
 
 ROUTER_ID = "deepseek/deepseek-v4.1-flash-1214"
 MODELS30 = {**SPECS, "deepseek": "openrouter:" + ROUTER_ID}
 MAX_PRICE = {"prompt": 1, "completion": 2, "request": 0}
+
+
+def _router_cost(inputs, outputs):
+    return (
+        MAX_PRICE["prompt"] * inputs + MAX_PRICE["completion"] * outputs
+    ) / 1_000_000
 
 
 class Meter(Budget):
@@ -30,40 +33,25 @@ class Meter(Budget):
         charge = self.reported
         if charge is None:
             # No charge supplied. Count all prompt tokens at the routing cap.
-            charge = (
-                MAX_PRICE["prompt"] * usage.input_tokens
-                + MAX_PRICE["completion"] * usage.output_tokens
-            ) / 1_000_000
-        if not math.isfinite(charge) or not 0 <= charge <= RESERVE:
-            raise ValueError("Unexpected OpenRouter charge")
-        with self.path.with_suffix(".lock").open("a") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
-            rows = load(self.path)
-            row = rows[self.index]
-            if not row["reserved"] or row["label"] != self.label:
-                raise RuntimeError("Changed ledger")
-            row.update(
-                usd=charge,
-                reserved=False,
-                reported=self.reported is not None,
-                **asdict(usage),
-            )
-            self.calls.append(row)
-            save(self.path, rows)
+            charge = _router_cost(usage.input_tokens, usage.output_tokens)
+        self._settle_charge(
+            charge, {**asdict(usage), "reported": self.reported is not None}
+        )
 
 
 class Provider(ReviewProvider):
+    def _max_cost(self, inputs):
+        if self.meter.model == "deepseek":
+            return _router_cost(inputs, MAX_OUTPUT)
+        return super()._max_cost(inputs)
+
     async def stream(self, messages, tools, settings):
         if self.meter.model != "deepseek":
             async for event in super().stream(messages, tools, settings):
                 yield event
             return
-        if len(repr((messages, tools)).encode()) > 140_000:
-            raise ValueError("Review context limit")
         settings = replace(
-            settings,
-            max_tokens=MAX_OUTPUT,
-            extra={"timeout": 90, "openrouter_provider": {"max_price": MAX_PRICE}},
+            settings, extra={"openrouter_provider": {"max_price": MAX_PRICE}}
         )
         # agex retains token counts but drops Pydantic AI's gateway price.
         # Workers process one reader at a time. Capture it before conversion.
@@ -77,7 +65,7 @@ class Provider(ReviewProvider):
             return original(response, *args, **kwargs)
 
         with patch.object(pydanticai, "from_response", capture):
-            async for event in Live.stream(self, messages, tools, settings):
+            async for event in super().stream(messages, tools, settings):
                 yield event
 
 

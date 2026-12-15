@@ -23,7 +23,7 @@ from .ergonomics import EXTRA, sdk
 from .interfaces import freeze
 from .pilot import load
 from .round24 import RESERVE, TARGET
-from .round27 import observe, tick
+from .round27 import CONTEXT_BYTES, observe, tick
 from .round28 import scripted_review
 from .round28_catalog import CatalogCurator
 from .round28_readers import move
@@ -161,7 +161,8 @@ def run(
                 "models": READERS,
                 "curators": CURATORS,
                 "budget": TARGET,
-                "reserve": RESERVE,
+                "reserve_floor": RESERVE,
+                "context_bytes": CONTEXT_BYTES,
                 "max_steps": max_steps,
                 "blocks": blocks,
                 "tasks": round30.TASKS,

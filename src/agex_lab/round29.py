@@ -23,7 +23,7 @@ from .ergonomics import sdk
 from .interfaces import digest, freeze
 from .pilot import load
 from .round24 import RESERVE, TARGET
-from .round27 import SPECS
+from .round27 import CONTEXT_BYTES, SPECS
 from .runner import save
 
 DASHBOARD = """I'd like a dashboard that automatically updates with staffing, calendar
@@ -149,7 +149,8 @@ def run(source, base, *, live=False, blocks=2, workers=5, prepare_only=False):
                 "agex": version("agex"),
                 "models": SPECS,
                 "budget": TARGET,
-                "reserve": RESERVE,
+                "reserve_floor": RESERVE,
+                "context_bytes": CONTEXT_BYTES,
                 "live": live,
                 "blocks": blocks,
                 "tasks": TASKS,

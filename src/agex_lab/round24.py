@@ -47,12 +47,13 @@ class Budget:
         self.label = label
         self.calls = []
         self.stopped = False
+        self.reservation = RESERVE
 
     def reserve(self, max_output):
         with self.path.with_suffix(".lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             rows = load(self.path) if self.path.exists() else []
-            if sum(r["usd"] for r in rows) + RESERVE > TARGET:
+            if sum(r["usd"] for r in rows) + self.reservation > TARGET:
                 self.stopped = True
                 raise RuntimeError("Round 24 spending guard")
             self.index = len(rows)
@@ -60,7 +61,7 @@ class Budget:
                 {
                     "label": self.label,
                     "reserved": True,
-                    "usd": RESERVE,
+                    "usd": self.reservation,
                     "started": time.time(),
                 }
             )
@@ -71,13 +72,18 @@ class Budget:
             raise RuntimeError("Missing model usage")
         data = asdict(usage)
         price = calc_price(Usage(**data), EXTRA[self.model].split(":")[1])
+        self._settle_charge(float(price.total_price), data)
+
+    def _settle_charge(self, charge, data):
         with self.path.with_suffix(".lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             rows = load(self.path)
             row = rows[self.index]
             if not row["reserved"] or row["label"] != self.label:
                 raise RuntimeError("Changed ledger")
-            row.update(usd=float(price.total_price), reserved=False, **data)
+            if not 0 <= charge <= row["usd"]:
+                raise ValueError("Unexpected charge outside reservation")
+            row.update(usd=charge, reserved=False, **data)
             self.calls.append(row)
             save(self.path, rows)
 

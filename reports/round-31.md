@@ -117,6 +117,16 @@ allowance, record why a request was stopped and meter summary calls
 separately. Keep the $6 ceiling and test compaction explicitly for long-lived
 sessions.
 
+## After the baseline
+
+The baseline above used commit `396906d`. Subsequent lab runs allow
+500,000 bytes per request using the same measurement. Compaction remains
+off. The ledger still has a $6 ceiling, with $0.48 as the minimum hold.
+Larger requests reserve more using the model's prices, one input token per
+byte plus framing allowance, and the output limit. The request that stopped
+the DeepSeek update passed the revised checks in an offline replay. No new
+model answer was generated. Use a fresh run directory for the revised limits.
+
 ## Reproduce
 
 Use the [editable lab setup](round-28.md#reproduce). The offline run builds
