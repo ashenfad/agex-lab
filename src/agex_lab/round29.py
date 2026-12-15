@@ -22,8 +22,8 @@ from .curator import HOME, MEMORY, provision
 from .ergonomics import sdk
 from .interfaces import digest, freeze
 from .pilot import load
-from .round24 import RESERVE, TARGET
-from .round27 import CONTEXT_BYTES, SPECS
+from .round24 import TARGET
+from .round27 import CONTEXT_BYTES, RESERVE, SPECS
 from .runner import save
 
 DASHBOARD = """I'd like a dashboard that automatically updates with staffing, calendar

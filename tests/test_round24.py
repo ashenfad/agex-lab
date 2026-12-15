@@ -20,8 +20,9 @@ from agex_lab.workplace import CLIENTS, DAY, EMPTY, expected, records
 def test_full_response_fits_reservation(tmp_path, model):
     from agex.record import Usage
 
-    assert LIMITS == {"max_tokens": 16_000, "max_steps": 16}
+    assert LIMITS == {"max_tokens": 4_000, "max_steps": 16}
     assert TARGET == 6
+    assert RESERVE == 0.36
     meter = Budget(tmp_path, model, "long-response")
     meter.reserve(LIMITS["max_tokens"])
     meter.settle(Usage(input_tokens=32_000, output_tokens=LIMITS["max_tokens"]))

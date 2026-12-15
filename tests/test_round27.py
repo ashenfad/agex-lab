@@ -18,6 +18,12 @@ from agex_lab.round27_repeat import repeat
 from agex_lab.runner import save
 
 
+def test_curator_reservation_keeps_its_original_floor(tmp_path):
+    meter = round27.Budget(tmp_path, "sol", "curate")
+    meter.reserve(round27.MAX_OUTPUT)
+    assert load(meter.path)[0]["usd"] == round27.RESERVE == 0.48
+
+
 def test_two_waves(tmp_path, monkeypatch):
     monkeypatch.delenv("NONTAINER_KV", raising=False)
     round27.run(tmp_path, False)

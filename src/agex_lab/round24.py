@@ -41,13 +41,14 @@ GUIDED = """Please inspect the providers using ws-commons and bind the available
 class Budget:
     """Lock reservations across workers. Unreported calls retain their reserve."""
 
+    reservation = RESERVE
+
     def __init__(self, base, model, label):
         self.path = base / "ledger.json"
         self.model = model
         self.label = label
         self.calls = []
         self.stopped = False
-        self.reservation = RESERVE
 
     def reserve(self, max_output):
         with self.path.with_suffix(".lock").open("a") as lock:

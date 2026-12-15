@@ -27,8 +27,17 @@ from .curator import HOME, INSTRUCTIONS, MEMORY, Curator, provision
 from .ergonomics import EXTRA, sdk
 from .interfaces import freeze
 from .pilot import load
-from .round24 import RESERVE, TARGET, Budget
+from .round24 import TARGET
+from .round24 import Budget as WorkplaceBudget
 from .runner import MODELS, Live, save
+
+# Curator and reader trials used a larger floor than the workplace series.
+RESERVE = 0.48
+
+
+class Budget(WorkplaceBudget):
+    reservation = RESERVE
+
 
 SPECS = {"luna": MODELS["luna"], "sol": EXTRA["sol"]}
 POLICY = {

@@ -24,8 +24,8 @@ from .curator import HOME, MEMORY, provision
 from .ergonomics import sdk
 from .interfaces import freeze
 from .pilot import load
-from .round24 import RESERVE, TARGET
-from .round27 import CONTEXT_BYTES
+from .round24 import TARGET
+from .round27 import CONTEXT_BYTES, RESERVE
 from .round28 import profiles
 from .round30_models import MODELS30, Meter, Provider, probe
 from .runner import save
