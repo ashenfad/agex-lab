@@ -24,6 +24,7 @@ Live runs send tasks and workspace material to model providers and can incur cha
 
 | Round | Study |
 | --- | --- |
+| 26 | [Finding owners before services exist](reports/round-26.md) |
 | 25 | [Who initiates sharing?](reports/round-25.md) |
 | 24 | [Native service discovery, sharing and isolated writes](reports/round-24.md) |
 | 23 | [Browser libraries and adopting a shared shift grid repair](reports/browser-libraries.md) |

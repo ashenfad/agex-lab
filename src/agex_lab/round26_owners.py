@@ -7,12 +7,17 @@ from contextlib import contextmanager
 from importlib.metadata import version
 from multiprocessing import get_context
 from pathlib import Path
+from unittest.mock import patch
+
+from agex.providers.scripted import ScriptedProvider
+from nontainer.conformance.corpus import ModelStep, ToolCall, says
 
 from .commons import protocol
 from .ergonomics import EXTRA, sdk
 from .interfaces import freeze
 from .pilot import load
 from .round24 import RESERVE, TARGET, turn
+from .workplace import OWNERS, REFERENCE
 from .workplace_trial import LIMITS
 
 GUIDE = (
@@ -70,6 +75,22 @@ def locked(base, live):
         yield
 
 
+def owner_turn(base, label, live, *, guide, override=None):
+    """Give the offline rehearsal a working importer and a note to discover."""
+    _, _, role, stage = label.split("/")
+    if live or role not in OWNERS:
+        return turn(base, label, live, guide=guide, override=override)
+    path, content = (
+        ("app/api/records.py", REFERENCE.decode())
+        if stage == "build"
+        else (f"shared/{role}/ABOUT.md", f"Rental counter {role} app.")
+    )
+    write = ToolCall(name="file_write", args={"path": path, "content": content})
+    provider = ScriptedProvider([ModelStep(tool_calls=(write,)), says("ok")])
+    with patch("agex_lab.round24.ScriptedProvider", return_value=provider):
+        return turn(base, label, False, guide=guide, override=override)
+
+
 def build(base, live=False):
     with (
         locked(base, live),
@@ -81,7 +102,7 @@ def build(base, live=False):
             label = f"{model}/owner/{role}/build"
             if (base / label / "result.json").exists():
                 continue
-            futures.append(pool.submit(turn, base, label, live, guide=GUIDE))
+            futures.append(pool.submit(owner_turn, base, label, live, guide=GUIDE))
         for f in futures:
             f.result()
 

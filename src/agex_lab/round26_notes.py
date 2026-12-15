@@ -7,8 +7,8 @@ from pathlib import Path
 
 from .commons import protocol
 from .interfaces import freeze
-from .round24 import MODELS24, turn
-from .round26_owners import GUIDE, locked
+from .round24 import MODELS24
+from .round26_owners import GUIDE, locked, owner_turn
 from .workplace import OWNERS
 from .workplace_trial import tree_at
 
@@ -34,7 +34,9 @@ def notes(base, live):
                     continue
                 job = f"{model}/owner/{role}/natural"
                 pending.append(
-                    pool.submit(turn, base, job, live, guide=GUIDE, override=REQUEST)
+                    pool.submit(
+                        owner_turn, base, job, live, guide=GUIDE, override=REQUEST
+                    )
                 )
         for f in pending:
             f.result()

@@ -40,8 +40,14 @@ def analyze(folder):
     calls = []
     ids = set()
     failures = []
+    invalid = []
+    turn = 0
     for m in trace["messages"]:
+        if m["role"] == "assistant":
+            turn += 1
         for part in m["parts"]:
+            if m["role"] == "assistant" and "INVALID_JSON" in part.get("args", {}):
+                invalid.append(turn)
             tool = part.get("name")
             if m["role"] == "assistant" and tool in ("terminal", "run_python"):
                 args = part["args"]
@@ -73,6 +79,12 @@ def analyze(folder):
 
     return {
         "completed": result["status"] == "completed",
+        "budget": result.get("budget", False),
+        "stop": result.get("message"),
+        "invalid_arguments": invalid,
+        "attempted_binding": any(
+            re.search(r"\bws-service\s+use\s+[\w]", s) for s in calls
+        ),
         "requests": result["requests"],
         "usd": result["usd"],
         "visible": sorted(set(aliases.values()) & REAL),
@@ -94,6 +106,10 @@ def analyze(folder):
 def evaluate(base):
     rows = {}
     groups = defaultdict(list)
+    ledger = defaultdict(list)
+    if (base / "ledger.json").exists():
+        for charge in load(base / "ledger.json"):
+            ledger[charge["label"]].append(charge)
     for model, arm, task in order():
         folder = base / model / f"{arm}-{task}" / "dashboard/build"
         if not (folder / "result.json").exists():
@@ -113,6 +129,11 @@ def evaluate(base):
             system = system.replace(overview, "", 1)
         groups[model, task, policy].append((system, req["tools"]))
         row = analyze(folder)
+        charges = ledger[str(folder.relative_to(base))]
+        assert len(charges) == row["requests"]
+        row["invalid_output_tokens"] = [
+            charges[i - 1]["output_tokens"] for i in row["invalid_arguments"]
+        ]
         key = f"{model}/{arm}/{task}"
         rows[key] = row
         print(
@@ -120,6 +141,7 @@ def evaluate(base):
             *(int(row[k]) for k in ("completed", "searched", "inspected")),
             len(row["visible"]),
             len(row["returned"]),
+            len(row["targeted"]),
             len(row["owner_refs"]),
             row["requests"],
             round(row["usd"], 3),

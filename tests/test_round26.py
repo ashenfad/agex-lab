@@ -70,7 +70,7 @@ def test_scores_actual_reads_and_references_only(tmp_path):
                     "kind": "tool_call",
                     "name": "terminal",
                     "args": {
-                        "command": "ws-commons search shifts && ws-commons info stock-app"
+                        "command": "ws-commons search shifts && ws-commons info stock-app && ws-service use --help"
                     },
                 }
             ],
@@ -93,5 +93,7 @@ def test_scores_actual_reads_and_references_only(tmp_path):
     row = analyze(tmp_path)
     assert row["searched"] and row["inspected"]
     assert row["returned"] == row["owner_refs"] == ["project-37"]
+    assert not row["attempted_binding"]
+    assert not row["invalid_arguments"]
     assert row["targeted"] == ["project-54"]
     assert row["other_ids"] == ["project-14"]
