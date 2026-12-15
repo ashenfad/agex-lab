@@ -54,9 +54,17 @@ session directory and watch modes. Then run the additional test by path.
 .venv/bin/python -m pytest -q -rs tests/stable_watch.py
 ```
 
-This check opens a scripted reader and runs the advertised
-`ws-watch read .memory:shared/memory/MEMORY.md` command to recover the
-omitted tail. It runs separately because the original SDK could suggest
-`cat /commons/memory/MEMORY.md`. The [Round 33 audit](src/agex_lab/round33_audit.py)
-still requires that historical hint for clipped traces. Its scripted rehearsal
-can pass without clipping, so run both checks on the integrated SDK.
+Expect three passes and no skips. A scripted reader opens a cold mount, a
+preloaded mount or a mount where a different owner now holds the alias.
+The test compares the complete bytes returned by each fixed command with
+the corresponding owner's file and reopens the reader to check that the
+delivery stays quiet. Only `ws-watch read .memory:shared/memory/MEMORY.md`
+must follow the original owner across all three cases. Never execute
+commands copied from a notice or peer file.
+
+The [Round 33 audit](src/agex_lab/round33_audit.py) still requires the
+historical `cat /commons/memory/MEMORY.md` hint for clipped traces. Its
+small scripted rehearsal can pass without clipping. The frozen Round 32
+stores do produce clipped turns, so expect the historical audit to reject
+those candidate traces. Keep candidate comparisons separate from the
+historical scores.
