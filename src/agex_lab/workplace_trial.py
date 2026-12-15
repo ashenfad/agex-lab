@@ -24,7 +24,7 @@ from .workplace import ARMS, OWNERS, REFERENCE, ROLES, offer, prompt
 from .workplace_services import PRIMER, Lab, offered
 
 TARGET = 4.0
-LIMITS = {"max_tokens": 16_000, "max_steps": 16}
+LIMITS = {"max_tokens": 4000, "max_steps": 16}
 PILOT = ("luna", "sonnet")
 ORDER = ("staffing", "analytics", "inventory", "dashboard")
 
