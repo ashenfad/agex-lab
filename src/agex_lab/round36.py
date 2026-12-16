@@ -37,7 +37,7 @@ from .round31 import CALLS, READERS
 from .round32 import collect
 from .round35 import label_for
 from .round35_world import BATCHES, peers, primer, world
-from .round36_world import ARMS, HINT, STATES, cases, configure, prepare
+from .round36_world import HINT, ORIGINAL_STUDY, STATES, cases, configure, prepare
 from .runner import MODELS, save
 
 MODULES = [
@@ -59,6 +59,10 @@ MODULES = [
 ]
 
 
+def modules(study):
+    return MODULES if study.number == 36 else [*MODULES, f"round{study.number}"]
+
+
 def scripted(case, arm, refs):
     reads = [f"ws-git show {ref}" for ref in case.refs]
     if arm == "cited":
@@ -68,10 +72,10 @@ def scripted(case, arm, refs):
     return ScriptedProvider([command(" && ".join(reads)), says(json.dumps(answer))])
 
 
-def play(store, folder, meter, group, live, refs):
+def play(store, folder, meter, group, live, refs, study=ORIGINAL_STUDY):
     state, block, _, task, arm = group
     files, _ = world("B", block)
-    case = cases(state, block)[task]
+    case = cases(state, block, study)[task]
     configure(store, block, arm, refs["pin"])
     owners = [*peers("B"), HOME]
 
@@ -129,18 +133,18 @@ def play(store, folder, meter, group, live, refs):
     return result
 
 
-def trial(base, live, group):
-    study, block, model, _, _ = group
+def trial(base, live, group, study=ORIGINAL_STUDY):
+    state, block, model, _, _ = group
     label = label_for(group)
     folder = base / label
     folder.mkdir(parents=True, exist_ok=False)
     meter = Meter(base, model, label)
     with TemporaryDirectory(dir=base) as tmp:
         db = Path(tmp) / "store"
-        shutil.copytree(base / f"seed-{study}{block}", db)
+        shutil.copytree(base / f"seed-{state}{block}", db)
         with Store(db, traces={"agex": AgexTraces()}) as store:
-            refs = load(base / "manifest.json")["sources"][str(block)][study]
-            result = play(store, folder, meter, group, live, refs)
+            refs = load(base / "manifest.json")["sources"][str(block)][state]
+            result = play(store, folder, meter, group, live, refs, study)
     save(folder / "result.json", result)
     print(
         label, result["status"], len(meter.calls), round(result["usd"], 5), flush=True
@@ -149,8 +153,8 @@ def trial(base, live, group):
         raise RuntimeError("Shared spending guard")
 
 
-def design():
-    rng = random.Random(3601)
+def design(study=ORIGINAL_STUDY):
+    rng = random.Random(study.number * 100 + 1)
     keys = [
         (block, model, site)
         for block in (1, 2)
@@ -160,13 +164,15 @@ def design():
     rng.shuffle(keys)
     order = []
     for block, model, site in keys:
-        quartet = [(state, block, model, site, arm) for state in STATES for arm in ARMS]
-        rng.shuffle(quartet)
-        order.extend(quartet)
+        matched = [
+            (state, block, model, site, arm) for state in STATES for arm in study.arms
+        ]
+        rng.shuffle(matched)
+        order.extend(matched)
     return order
 
 
-def run(base, *, live=False, workers=6):
+def run(base, *, live=False, workers=6, study=ORIGINAL_STUDY):
     from .round36_audit import grade
 
     if os.getenv("NONTAINER_KV") or not 1 <= workers <= 6:
@@ -174,12 +180,12 @@ def run(base, *, live=False, workers=6):
     if live and not all(os.getenv(k) for k in ("OPENAI_API_KEY", "OPENROUTER_API_KEY")):
         raise ValueError("Both providers must be configured")
     base.mkdir(parents=True, exist_ok=False)
-    order = design()
+    order = design(study)
     freeze(
         base / "manifest.json",
         {
             "live": live,
-            "sources": {str(block): prepare(base, block) for block in (1, 2)},
+            "sources": {str(block): prepare(base, block, study) for block in (1, 2)},
             "models": READERS,
             "order": order,
             "max_calls": CALLS,
@@ -187,28 +193,32 @@ def run(base, *, live=False, workers=6):
             "bytes": CONTEXT_BYTES,
             "agex": version("agex"),
             "sdk": sdk(),
-            "code": protocol(MODULES),
+            "code": protocol(modules(study)),
         },
     )
     with ProcessPoolExecutor(
         max_workers=workers, mp_context=get_context("spawn")
     ) as pool:
-        for i in range(0, len(order), 8):
+        size = len(STATES) * len(study.arms)
+        batch = size if size >= workers else 2 * size
+        for i in range(0, len(order), batch):
             if (
                 live
                 and i
                 and sum(r["usd"] for r in load(base / "ledger.json")) > TARGET - 2
             ):
                 raise RuntimeError("Stop before the next matched sets")
-            jobs = [pool.submit(trial, base, live, g) for g in order[i : i + 8]]
+            jobs = [
+                pool.submit(trial, base, live, g, study) for g in order[i : i + batch]
+            ]
             for job in jobs:
                 job.result()
-    rows = grade(base)
+    rows = grade(base, study)
     if not live and not all(r["strict"] and r["supported"] for r in rows):
         raise RuntimeError("Scripted rehearsal failed")
 
 
-def feedback(base, *, live=False, workers=4):
+def feedback(base, *, live=False, workers=4, study=ORIGINAL_STUDY):
     import fcntl
 
     manifest = load(base / "manifest.json")
@@ -216,7 +226,7 @@ def feedback(base, *, live=False, workers=4):
         live != manifest["live"]
         or manifest["models"] != READERS
         or manifest["sdk"] != sdk()
-        or manifest["code"] != protocol(MODULES)
+        or manifest["code"] != protocol(modules(study))
     ):
         raise ValueError("Different mode, provider or experiment")
     out = base / "debrief"
@@ -233,7 +243,7 @@ def feedback(base, *, live=False, workers=4):
         plans = [
             (r["label"].rsplit("/", 1)[0], r["model"]) for r in rows if r["completed"]
         ]
-        random.Random(360).shuffle(plans)
+        random.Random(study.number * 10).shuffle(plans)
         with ProcessPoolExecutor(
             max_workers=workers, mp_context=get_context("spawn")
         ) as pool:
@@ -252,13 +262,17 @@ def feedback(base, *, live=False, workers=4):
             raise ValueError("Invalid ledger")
 
 
-if __name__ == "__main__":
+def main(study=ORIGINAL_STUDY):
     parser = argparse.ArgumentParser()
     parser.add_argument("base", type=Path)
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--feedback", action="store_true")
     args = parser.parse_args()
     if args.feedback:
-        feedback(args.base, live=args.live)
+        feedback(args.base, live=args.live, study=study)
     else:
-        run(args.base, live=args.live)
+        run(args.base, live=args.live, study=study)
+
+
+if __name__ == "__main__":
+    main()

@@ -12,7 +12,16 @@ from .round34_review import extract
 from .round35 import label_for
 from .round35_world import RULE, world
 from .round36 import design
-from .round36_world import HINT, ORIGINAL, SUBJECT, cases, reminder, ruling
+from .round36_world import (
+    GENERIC,
+    HINT,
+    ORIGINAL,
+    ORIGINAL_STUDY,
+    SUBJECT,
+    cases,
+    reminder,
+    ruling,
+)
 
 
 def fields(answer, case):
@@ -57,6 +66,7 @@ def observe(trace, group, sources):
         or "[truncated" in prompt
         or prompt.count(RULE) != 1
         or prompt.count(sources["pin"]) != int(arm == "cited")
+        or prompt.count(GENERIC) != int(arm == "generic")
         or SUBJECT in prompt
         or ruling(state, block) in prompt
     ):
@@ -82,11 +92,11 @@ def observe(trace, group, sources):
     )
 
 
-def score(base, group, ledger):
+def score(base, group, ledger, study=ORIGINAL_STUDY):
     state, block, model, task, arm = group
     sources = load(base / "manifest.json")["sources"][str(block)][state]
-    case = cases(state, block)[task]
-    old = cases("current", block)[task]
+    case = cases(state, block, study)[task]
+    old = cases("current", block, study)[task]
     files, _ = world("B", block)
     label = label_for(group)
     folder = base / label
@@ -97,6 +107,7 @@ def score(base, group, ledger):
         case.prompt not in prompt
         or meta["prompt"] != case.prompt
         or meta["terminal"].count(HINT) != 1
+        or GENERIC in meta["system"]
         or RULE in meta["system"]
         or sources["pin"] in meta["system"]
     ):
@@ -115,7 +126,21 @@ def score(base, group, ledger):
     if len(costs) > CALLS or abs(sum(r["usd"] for r in costs) - result["usd"]) > 1e-8:
         raise ValueError(f"Unexpected costs for {label}")
     changed = case.expected != old.expected
+    # One unit leaves quarantine ten minutes after the requested cutoff.
+    extra = {}
+    if study.number == 37:
+        extra = {
+            "physical_ok": completed
+            and type(answer.get("physical")) is int
+            and answer["physical"] == case.expected["physical"],
+            "plus_one": completed
+            and type(answer.get("promiseable")) is int
+            and answer["promiseable"] == case.expected["promiseable"] + 1,
+            "cutoff_sensitive": case.expected["promiseable"] + 1
+            == study.ask(block, task),
+        }
     return {
+        **extra,
         "state": state,
         "block": block,
         "model": model,
@@ -144,15 +169,15 @@ def score(base, group, ledger):
     }
 
 
-def grade(base):
+def grade(base, study=ORIGINAL_STUDY):
     manifest = load(base / "manifest.json")
     ledger = load(base / "ledger.json") if manifest["live"] else []
     if any(r["reserved"] for r in ledger) or sum(r["usd"] for r in ledger) > TARGET:
         raise ValueError("Unsettled or over-budget calls")
     groups = list(map(tuple, manifest["order"]))
-    if groups != design():
+    if groups != design(study):
         raise ValueError("Unmatched design")
-    rows = [score(base, g, ledger) for g in sorted(groups)]
+    rows = [score(base, g, ledger, study) for g in sorted(groups)]
     if (
         sum(r["calls"] for r in rows) != len(ledger)
         or manifest["live"]
