@@ -63,7 +63,9 @@ MODULES = [
 
 def modules(study):
     names = [*MODULES, "primers"]
-    if study.number == 38:
+    if study.number == 39:
+        names.extend(["round37", "round38", "round38_review"])
+    elif study.number == 38:
         names.append("round37")
     if study.number != 36:
         names.append(f"round{study.number}")
@@ -76,8 +78,10 @@ def reader_primer(view, study):
     return with_commons(PRIMER, view, override=override)
 
 
-def scripted(case, arm, refs):
+def scripted(case, arm, refs, *, probe=False):
     reads = [f"ws-git show {ref}" for ref in case.refs]
+    if probe:
+        reads.extend(["ws-commons ls", "ws-watch read .memory:shared/memory/MEMORY.md"])
     if arm == "cited":
         reads.append("ws-git show " + refs["pin"])
     reads.extend(["ws-git show cedar:.trace/index.md", "ws-git show " + refs["latest"]])
@@ -89,7 +93,8 @@ def play(store, folder, meter, group, live, refs, study=ORIGINAL_STUDY):
     state, block, _, task, arm = group
     files, _ = world("B", block)
     case = cases(state, block, study)[task]
-    configure(store, block, arm, refs["pin"])
+    reminder = study.fixed_reminder or arm
+    configure(store, block, reminder, refs["pin"])
     owners = [*peers("B"), HOME]
 
     def heads():
@@ -97,6 +102,8 @@ def play(store, folder, meter, group, live, refs, study=ORIGINAL_STUDY):
 
     before = heads()
     with ExitStack() as stack:
+        if study.presentation:
+            stack.enter_context(study.presentation(arm))
         commons = stack.enter_context(
             closing(Commons(store, sessions=owners, viewer="reader"))
         )
@@ -114,7 +121,11 @@ def play(store, folder, meter, group, live, refs, study=ORIGINAL_STUDY):
         terminal = next(t.description for t in tools.tools() if t.name == "terminal")
         if terminal.count(HINT) != 1:
             raise RuntimeError("Missing listing primer")
-        provider = Provider(meter) if live else scripted(case, arm, refs)
+        provider = (
+            Provider(meter)
+            if live
+            else scripted(case, reminder, refs, probe=bool(study.presentation))
+        )
         agent = Agent(provider, primer=reader_primer(commons, study), max_steps=CALLS)
         session = stack.enter_context(closing(agent.session(ws, toolset=tools)))
         if session.runs:

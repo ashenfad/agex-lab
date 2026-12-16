@@ -1,6 +1,8 @@
 """Same supplier reminder and files. Vary the pointer and the subsequent bulletin."""
 
 import shutil
+from collections.abc import Callable
+from contextlib import AbstractContextManager
 from dataclasses import dataclass, replace
 
 from agex.traces import AgexTraces
@@ -24,13 +26,16 @@ REPLACEMENTS = {1: ("Vale", 2), 2: ("Lark", 1)}
 
 @dataclass(frozen=True)
 class Study:
-    """Parameters that differ across the two supplier experiments."""
+    """Parameters that differ across the supplier experiments."""
 
     number: int = 36
     arms: tuple[str, ...] = ARMS
     extra_turns: tuple[tuple[str, str], ...] = ()
     bulletin_positions: tuple[int, int] = (4, 4)
     requests: tuple[dict[str, int], ...] = ()
+
+    fixed_reminder: str | None = None
+    presentation: Callable[[str], AbstractContextManager] | None = None
 
     def ask(self, block, site):
         if self.requests:

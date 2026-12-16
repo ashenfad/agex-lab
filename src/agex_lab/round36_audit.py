@@ -104,7 +104,9 @@ def score(base, group, ledger, study=ORIGINAL_STUDY):
     folder = base / label
     meta = load(folder / "input.json")
     trace = load(folder / "trace.json")
-    prompt, output, obs = observe(trace, group, sources)
+    prompt, output, obs = observe(
+        trace, (*group[:-1], study.fixed_reminder or arm), sources
+    )
     if (
         case.prompt not in prompt
         or meta["prompt"] != case.prompt
