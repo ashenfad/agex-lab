@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–40
+# Offline checks for Rounds 24–41
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -16,7 +16,7 @@ uv sync --locked
 
 CI uses the locked releases. Nontainer 0.30.0 supports the directory,
 watches and Commons browsing. Round 34 catalog tests and Round 35 trials
-that need the new Commons skill primer skip on that release. Rounds 36–40
+that need the new Commons skill primer skip on that release. Rounds 36–41
 require the recursive listing primer for live or scripted trials. Older
 studies have their own optional dependencies.
 
@@ -187,6 +187,29 @@ fresh directory and add `--live` to both trial and feedback commands.
 Use lab commit `a3f40e2` with Nontainer `2e4f256` to resume the original
 Round 39 manifest. New Round 39 rehearsals normalize the first column
 before applying either display so the new SDK cannot double the prefix.
+
+## Round 41 with scheduled reviews
+
+Use the same editable SDK as Round 40. See the [plan](reports/round-41-plan.md).
+To continue an existing Round 40 run with the original protocol hashes, use
+lab commit `f1f623f`. New reader runs can start on either side of a scheduled
+review without overwriting the curator's file.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_round41.py
+.venv/bin/python -m agex_lab.round41 runs/round41
+.venv/bin/python -m agex_lab.round41 runs/round41 --feedback
+.venv/bin/python -m agex_lab.round41_review runs/round41 runs/round41/summary.csv
+```
+
+The first command after pytest builds four histories, schedules eight
+independent reviews and runs 96 readers. The scripted reviewer has access
+to the fixture answer to verify file delivery. Live reviewers receive
+only the workspace, review instructions and pinned activity since the
+saved cursor. For a live run use a fresh directory, configure OpenAI
+and OpenRouter and pass `--live` to the review and feedback commands.
+The exporter rechecks grades, pins and receipts and writes five CSVs.
+All stores and transcripts stay inside the run directory.
 
 ## Historical editable packages
 

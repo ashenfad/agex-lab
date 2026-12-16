@@ -1,0 +1,10 @@
+arm,metric,readers,curator,combined,net_savings,readers_per_review_to_break_even
+before,calls,166,0,166,0,
+before,input_tokens,958667,0,958667,0,
+before,usd,0.330368834,0,0.330368834,0.0,
+deepseek,calls,182,30,212,-46,
+deepseek,input_tokens,1125512,241379,1366891,-408224,
+deepseek,usd,0.304766868,0.011561198,0.316328066,0.014040768,3.613
+sol,calls,167,25,192,-26,
+sol,input_tokens,912611,174596,1087207,-128540,30.328
+sol,usd,0.30108874,0.1541025,0.45519124,-0.124822406,42.104
