@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–37
+# Offline checks for Rounds 24–38
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -16,7 +16,7 @@ uv sync --locked
 
 CI uses the locked releases. Nontainer 0.30.0 supports the directory,
 watches and Commons browsing. Round 34 catalog tests and Round 35 trials
-that need the new Commons skill primer skip on that release. Rounds 36–37
+that need the new Commons skill primer skip on that release. Rounds 36–38
 require the recursive listing primer for live or scripted trials. Older
 studies have their own optional dependencies.
 
@@ -112,6 +112,30 @@ answers to scripted readers. It checks delivery, verification and grading.
 For measured trials, use a fresh output directory with both providers
 configured and explicitly pass `--live` to the trial and feedback commands.
 Each run directory starts a new spending ledger. Keep the raw data local.
+
+## Round 38 with the SDK Commons primer
+
+Use the editable SDK from Round 37. The [study](reports/round-38-plan.md)
+keeps the read-only lab role and adds the SDK view's full primer. Run the
+Round 37 offline commands above first for identical paired source histories.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_round38.py
+.venv/bin/python -m agex_lab.round38 runs/round38 --sources-from runs/round37
+.venv/bin/python -m agex_lab.round38 runs/round38 --feedback
+.venv/bin/python -m agex_lab.round38_review runs/round38 runs/round38/summary.csv --compare runs/round37
+```
+
+The comparison checks identical sources, models, questions, terminal
+descriptions, user messages and system text apart from the primer substitution.
+It produces grouped scores, per-trial grades and a file of matched pairs.
+For a standalone replay, omit both `--sources-from` and `--compare`.
+Use commit `8cc22bc` to resume older Round 37 manifests with frozen code hashes.
+
+For a live study use a fresh directory, configure the providers and pass
+`--live` to both Round 38 trial and feedback commands. Use only trusted local
+synthetic source stores. Match live trials to a live baseline. Every new run
+directory has an independent budget.
 
 ## Historical editable packages
 

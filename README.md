@@ -12,7 +12,7 @@ uv run --locked pytest -q
 uv run --locked lab --help
 ```
 
-- [Check the SDK setup and replay Rounds 24–37](replay.md) with scripted providers.
+- [Check the SDK setup and replay Rounds 24–38](replay.md) with scripted providers.
 - [Try the local memory curator](reports/curator.md) offline.
 - [Try a small discovery experiment](reports/early-studies.md#round-2--comparing-discovery-commands) with synthetic workspaces and a model key.
 - [Run the SkillEvolBench pilot](reports/early-studies.md#set-up-skillevolbench) with Docker or Dud.
@@ -20,6 +20,14 @@ uv run --locked lab --help
 
 Live runs send tasks and workspace material to model providers and can incur charges. Use synthetic data. Keep raw traces in ignored `runs/` and upstream fixtures in `.data/`. Run generated submissions only in the experiment’s isolated graders.
 
+## Commons experiments
+
+When a study enables Commons, use `with_commons(instructions, view)` from
+[agex_lab.primers](src/agex_lab/primers.py) to include the active SDK primer once.
+Keep scenario instructions separate. Pass `override=` only for an explicit
+teaching comparison or historical replay. Check the rendered system message
+before live trials. [Round 38](reports/round-38.md) follows this default.
+
 ## Lab notes
 
-[Browse the reports for Rounds 1–37](reports/README.md).
+[Browse the reports for Rounds 1–38](reports/README.md).
