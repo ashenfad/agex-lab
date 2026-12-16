@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–41
+# Offline checks for Rounds 24–42
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -16,7 +16,7 @@ uv sync --locked
 
 CI uses the locked releases. Nontainer 0.30.0 supports the directory,
 watches and Commons browsing. Round 34 catalog tests and Round 35 trials
-that need the new Commons skill primer skip on that release. Rounds 36–41
+that need the new Commons skill primer skip on that release. Rounds 36–42
 require the recursive listing primer for live or scripted trials. Older
 studies have their own optional dependencies.
 
@@ -210,6 +210,26 @@ saved cursor. For a live run use a fresh directory, configure OpenAI
 and OpenRouter and pass `--live` to the review and feedback commands.
 The exporter rechecks grades, pins and receipts and writes five CSVs.
 All stores and transcripts stay inside the run directory.
+
+## Round 42 with conditional notices
+
+Use a completed Round 41 reader run from the same editable SDK. Its
+reviewed stores contain both the pinned memory and the host's cursors.
+The [study](reports/round-42-plan.md) copies those stores and runs
+three reader conditions per source history.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_round42.py
+.venv/bin/python -m agex_lab.round42 runs/round42 --previous runs/round41
+.venv/bin/python -m agex_lab.round42 runs/round42 --feedback
+.venv/bin/python -m agex_lab.round42_review runs/round42 runs/round42/summary.csv
+```
+
+For live work, use a fresh directory and a live Round 41 source, configure
+OpenAI and OpenRouter, and add `--live` to the reader and feedback commands.
+The lab decorates watched contents locally before comparison. Stored memory
+has the same text across all three conditions. The SDK stays unchanged.
+The returning-reader test exercises a source-only change with scripted turns.
 
 ## Historical editable packages
 
