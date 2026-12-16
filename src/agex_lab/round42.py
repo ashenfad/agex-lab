@@ -8,6 +8,7 @@ import shutil
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
 from dataclasses import replace
+from functools import partial
 from importlib.metadata import version
 from multiprocessing import get_context
 from pathlib import Path
@@ -108,7 +109,7 @@ def heads(store):
 
 
 @contextmanager
-def present(arm):
+def present(arm, render=annotation):
     # Each reader is isolated in a worker. Decorate the shared lookup before
     # watch comparison, without touching the SDK cache or the underlying file.
     original = Watches._shared
@@ -117,13 +118,13 @@ def present(arm):
         current = original(watches, paths)
         if WATCH not in current:
             return current
-        if arm == "auto":
+        if arm not in ("always", "trust"):
             store = watches.ws.store
             with store.resolve(Ref(HOME, store.repo.branches.get(HOME))) as ws:
                 cursors = json.loads(ws.files.read("cursors.json"))
-            note = annotation(arm, cursors, heads(store))
+            note = render(arm, cursors, heads(store))
         else:
-            note = annotation(arm, {}, {})
+            note = render(arm, {}, {})
         return {**current, WATCH: current[WATCH] + note}
 
     with patch.object(Watches, "_shared", lookup):
@@ -210,7 +211,7 @@ def setup(base, previous):
     return sources
 
 
-def trial(base, live, group):
+def trial(base, live, group, study=STUDY, render=annotation):
     state, block, model, task, arm = group
     label = label_for(group)
     folder = base / label
@@ -229,7 +230,7 @@ def trial(base, live, group):
                 (effective(state), block, model, task, arm),
                 live,
                 refs,
-                replace(STUDY, presentation=present),
+                replace(study, presentation=partial(present, render=render)),
                 prepared=True,
             )
     save(folder / "result.json", result)
@@ -246,13 +247,23 @@ def extra_code():
             "round41",
             "round41_audit",
             "round42_audit",
+            "round42",
             "curator",
             "round31",
         ]
     )
 
 
-def run(base, previous, live=False):
+def run(
+    base,
+    previous,
+    live=False,
+    *,
+    study=STUDY,
+    schedule=design,
+    build=setup,
+    render=annotation,
+):
     from .round42_audit import grade
 
     if os.getenv("NONTAINER_KV") or (
@@ -262,12 +273,12 @@ def run(base, previous, live=False):
     if live and not load(previous / "manifest.json")["live"]:
         raise ValueError("Live runs require the actual reviewed snapshots")
     base.mkdir(parents=True, exist_ok=False)
-    order = design()
+    order = schedule()
     freeze(
         base / "manifest.json",
         {
             "live": live,
-            "sources": setup(base, previous),
+            "sources": build(base, previous),
             "models": READERS,
             "order": order,
             "max_calls": CALLS,
@@ -275,7 +286,7 @@ def run(base, previous, live=False):
             "bytes": CONTEXT_BYTES,
             "agex": version("agex"),
             "sdk": sdk(),
-            "code": protocol(round36.modules(STUDY)),
+            "code": protocol(round36.modules(study)),
             "extra": extra_code(),
         },
     )
@@ -287,10 +298,13 @@ def run(base, previous, live=False):
                 and sum(r["usd"] for r in load(base / "ledger.json")) > TARGET - 2
             ):
                 raise RuntimeError("Stop before the next matched groups")
-            jobs = [pool.submit(trial, base, live, g) for g in order[i : i + 12]]
+            jobs = [
+                pool.submit(trial, base, live, g, study, render)
+                for g in order[i : i + 12]
+            ]
             for job in jobs:
                 job.result()
-    grade(base)
+    grade(base, schedule=schedule, render=render)
 
 
 if __name__ == "__main__":

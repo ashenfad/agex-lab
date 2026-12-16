@@ -1,6 +1,6 @@
 """Verify the delivered view and separate live lookups from pinned reads."""
 
-from collections import Counter
+from collections import Counter, defaultdict
 
 from .interfaces import freeze
 from .pilot import load
@@ -17,12 +17,12 @@ from .round41_audit import exposure
 from .round42 import STUDY, annotation, design, effective
 
 
-def score(base, group, ledger, refs):
+def score(base, group, ledger, refs, *, render=annotation):
     state, block, model, task, arm = group
     label = label_for(group)
     folder = base / label
     trace = load(folder / "trace.json")
-    note = annotation(arm, refs["cursors"], refs["heads"])
+    note = render(arm, refs["cursors"], refs["heads"])
     prompt = "\n".join(user_text(trace))
     inbox = prompt.partition("Initial contents\n")[2].partition("\n---- /inbox")[0]
     case = cases(effective(state), block, STUDY)[task]
@@ -81,19 +81,20 @@ def score(base, group, ledger, refs):
     }
 
 
-def grade(base):
+def grade(base, *, schedule=design, render=annotation):
     manifest = load(base / "manifest.json")
     ledger = load(base / "ledger.json") if manifest["live"] else []
     if any(r["reserved"] for r in ledger) or sum(r["usd"] for r in ledger) > TARGET:
         raise ValueError("Invalid ledger")
     labels = Counter(r["label"] for r in ledger)
-    order = design()
+    order = schedule()
     if order != list(map(tuple, manifest["order"])):
         raise ValueError("Changed order")
     rows = []
+    groups = defaultdict(list)
     for g in order:
         refs = manifest["sources"][str(g[1])][g[0]]
-        row = score(base, g, ledger, refs)
+        row = score(base, g, ledger, refs, render=render)
         if (
             labels.pop(row["label"], 0) != row["calls"]
             or bool(row["calls"]) != manifest["live"]
@@ -104,10 +105,10 @@ def grade(base):
         ):
             raise ValueError("Rehearsal failed")
         rows.append(row)
+        groups[g[:-1]].append(load(base / row["label"] / "input.json"))
     if labels:
         raise ValueError("Unexpected model charges")
-    for i in range(0, len(rows), 3):
-        inputs = [load(base / r["label"] / "input.json") for r in rows[i : i + 3]]
+    for inputs in groups.values():
         if any(data != inputs[0] for data in inputs[1:]):
             raise ValueError("Mismatched reader prompts")
     freeze(base / "grade.json", rows)
