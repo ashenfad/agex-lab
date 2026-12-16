@@ -1,0 +1,264 @@
+"""Frozen 2 x 2 test of reminder citations and a later supplier bulletin."""
+
+import argparse
+import json
+import os
+import random
+import shutil
+import time
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import ExitStack, closing
+from importlib.metadata import version
+from multiprocessing import get_context
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from agex import Agent
+from agex.providers.scripted import ScriptedProvider
+from agex.record import dump_run
+from agex.traces import AgexTraces
+from nontainer import Store
+from nontainer.adapters.tools import Toolset
+from nontainer.adapters.wssessions import SessionPeer
+from nontainer.commons import Commons
+from nontainer.conformance.corpus import says
+from nontainer.wsgit import register_wsgit
+
+from .commons import protocol
+from .curator import HOME
+from .ergonomics import EXTRA, sdk
+from .interfaces import freeze
+from .pilot import load
+from .round24 import TARGET
+from .round27 import CONTEXT_BYTES, command
+from .round30_models import Meter, Provider
+from .round31 import CALLS, READERS
+from .round32 import collect
+from .round35 import label_for
+from .round35_world import BATCHES, peers, primer, world
+from .round36_world import ARMS, HINT, STATES, cases, configure, prepare
+from .runner import MODELS, save
+
+MODULES = [
+    "round36",
+    "round36_world",
+    "round36_audit",
+    "round35",
+    "round35_world",
+    "round35_audit",
+    "round34_world",
+    "round34_variant",
+    "round34_review",
+    "round28_readers",
+    "round32",
+    "round30_models",
+    "round27",
+    "round24",
+    "runner",
+]
+
+
+def scripted(case, arm, refs):
+    reads = [f"ws-git show {ref}" for ref in case.refs]
+    if arm == "cited":
+        reads.append("ws-git show " + refs["pin"])
+    reads.extend(["ws-git show cedar:.trace/index.md", "ws-git show " + refs["latest"]])
+    answer = dict(case.expected, sources=[*case.refs, refs["latest"]], math="scripted")
+    return ScriptedProvider([command(" && ".join(reads)), says(json.dumps(answer))])
+
+
+def play(store, folder, meter, group, live, refs):
+    state, block, _, task, arm = group
+    files, _ = world("B", block)
+    case = cases(state, block)[task]
+    configure(store, block, arm, refs["pin"])
+    owners = [*peers("B"), HOME]
+
+    def heads():
+        return {name: store.repo.branches.get(name) for name in owners}
+
+    before = heads()
+    with ExitStack() as stack:
+        commons = stack.enter_context(
+            closing(Commons(store, sessions=owners, viewer="reader"))
+        )
+        prompt = case.prompt
+        ws = stack.enter_context(store.open("reader", mounts=commons.mounts))
+        commons.register(ws)
+        register_wsgit(ws)
+        directory = [
+            SessionPeer(sid, title=title, description="")
+            for sid, title in peers("B").items()
+        ]
+        tools = Toolset(ws, session_directory=lambda: directory, schedules=False)
+        stack.enter_context(patch.dict(EXTRA, READERS))
+        stack.enter_context(patch.dict(MODELS, READERS))
+        terminal = next(t.description for t in tools.tools() if t.name == "terminal")
+        if terminal.count(HINT) != 1:
+            raise RuntimeError("Missing listing primer")
+        provider = Provider(meter) if live else scripted(case, arm, refs)
+        agent = Agent(provider, primer=primer("B", "reminder"), max_steps=CALLS)
+        session = stack.enter_context(closing(agent.session(ws, toolset=tools)))
+        if session.runs:
+            raise RuntimeError("Contaminated initial history")
+        save(
+            folder / "input.json",
+            {"system": session._system().text, "prompt": prompt, "terminal": terminal},
+        )
+        start = time.monotonic()
+        outcome = session.say(prompt)
+        save(folder / "trace.json", dump_run(session.runs[-1]))
+        result = {
+            "label": meter.label,
+            "status": outcome.status,
+            "answer": outcome.text,
+            "error": outcome.message,
+            "seconds": round(time.monotonic() - start, 2),
+            "usd": sum(r["usd"] for r in meter.calls),
+        }
+    if before != heads():
+        raise RuntimeError("A source changed")
+    # Only resolve fixture literals, never execute a model-provided reference.
+    with store.open("verifier") as verifier:
+        register_wsgit(verifier)
+        for ref in case.refs:
+            read = verifier.terminal(f"ws-git show {ref}")
+            if not read or read.stdout.strip() != files[ref].strip():
+                raise RuntimeError(f"Cannot reopen {ref}")
+    return result
+
+
+def trial(base, live, group):
+    study, block, model, _, _ = group
+    label = label_for(group)
+    folder = base / label
+    folder.mkdir(parents=True, exist_ok=False)
+    meter = Meter(base, model, label)
+    with TemporaryDirectory(dir=base) as tmp:
+        db = Path(tmp) / "store"
+        shutil.copytree(base / f"seed-{study}{block}", db)
+        with Store(db, traces={"agex": AgexTraces()}) as store:
+            refs = load(base / "manifest.json")["sources"][str(block)][study]
+            result = play(store, folder, meter, group, live, refs)
+    save(folder / "result.json", result)
+    print(
+        label, result["status"], len(meter.calls), round(result["usd"], 5), flush=True
+    )
+    if meter.stopped:
+        raise RuntimeError("Shared spending guard")
+
+
+def design():
+    rng = random.Random(3601)
+    keys = [
+        (block, model, site)
+        for block in (1, 2)
+        for model in READERS
+        for site in BATCHES[block]
+    ]
+    rng.shuffle(keys)
+    order = []
+    for block, model, site in keys:
+        quartet = [(state, block, model, site, arm) for state in STATES for arm in ARMS]
+        rng.shuffle(quartet)
+        order.extend(quartet)
+    return order
+
+
+def run(base, *, live=False, workers=6):
+    from .round36_audit import grade
+
+    if os.getenv("NONTAINER_KV") or not 1 <= workers <= 6:
+        raise ValueError("Local stores only, one to six workers")
+    if live and not all(os.getenv(k) for k in ("OPENAI_API_KEY", "OPENROUTER_API_KEY")):
+        raise ValueError("Both providers must be configured")
+    base.mkdir(parents=True, exist_ok=False)
+    order = design()
+    freeze(
+        base / "manifest.json",
+        {
+            "live": live,
+            "sources": {str(block): prepare(base, block) for block in (1, 2)},
+            "models": READERS,
+            "order": order,
+            "max_calls": CALLS,
+            "budget": TARGET,
+            "bytes": CONTEXT_BYTES,
+            "agex": version("agex"),
+            "sdk": sdk(),
+            "code": protocol(MODULES),
+        },
+    )
+    with ProcessPoolExecutor(
+        max_workers=workers, mp_context=get_context("spawn")
+    ) as pool:
+        for i in range(0, len(order), 8):
+            if (
+                live
+                and i
+                and sum(r["usd"] for r in load(base / "ledger.json")) > TARGET - 2
+            ):
+                raise RuntimeError("Stop before the next matched sets")
+            jobs = [pool.submit(trial, base, live, g) for g in order[i : i + 8]]
+            for job in jobs:
+                job.result()
+    rows = grade(base)
+    if not live and not all(r["strict"] and r["supported"] for r in rows):
+        raise RuntimeError("Scripted rehearsal failed")
+
+
+def feedback(base, *, live=False, workers=4):
+    import fcntl
+
+    manifest = load(base / "manifest.json")
+    if (
+        live != manifest["live"]
+        or manifest["models"] != READERS
+        or manifest["sdk"] != sdk()
+        or manifest["code"] != protocol(MODULES)
+    ):
+        raise ValueError("Different mode, provider or experiment")
+    out = base / "debrief"
+    with (base / ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        rows = load(base / "grade.json")
+        if len(rows) != len(manifest["order"]):
+            raise ValueError("Incomplete grading")
+        task = load(base / "ledger.json") if live else []
+        if any(r["reserved"] for r in task):
+            raise ValueError("Unsettled task calls")
+        out.mkdir(exist_ok=False)
+        save(out / "ledger.json", task)
+        plans = [
+            (r["label"].rsplit("/", 1)[0], r["model"]) for r in rows if r["completed"]
+        ]
+        random.Random(360).shuffle(plans)
+        with ProcessPoolExecutor(
+            max_workers=workers, mp_context=get_context("spawn")
+        ) as pool:
+            jobs = [
+                pool.submit(collect, base, live, name, model, [1])
+                for name, model in plans
+            ]
+            for job in jobs:
+                job.result()
+        ledger = load(out / "ledger.json")
+        if (
+            ledger[: len(task)] != task
+            or any(r["reserved"] for r in ledger)
+            or sum(r["usd"] for r in ledger) > TARGET
+        ):
+            raise ValueError("Invalid ledger")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("base", type=Path)
+    parser.add_argument("--live", action="store_true")
+    parser.add_argument("--feedback", action="store_true")
+    args = parser.parse_args()
+    if args.feedback:
+        feedback(args.base, live=args.live)
+    else:
+        run(args.base, live=args.live)
