@@ -12,7 +12,7 @@ uv run --locked pytest -q
 uv run --locked lab --help
 ```
 
-- [Check the SDK setup and replay Rounds 24–42](replay.md) with scripted providers.
+- [Check the SDK setup and replay Rounds 24–43](replay.md) with scripted providers.
 - [Try the local memory curator](reports/curator.md) offline.
 - [Try a small discovery experiment](reports/early-studies.md#round-2--comparing-discovery-commands) with synthetic workspaces and a model key.
 - [Run the SkillEvolBench pilot](reports/early-studies.md#set-up-skillevolbench) with Docker or Dud.
@@ -30,4 +30,4 @@ before live trials. [Round 38](reports/round-38.md) follows this default.
 
 ## Lab notes
 
-[Browse the reports for Rounds 1–42](reports/README.md).
+[Browse the reports for Rounds 1–43](reports/README.md).

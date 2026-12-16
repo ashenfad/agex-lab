@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–42
+# Offline checks for Rounds 24–43
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -16,7 +16,7 @@ uv sync --locked
 
 CI uses the locked releases. Nontainer 0.30.0 supports the directory,
 watches and Commons browsing. Round 34 catalog tests and Round 35 trials
-that need the new Commons skill primer skip on that release. Rounds 36–42
+that need the new Commons skill primer skip on that release. Rounds 36–43
 require the recursive listing primer for live or scripted trials. Older
 studies have their own optional dependencies.
 
@@ -230,6 +230,26 @@ OpenAI and OpenRouter, and add `--live` to the reader and feedback commands.
 The lab decorates watched contents locally before comparison. Stored memory
 has the same text across all three conditions. The SDK stays unchanged.
 The returning-reader test exercises a source-only change with scripted turns.
+
+## Round 43 with explicit review status
+
+Use the same SDK and the Round 42 snapshots above. See the
+[plan](reports/round-43-plan.md) for the matched cases. The tests exercise
+the returning-reader sequence with both the old and revised displays.
+To continue a Round 42 run with its original code hashes, use lab commit
+`19d32e8`.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_round42.py tests/test_round43.py
+.venv/bin/python -m agex_lab.round43 runs/round43 --previous runs/round42
+.venv/bin/python -m agex_lab.round43 runs/round43 --feedback
+.venv/bin/python -m agex_lab.round43_review runs/round43 runs/round43/summary.csv
+```
+
+For live runs, use a fresh directory and live Round 42 sources. Configure
+OpenAI and OpenRouter and add `--live` to the reader and feedback commands.
+Only the unchanged and decision-changing cases participate. The two groups
+have separate comparisons and denominators.
 
 ## Historical editable packages
 

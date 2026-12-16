@@ -63,9 +63,9 @@ def records(base, state, block, refs):
     }
 
 
-def annotate(base, rows):
+def annotate(base, rows, *, states=STATES):
     sources = load(base / "manifest.json")["sources"]
-    for state in STATES:
+    for state in states:
         for block in ORIGINS:
             refs = sources[str(block)][state]
             bulletin, expected = records(base, state, block, refs)
@@ -110,10 +110,12 @@ def annotate(base, rows):
                 }
 
 
-def summary(rows):
+def summary(rows, *, arms_by_state=None):
+    if arms_by_state is None:
+        arms_by_state = {state: STUDY.arms for state in ("all", *STATES)}
     for model in ("both", *READERS):
-        for state in ("all", *STATES):
-            for arm in STUDY.arms:
+        for state, arms in arms_by_state.items():
+            for arm in arms:
                 data = [
                     r
                     for r in rows

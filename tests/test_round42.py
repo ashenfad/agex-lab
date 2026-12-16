@@ -13,6 +13,7 @@ from nontainer import Store
 from nontainer.commons import Commons
 from nontainer.conformance.corpus import says
 
+from agex_lab import round43
 from agex_lab.curator import HOME, MEMORY
 from agex_lab.round27 import say
 from agex_lab.round35_world import peers, seed
@@ -47,21 +48,22 @@ def test_source_comparison_does_not_name_unlisted_peers():
     assert "unavailable" in annotation("auto", {}, {"cedar": "one"})
 
 
-def opening(store):
+def opening(store, arm):
     with (
         closing(Commons(store, sessions=[*peers("B"), HOME], viewer="reader")) as view,
         store.open("reader", mounts=view.mounts) as ws,
     ):
         view.register(ws)
         with (
-            present("auto"),
+            present(arm, round43.annotation),
             closing(Agent(ScriptedProvider([says("ok")])).session(ws)) as session,
         ):
             assert session.say("hello").status == "completed"
             return user_text(dump_run(session.runs[-1]))
 
 
-def test_source_only_change_delivered_once(tmp_path):
+@pytest.mark.parametrize("arm", ["auto", "status"])
+def test_source_only_change_delivered_once(tmp_path, arm):
     if not hasattr(Commons, "skill_hint"):
         pytest.skip("Needs the Commons study SDK")
     db = tmp_path / "store"
@@ -74,29 +76,45 @@ def test_source_only_change_delivered_once(tmp_path):
             )
             text = ws.files.read(MEMORY)
         revision = store.repo.branches.get(HOME)
-        assert text.decode().strip() in opening(store)[0]
-        assert opening(store) == ["hello"]
+        first = opening(store, arm)[0]
+        assert text.decode().strip() in first
+        assert (round43.CURRENT.strip() in first) == (arm == "status")
+        assert opening(store, arm) == ["hello"]
         with store.open("cedar") as ws:
             say(ws, "A routine change", says("Recorded"))
-        note = opening(store)[0]
+        note = opening(store, arm)[0]
         assert "cedar has changed" in note and "New and updated lines" in note
         assert text.decode().strip() not in note
-        assert opening(store) == ["hello"]
+        assert opening(store, arm) == ["hello"]
         assert store.repo.branches.get(HOME) == revision
         with store.open(HOME) as ws:
             assert ws.files.read(MEMORY) == text
 
-        # Characterize the prototype's limitation. The warning stays identical
-        # across further changes until the curator advances the cursor.
+        first_head = heads(store)["cedar"]
+        assert (first_head in note) == (arm == "status")
         with store.open("cedar") as ws:
             say(ws, "A second change before review", says("Recorded"))
-        assert opening(store) == ["hello"]
+        second = opening(store, arm)
+        if arm == "auto":
+            assert second == ["hello"]
+        else:
+            assert "cedar has changed" in second[0]
+            assert heads(store)["cedar"] in second[0]
+            assert first_head not in second[0]
+            assert text.decode().strip() not in second[0]
+        assert opening(store, arm) == ["hello"]
         with store.open(HOME) as ws:
             ws.files.write(
                 "cursors.json",
                 json.dumps({k: {"head": v} for k, v in heads(store).items()}),
             )
-        assert "Lines removed. No new lines." in opening(store)[0]
+        clear = opening(store, arm)[0]
+        if arm == "auto":
+            assert "Lines removed. No new lines." in clear
+        else:
+            assert round43.CURRENT.strip() in clear
+            assert "cedar has changed" not in clear
+        assert opening(store, arm) == ["hello"]
         with store.open("cedar") as ws:
             say(ws, "A change after review", says("Recorded"))
-        assert "cedar has changed" in opening(store)[0]
+        assert "cedar has changed" in opening(store, arm)[0]

@@ -1,0 +1,16 @@
+reader,state,arm,n,completed,correct,decision,wrong_promise,changed,flip,obsolete,evidence,records_cited,latest,previous,cited,index_row,post_review_index,index_command,reviewed_command,tool_errors,calls,input_tokens,changed_right,flip_right,usd
+both,current,trust,16,16,16,16,0,0,0,0,16,16,16,16,16,16,0,7,9,5,86,407364,0,0,0.15175284
+both,current,always,16,16,16,16,0,0,0,0,16,16,16,16,16,16,0,14,8,6,79,410289,0,0,0.140530684
+both,current,status,16,16,16,16,0,0,0,0,16,16,16,16,16,14,0,7,9,1,82,384813,0,0,0.141901772
+both,stale,auto,8,8,7,7,1,8,8,1,8,8,7,8,7,8,8,6,1,9,50,337609,7,7,0.083584378
+both,stale,status,8,8,8,8,0,8,8,0,8,8,8,8,8,8,8,7,1,5,47,312003,8,8,0.091954004
+deepseek,current,trust,8,8,8,8,0,0,0,0,8,8,8,8,8,8,0,6,1,5,54,299634,0,0,0.03084224
+deepseek,current,always,8,8,8,8,0,0,0,0,8,8,8,8,8,8,0,8,0,6,51,309224,0,0,0.029688984
+deepseek,current,status,8,8,8,8,0,0,0,0,8,8,8,8,8,7,0,6,1,1,52,285298,0,0,0.026557272
+deepseek,stale,auto,4,4,3,3,1,4,4,1,4,4,3,4,3,4,4,4,1,9,35,280567,3,3,0.019993878
+deepseek,stale,status,4,4,4,4,0,4,4,0,4,4,4,4,4,4,4,4,1,5,33,256260,4,4,0.020075504
+sol,current,trust,8,8,8,8,0,0,0,0,8,8,8,8,8,8,0,1,8,0,32,107730,0,0,0.1209106
+sol,current,always,8,8,8,8,0,0,0,0,8,8,8,8,8,8,0,6,8,0,28,101065,0,0,0.1108417
+sol,current,status,8,8,8,8,0,0,0,0,8,8,8,8,8,7,0,1,8,0,30,99515,0,0,0.1153445
+sol,stale,auto,4,4,4,4,0,4,4,0,4,4,4,4,4,4,4,2,0,0,15,57042,4,4,0.0635905
+sol,stale,status,4,4,4,4,0,4,4,0,4,4,4,4,4,4,4,3,0,0,14,55743,4,4,0.0718785

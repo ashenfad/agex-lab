@@ -1,11 +1,12 @@
 # Lab notes
 
-[Lab setup](../README.md) · [Replaying Rounds 24–42](../replay.md)
+[Lab setup](../README.md) · [Replaying Rounds 24–43](../replay.md)
 
 [Commons findings, SDK compatibility and a proposed calendar constraint task](commons-consolidation.md)
 
 | Round | Study |
 | --- | --- |
+| 43 | [Explicit review status and repeat notices](round-43.md) |
 | 42 | [Flagging activity since the last memory review](round-42.md) |
 | 41 | [Scheduled curation before and after a supplier update](round-41.md) |
 | 40 | [Checking whether a remembered rule still applies](round-40.md) |
