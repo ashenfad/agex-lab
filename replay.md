@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–35
+# Offline checks for Rounds 24–36
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -16,7 +16,8 @@ uv sync --locked
 
 CI uses the locked releases. Nontainer 0.30.0 supports the directory,
 watches and Commons browsing. Round 34 catalog tests and Round 35 trials
-that need the new Commons skill primer skip on that release. Older
+that need the new Commons skill primer skip on that release. Round 36
+requires the recursive listing primer for live or scripted trials. Older
 studies have their own optional dependencies.
 
 ## Round 34 with Commons
@@ -69,6 +70,28 @@ For a paid run, use synthetic data, configure the two providers and pass
 `--live` to both the trial and feedback commands. A fresh run directory
 starts a new budget. A single trial covers both studies. The feedback
 ledger carries the trial charges forward.
+
+## Round 36 with pinned citations
+
+Use Nontainer commit `2e4f256` for this trial. Install it in the locked
+environment with `uv pip install --no-deps -e /path/to/nontainer`. Run
+from the lab root with model keys unset. Keep older trials on the SDKs
+recorded in their own reports because the terminal description changed.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_round36.py
+.venv/bin/python -m agex_lab.round36 runs/round36
+.venv/bin/python -m agex_lab.round36 runs/round36 --feedback
+.venv/bin/python -m agex_lab.round36_review runs/round36 runs/round36/summary.csv
+```
+
+The [plan](reports/round-36-plan.md) covers all 64 trials. Offline readers
+use scripted answers and always open the later bulletin. The exporter checks
+charges and file references and writes summary.csv and summary-trials.csv.
+The source run IDs and hashes vary with each new seed. The full source
+reference in memory is generated from the actual history before the later
+bulletin. For a paid trial use a fresh directory and pass `--live` to both
+the trial and feedback commands. The latter carries forward all task costs.
 
 ## Historical editable packages
 

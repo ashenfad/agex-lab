@@ -10,6 +10,7 @@ from agex_lab.round35 import label_for
 from agex_lab.round35_world import world
 from agex_lab.round36 import design, trial
 from agex_lab.round36_audit import score
+from agex_lab.round36_review import paired, references
 from agex_lab.round36_world import ARMS, HINT, STATES, cases, prepare, ruling
 from agex_lab.runner import save
 
@@ -61,7 +62,10 @@ def test_valid_pin_cannot_count_as_latest(tmp_path):
         raise
     assert sources["current"]["pin"] == sources["stale"]["pin"]
     assert sources["current"]["head"] != sources["stale"]["head"]
-    save(tmp_path / "manifest.json", {"sources": {"1": sources}})
+    save(
+        tmp_path / "manifest.json",
+        {"sources": {"1": sources, "2": prepare(tmp_path, 2)}},
+    )
     for state, arm in product(STATES, ARMS):
         group = (state, 1, "sol", "port", arm)
         trial(tmp_path, False, group)
@@ -70,6 +74,25 @@ def test_valid_pin_cannot_count_as_latest(tmp_path):
         assert row["direct"] == row["history"] == (arm == "cited")
         assert HINT in load(tmp_path / row["label"] / "input.json")["terminal"]
     folder = tmp_path / label_for(group)
+    result = load(folder / "result.json")
+    parsed = json.loads(result["answer"])
+    parsed["sources"] = [
+        s.replace("cedar:", f"cedar@{sources['stale']['head']}:")
+        for s in parsed["sources"]
+    ]
+    save(folder / "result.json", {**result, "answer": json.dumps(parsed)})
+    row = score(tmp_path, group, [])
+    assert not row["cited"]
+    (verified,) = references(tmp_path, [row])
+    assert verified["strict_or_heads"] and verified["bulletin_pinned"]
+    parsed["sources"] = [
+        s.replace(sources["stale"]["head"], sources["current"]["head"])
+        for s in parsed["sources"]
+    ]
+    save(folder / "result.json", {**result, "answer": json.dumps(parsed)})
+    (rejected,) = references(tmp_path, [row])
+    assert not rejected["strict_or_heads"] and not rejected["bulletin_or_head"]
+    save(folder / "result.json", result)
     trace = load(folder / "trace.json")
     for message in trace["messages"]:
         for part in message["parts"]:
@@ -84,3 +107,18 @@ def test_valid_pin_cannot_count_as_latest(tmp_path):
     save(folder / "result.json", result)
     row = score(tmp_path, group, [])
     assert row["obsolete"] and not row["decision"] and not row["correct"]
+
+
+def test_paired_costs_reject_mismatched_bulletins():
+    plain = {
+        "arm": "plain",
+        "state": "current",
+        "block": 1,
+        "model": "sol",
+        "task": "mill",
+        "calls": 6,
+    }
+    cited = {**plain, "arm": "cited", "calls": 4}
+    assert paired([cited, plain], "calls") == {"lower": 1}
+    with pytest.raises(ValueError, match="Incomplete"):
+        paired([plain, {**cited, "state": "stale"}], "calls")
