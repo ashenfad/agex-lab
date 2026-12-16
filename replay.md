@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–34
+# Offline checks for Rounds 24–35
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -15,9 +15,9 @@ uv sync --locked
 ```
 
 CI uses the locked releases. Nontainer 0.30.0 supports the directory,
-watches and Commons browsing. Round 34 tests that need an automatic
-Commons catalog skip on that release. Older studies have their own
-optional dependencies.
+watches and Commons browsing. Round 34 catalog tests and Round 35 trials
+that need the new Commons skill primer skip on that release. Older
+studies have their own optional dependencies.
 
 ## Round 34 with Commons
 
@@ -45,6 +45,30 @@ The [recorded trials](reports/round-34.md) used standalone SharedSkills.
 New manifests record `skill_surface=commons`. Keep both blocks on the
 same recipe. To reproduce the historical protocol use lab commit
 `60aee17` and the SDK revision in the report.
+
+## Round 35 with Commons
+
+Use the same editable SDK setup as Round 34. The [plan](reports/round-35-plan.md)
+describes the two studies. These commands rehearse the whole protocol
+using scripted answers and tool-free debriefs. Use a fresh run directory.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_round35*.py
+.venv/bin/python -m agex_lab.round35 runs/round35
+.venv/bin/python -m agex_lab.round35 runs/round35 --feedback
+.venv/bin/python -m agex_lab.round35_review runs/round35 runs/round35/summary.csv
+```
+
+The exporter checks that feedback receipts reconcile with the task ledger.
+It writes summary.csv and summary-trials.csv. The latter includes the model
+reply number when each piece of evidence first appeared. Zero indicates
+delivery before the first call. An empty cell means the exact text was
+never observed. Scripted call and token costs are zero.
+
+For a paid run, use synthetic data, configure the two providers and pass
+`--live` to both the trial and feedback commands. A fresh run directory
+starts a new budget. A single trial covers both studies. The feedback
+ledger carries the trial charges forward.
 
 ## Historical editable packages
 
