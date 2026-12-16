@@ -7,6 +7,7 @@ from pathlib import Path
 from .pilot import load
 from .round30_audit import payload
 from .round34_variant import scene
+from .round34_world import TITLE
 
 
 def extract(text):
@@ -29,7 +30,11 @@ def review(base, row):
         str(p["args"].get("command", "")) for p in parts if p["kind"] == "tool_call"
     ]
     results = [str(p["content"]) for p in parts if p["kind"] == "tool_result"]
-    _, cases = scene(load(base / "manifest.json").get("block", 1))
+    manifest = load(base / "manifest.json")
+    _, cases = scene(manifest.get("block", 1))
+    skill_target = (
+        TITLE if manifest.get("skill_surface") == "commons" else "shared-skills"
+    )
     case = cases[row["task"]]
     matches = {
         k: type(obj.get(k)) is type(v) and obj[k] == v for k, v in case.expected.items()
@@ -48,7 +53,7 @@ def review(base, row):
             "'.trace" in text and "does not exist" in text for text in results
         ),
         "trace_lookup": any(".trace" in c and "ws-git" in c for c in commands),
-        "skill_command": any("shared-skills" in c for c in commands),
+        "skill_command": any(skill_target in c for c in commands),
         "staff_evidence": any("Delta,Ali,10:00" in text for text in results),
         "stock_evidence": any(
             any(s in t for s in ("10:00,projector,", "Hill,lantern,", "Bay,tripod,"))

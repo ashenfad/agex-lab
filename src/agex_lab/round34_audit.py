@@ -4,6 +4,7 @@ import csv
 import re
 from itertools import product
 
+from nontainer.commons import Commons
 from nontainer.shared_skills import SharedSkills
 
 from .interfaces import freeze
@@ -14,14 +15,30 @@ from .round31 import CALLS, READERS
 from .round34_variant import scene
 from .round34_world import CASES, HINT, OVERVIEW, TITLE
 
-PATH = f"/shared-skills/{TITLE}/SKILL.md"
+
+# Original Round 34 manifests predate the Commons intervention.
+def discovery(surface):
+    if surface == "standalone":
+        return (
+            SharedSkills.browse_hint,
+            f"/shared-skills/{TITLE}/SKILL.md",
+            r"\bls\b[^;&|]*?/shared-skills",
+        )
+    if surface == "commons":
+        return (
+            Commons.skill_hint,
+            f"/commons/{TITLE}/SKILL.md",
+            r"\bws-commons\s+ls\b|\bls\b[^;&|]*?/commons\b",
+        )
+    raise ValueError(f"Unknown skill surface {surface!r}")
 
 
 def normalize(text):
     return " ".join(text.split())
 
 
-def score(base, group, ledger, block=1):
+def score(base, group, ledger, block=1, *, surface="commons"):
+    hint, path, listing = discovery(surface)
     model, task, arm = group
     files, cases = scene(block)
     case = cases[task]
@@ -43,8 +60,8 @@ def score(base, group, ledger, block=1):
         or "[truncated" in user
         or case.prompt not in user
         or user.count(HINT) != int(arm == "B")
-        or user.count(PATH) != int(arm == "D")
-        or system.count(SharedSkills.browse_hint) != int(arm in "CD")
+        or user.count(path) != int(arm == "D")
+        or system.count(hint) != int(arm in "CD")
         or TITLE in system
     ):
         raise ValueError(f"Unexpected information delivered to {label}")
@@ -81,7 +98,7 @@ def score(base, group, ledger, block=1):
         "physical": values.get("physical"),
         "promiseable": values.get("promiseable"),
         "decision": values.get("accept", values.get("covered")),
-        "listed": any(re.search(r"\bls\b[^;&|]*?/shared-skills", c) for c in commands),
+        "listed": any(re.search(listing, c) for c in commands),
         "read": "Start from the local definition" in output,
         "calls": len(costs),
         "tools": len(tools),
@@ -104,7 +121,11 @@ def grade(base):
     if sum(r["usd"] for r in ledger[:offset]) != manifest.get("carried_usd", 0):
         raise ValueError("Changed spend from first block")
     ledger = ledger[offset:]
-    rows = [score(base, group, ledger, manifest.get("block", 1)) for group in order]
+    surface = manifest.get("skill_surface", "standalone")
+    rows = [
+        score(base, group, ledger, manifest.get("block", 1), surface=surface)
+        for group in order
+    ]
     if sum(r["calls"] for r in rows) != len(ledger) or (
         manifest["live"] and not all(r["calls"] for r in rows)
     ):

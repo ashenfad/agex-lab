@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–33
+# Offline checks for Rounds 24–34
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -14,9 +14,37 @@ uv sync --locked
 .venv/bin/python -m pytest -q -rs
 ```
 
-CI uses the locked releases. Nontainer 0.29.0 exercises the service fixtures in
-Rounds 24–26. It lacks session directories and watches, so expect the curator
-and Rounds 27–33 to skip. Other studies have their own optional dependencies.
+CI uses the locked releases. Nontainer 0.30.0 supports the directory,
+watches and Commons browsing. Round 34 tests that need an automatic
+Commons catalog skip on that release. Older studies have their own
+optional dependencies.
+
+## Round 34 with Commons
+
+From the locked environment, install a local Nontainer checkout with
+`Commons.skill_catalog`. Use the virtual environment's Python directly
+so project sync won't replace the editable install.
+
+```sh
+uv pip install --no-deps -e /path/to/nontainer
+.venv/bin/python -m pytest -q tests/test_round34.py
+.venv/bin/python -m agex_lab.round34 runs/commons-first
+.venv/bin/python -m agex_lab.round34 runs/commons-first --feedback
+.venv/bin/python -m agex_lab.round34 runs/commons-second --repeat-of runs/commons-first
+.venv/bin/python -m agex_lab.round34 runs/commons-second --feedback
+```
+
+The first two arms still use the overview and the one-sentence hint.
+In C and D the handbook session offers a stock check under
+`shared/stock-check/` with `ABOUT.md` and `SKILL.md`. The reader uses
+`ws-commons ls` and `cat /commons/stock-check/SKILL.md`. Only D also gets
+an untrusted description in user context. The scripted provider supplies
+the answers. This checks delivery, grading and the two-block protocol.
+
+The [recorded trials](reports/round-34.md) used standalone SharedSkills.
+New manifests record `skill_surface=commons`. Keep both blocks on the
+same recipe. To reproduce the historical protocol use lab commit
+`60aee17` and the SDK revision in the report.
 
 ## Historical editable packages
 
@@ -31,7 +59,7 @@ git -C "$N" rev-parse HEAD
 git -C "$T" rev-parse HEAD
 uv pip install --no-deps -e "$N" -e "$T"
 .venv/bin/python -c 'import nontainer, termish; print(nontainer.__file__, termish.__file__)'
-.venv/bin/python -m pytest -q -rs tests/test_curator.py tests/test_round*.py
+.venv/bin/python -m pytest -q -rs tests/test_curator.py tests/test_round2*.py tests/test_round3[0-3]*.py
 ```
 
 Expect no skips in this selection. Use the virtual environment's Python

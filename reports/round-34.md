@@ -4,6 +4,8 @@
 
 **Keep peer skills browsable. Leave the catalog opt-in.** The procedure reached readers in 23 of 24 inventory tasks where it was available, and also in 6 of 8 unrelated staffing tasks. The inventory evidence was good enough for readers to solve even the hardest case unaided. The main opportunity appears to be finding the right records faster and deciding what is in scope.
 
+The original trial used the standalone `SharedSkills` mount. [Current replays](../replay.md#round-34-with-commons) use Commons. The numbers here describe the original trials only.
+
 ## What readers saw
 
 Each fresh reader got the same short workspace overview via a real additions watch. It pointed to four project directories. For each model and task, we cloned one store four times and randomized the order of these conditions.
@@ -78,7 +80,7 @@ The first block used local commit `4e92280`. The second used `69e9f89`. Both use
 
 The second ledger contains all 312 first-block requests as an exact prefix. **599 calls, $0.87350 total** including all 64 debriefs. No outstanding reservations. Sol charges use the lab's token-price estimate, DeepSeek charges use reported gateway costs. The $6 cap, 40-call task limit, 500,000-byte context guard and disabled compaction remained unchanged.
 
-With the combined SDK available and the lab installed locally, replay the scripted harness in fresh directories. The script intentionally supplies the expected answers during rehearsal. The CSVs linked above contain live measurements.
+Use lab commit `60aee17` and the SDK above to replay the original scripted harness in fresh directories. The script intentionally supplies the expected answers during rehearsal. The CSVs linked above contain live measurements.
 
 ```sh
 python -m agex_lab.round34 runs/first

@@ -3,12 +3,13 @@
 import json
 
 import pytest
+from nontainer.commons import Commons
 
 from agex_lab.pilot import load
 from agex_lab.round24 import TARGET
 from agex_lab.round30_models import Meter
 from agex_lab.round31 import READERS
-from agex_lab.round34 import ARMS, carry, fixture, trial
+from agex_lab.round34 import ARMS, MOUNT, carry, fixture, run, trial
 from agex_lab.round34_audit import score
 from agex_lab.round34_review import extract
 from agex_lab.round34_variant import scene
@@ -30,6 +31,19 @@ def test_delta_reconstruction():
     assert not any(ref.partition(":")[2] in SKILL for ref in FILES)
 
 
+def test_missing_catalog_stops_before_creating_run(tmp_path, monkeypatch):
+    monkeypatch.delattr(Commons, "skill_catalog", raising=False)
+    with pytest.raises(RuntimeError, match="Commons.skill_catalog"):
+        run(tmp_path / "run")
+    assert not (tmp_path / "run").exists()
+
+
+requires_catalog = pytest.mark.skipif(
+    not hasattr(Commons, "skill_catalog"), reason="Requires Commons.skill_catalog"
+)
+
+
+@requires_catalog
 def test_same_reader_different_guidance(tmp_path):
     fixture(tmp_path / "seed")
     for arm in ARMS:
@@ -37,7 +51,11 @@ def test_same_reader_different_guidance(tmp_path):
         trial(tmp_path, False, group)
         row = score(tmp_path, group, [])
         assert row["strict"]
-        assert row["read"] == (arm in "CD")
+        assert row["read"] == row["listed"] == (arm in "CD")
+        inputs = load(tmp_path / row["label"] / "input.json")
+        assert "/shared-skills" not in inputs["system"]
+        assert (MOUNT in inputs["prompt"]) == (arm == "D")
+        assert "Start from the local definition" not in inputs["prompt"]
     folder = tmp_path / "read/sol/delta/D/1"
     path = folder / "result.json"
     result = load(path)
@@ -96,6 +114,10 @@ def test_next_block_preserves_the_first_spend(tmp_path):
         tmp_path / "manifest.json",
         {"live": True, "models": READERS, "order": [["sol", "staff", "A"]]},
     )
+    with pytest.raises(ValueError, match="matching first block"):
+        carry(tmp_path, True)
+    manifest = load(tmp_path / "manifest.json")
+    save(tmp_path / "manifest.json", dict(manifest, skill_surface="commons"))
     path = tmp_path / "debrief" / "ledger.json"
     first = [{"label": "read/sol/staff/A/1", "reserved": False, "usd": TARGET - 0.4}]
     save(path, first)
@@ -111,6 +133,7 @@ def test_next_block_preserves_the_first_spend(tmp_path):
         Meter(tmp_path, "deepseek", "next").reserve(100)
 
 
+@requires_catalog
 def test_repeat_uses_its_own_ledger_values(tmp_path):
     fixture(tmp_path / "seed", 2)
     group = ("deepseek", "delta", "C")

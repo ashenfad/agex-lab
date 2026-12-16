@@ -23,7 +23,6 @@ from nontainer.adapters.tools import Toolset
 from nontainer.adapters.wssessions import SessionPeer
 from nontainer.commons import Commons
 from nontainer.conformance.corpus import says
-from nontainer.shared_skills import SharedSkills
 from nontainer.wsgit import register_wsgit
 
 from .commons import protocol
@@ -42,7 +41,7 @@ from .round34_world import CASES, HINT, OVERVIEW, PROFILES, SKILL, TITLE
 from .runner import MODELS, save
 
 ARMS = "ABCD"
-MOUNT = f"/shared-skills/{TITLE}/SKILL.md"
+MOUNT = f"/commons/{TITLE}/SKILL.md"
 AUTHOR = "handbook"
 SOURCES = [*PROFILES, HOME]
 
@@ -92,14 +91,15 @@ def setup(store, arm):
             ws.commit()
     if arm in "CD":
         with store.open(AUTHOR) as ws:
-            ws.files.write(MOUNT.lstrip("/"), SKILL)
+            ws.files.write(f"shared/{TITLE}/ABOUT.md", "Rental stock procedures.")
+            ws.files.write(f"shared/{TITLE}/SKILL.md", SKILL)
             ws.commit()
 
 
 def scripted(case, arm):
     reads = [f"ws-git show {ref}" for ref in case.refs]
     if arm in "CD":
-        reads[:0] = ["ls /shared-skills", f"cat {MOUNT}"]
+        reads[:0] = ["ws-commons ls", f"cat {MOUNT}"]
     answer = dict(case.expected, sources=case.refs, math="scripted")
     return ScriptedProvider([command(" && ".join(reads)), says(json.dumps(answer))])
 
@@ -116,23 +116,18 @@ def play(store, folder, meter, task, arm, live, block):
     before = heads()
     with ExitStack() as stack:
         commons = stack.enter_context(
-            closing(Commons(store, sessions=SOURCES, viewer="reader"))
+            closing(Commons(store, sessions=owners, viewer="reader"))
         )
-        mounts = dict(commons.mounts)
         primer = PRIMER
         prompt = case.prompt
         if arm in "CD":
-            view = stack.enter_context(
-                closing(SharedSkills(store, sessions=[AUTHOR], viewer="reader"))
-            )
-            mounts.update(view.mounts)
-            primer += "\n\n" + SharedSkills.browse_hint
+            primer += "\n\n" + Commons.skill_hint
             if arm == "D":
-                catalog = view.catalog()
+                catalog = commons.skill_catalog(authors=[AUTHOR])
                 if MOUNT not in catalog:
                     raise ValueError("Missing catalog entry")
                 prompt = catalog + "\n\n" + prompt
-        ws = stack.enter_context(store.open("reader", mounts=mounts))
+        ws = stack.enter_context(store.open("reader", mounts=commons.mounts))
         commons.register(ws)
         register_wsgit(ws)
         peers = [
@@ -196,6 +191,7 @@ def carry(previous, live):
     manifest = load(previous / "manifest.json")
     if (
         manifest["live"] != live
+        or manifest.get("skill_surface") != "commons"
         or manifest.get("block", 1) != 1
         or manifest["models"] != READERS
     ):
@@ -214,13 +210,15 @@ def carry(previous, live):
 def run(base, *, live=False, workers=4, previous=None):
     from .round34_audit import grade
 
+    if not hasattr(Commons, "skill_catalog"):
+        raise RuntimeError("Round 34 requires Nontainer with Commons.skill_catalog")
     if os.getenv("NONTAINER_KV") or not 1 <= workers <= 4:
         raise ValueError("Local stores only, one to four workers")
     if live and not all(os.getenv(k) for k in ("OPENAI_API_KEY", "OPENROUTER_API_KEY")):
         raise ValueError("Both providers must be configured")
-    base.mkdir(parents=True, exist_ok=False)
     block = 2 if previous is not None else 1
     prior = carry(previous, live) if previous is not None else []
+    base.mkdir(parents=True, exist_ok=False)
     if prior:
         save(base / "ledger.json", prior)
     rng = random.Random(34 if block == 1 else 3402)
@@ -232,6 +230,7 @@ def run(base, *, live=False, workers=4, previous=None):
         {
             "live": live,
             "block": block,
+            "skill_surface": "commons",
             "carried_calls": len(prior),
             "carried_usd": sum(r["usd"] for r in prior),
             "models": READERS,
