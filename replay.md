@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–36
+# Offline checks for Rounds 24–37
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -16,8 +16,8 @@ uv sync --locked
 
 CI uses the locked releases. Nontainer 0.30.0 supports the directory,
 watches and Commons browsing. Round 34 catalog tests and Round 35 trials
-that need the new Commons skill primer skip on that release. Round 36
-requires the recursive listing primer for live or scripted trials. Older
+that need the new Commons skill primer skip on that release. Rounds 36–37
+require the recursive listing primer for live or scripted trials. Older
 studies have their own optional dependencies.
 
 ## Round 34 with Commons
@@ -92,6 +92,26 @@ The source run IDs and hashes vary with each new seed. The full source
 reference in memory is generated from the actual history before the later
 bulletin. For a paid trial use a fresh directory and pass `--live` to both
 the trial and feedback commands. The latter carries forward all task costs.
+
+## Round 37 with longer conversations
+
+Use the same Nontainer version and environment as Round 36. The new
+[study](reports/round-37-plan.md) shares the supplier runner and grader.
+Use lab commit `c52633b` if you need to continue a frozen Round 36 run
+whose original hashes predate that change.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_round36.py tests/test_round37.py
+.venv/bin/python -m agex_lab.round37 runs/round37
+.venv/bin/python -m agex_lab.round37 runs/round37 --feedback
+.venv/bin/python -m agex_lab.round37_review runs/round37 runs/round37/summary.csv
+```
+
+The offline rehearsal builds 24-turn histories and supplies the expected
+answers to scripted readers. It checks delivery, verification and grading.
+For measured trials, use a fresh output directory with both providers
+configured and explicitly pass `--live` to the trial and feedback commands.
+Each run directory starts a new spending ledger. Keep the raw data local.
 
 ## Historical editable packages
 

@@ -1,11 +1,12 @@
 # Lab notes
 
-[Lab setup](../README.md) · [Replaying Rounds 24–36](../replay.md)
+[Lab setup](../README.md) · [Replaying Rounds 24–37](../replay.md)
 
 [Commons findings, SDK compatibility and a proposed calendar constraint task](commons-consolidation.md)
 
 | Round | Study |
 | --- | --- |
+| 37 | [Trace navigation in a longer conversation](round-37.md) |
 | 36 | [Citing a correction after the rule changes](round-36.md) |
 | 35 | [Finding records and transferring a supplier correction](round-35.md) |
 | 34 | [A stock procedure, discovery and a staffing control](round-34.md) |

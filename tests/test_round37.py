@@ -9,6 +9,7 @@ from agex_lab.pilot import load
 from agex_lab.round35 import label_for
 from agex_lab.round36 import trial
 from agex_lab.round36_audit import score
+from agex_lab.round36_review import paired, references
 from agex_lab.round36_world import GENERIC, STATES, cases, prepare, reminder
 from agex_lab.round37 import STUDY, design
 from agex_lab.runner import save
@@ -71,6 +72,15 @@ def test_actual_histories_and_reminders(tmp_path):
         assert ("002-" in mem) == (arm == "cited")
     path = tmp_path / label_for(group) / "result.json"
     result = load(path)
+    # The user's original bulletin is also available as a trace event.
+    event = (
+        sources["1"]["stale"]["latest"].removesuffix("run.md") + "events/001-user.md"
+    )
+    for ref, valid in [(event, True), ("other:" + event.split(":", 1)[1], False)]:
+        save(path, {**result, "answer": json.dumps({"sources": [ref]})})
+        (checked,) = references(tmp_path, [row], check_events=True)
+        assert checked["bulletin_event"] == checked["bulletin_any"] == valid
+        assert not checked["bulletin_or_head"]
     for answer, obsolete in [
         ({"physical": 16, "promiseable": 10, "accept": True}, False),
         (cases("current", 1, STUDY)["port"].expected, True),
@@ -79,3 +89,23 @@ def test_actual_histories_and_reminders(tmp_path):
         row = score(tmp_path, group, [], STUDY)
         assert row["obsolete"] == obsolete and row["plus_one"] != obsolete
         assert not row["decision"] and not row["correct"]
+
+
+def test_comparisons_are_matched_and_arm_specific():
+    rows = [
+        {
+            "model": model,
+            "state": "current",
+            "block": 1,
+            "task": "port",
+            "arm": arm,
+            "calls": n,
+        }
+        for model in ("sol", "deepseek")
+        for arm, n in zip(STUDY.arms, (7, 4, 5), strict=True)
+    ]
+    generic, cited = STUDY.arms[1:]
+    selected = [r for r in rows if r["arm"] in (generic, cited)]
+    assert paired(selected, "calls", (generic, cited)) == {"higher": 2}
+    with pytest.raises(ValueError, match="Incomplete"):
+        paired(selected[:-1], "calls", (generic, cited))

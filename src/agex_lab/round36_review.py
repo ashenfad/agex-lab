@@ -3,6 +3,7 @@
 import csv
 import shutil
 from collections import Counter
+from itertools import combinations
 from pathlib import Path
 from statistics import median
 from tempfile import TemporaryDirectory
@@ -19,13 +20,13 @@ from .round34_review import extract
 from .round35 import label_for
 from .round35_world import peers, world
 from .round36 import design
-from .round36_world import ARMS, STATES, ruling
+from .round36_world import ARMS, ORIGINAL_STUDY, STATES, ruling
 
 
-def verify(base):
+def verify(base, study=ORIGINAL_STUDY):
     manifest = load(base / "manifest.json")
     rows = load(base / "grade.json")
-    if sorted(r["label"] for r in rows) != sorted(map(label_for, design())):
+    if sorted(r["label"] for r in rows) != sorted(map(label_for, design(study))):
         raise ValueError("Incomplete grades")
     task = load(base / "ledger.json") if manifest["live"] else []
     ledger = load(base / "debrief/ledger.json")
@@ -55,14 +56,18 @@ def verify(base):
     return rows, task, feedback
 
 
-def references(base, rows):
+def references(base, rows, *, check_events=False):
     """Secondary diagnostic. Only execute references built from the fixture."""
     manifest = load(base / "manifest.json")
     for state in STATES:
         for block in (1, 2):
             refs = manifest["sources"][str(block)][state]
             files, cases = world("B", block)
-            files[refs["latest"]] = ruling(state, block)
+            bulletin = refs["latest"]
+            files[bulletin] = ruling(state, block)
+            if check_events:
+                event = bulletin.removesuffix("run.md") + "events/001-user.md"
+                files[event] = files[bulletin]
             with TemporaryDirectory() as root:
                 db = Path(root) / "copy"
                 shutil.copytree(base / f"seed-{state}{block}", db)
@@ -93,8 +98,7 @@ def references(base, rows):
                 matched = all(
                     ref in sources or exact[ref] in sources for ref in expected
                 )
-                bulletin = refs["latest"]
-                yield {
+                verified = {
                     **row,
                     "records_or_heads": matched,
                     "bulletin_or_head": bulletin in sources
@@ -107,6 +111,14 @@ def references(base, rows):
                     and isinstance(answer.get("math"), str)
                     and bool(answer["math"].strip()),
                 }
+                if check_events:
+                    verified["bulletin_event"] = (
+                        event in sources or exact[event] in sources
+                    )
+                    verified["bulletin_any"] = (
+                        verified["bulletin_or_head"] or verified["bulletin_event"]
+                    )
+                yield verified
 
 
 def counts(data):
@@ -145,13 +157,22 @@ def counts(data):
         values = [r[key] for r in data if r[key] is not None]
         result["median_" + key] = median(values) if values else None
     result["usd"] = round(sum(r["usd"] for r in data), 7)
+    if data and "cutoff_sensitive" in data[0]:
+        for key in ("physical_ok", "plus_one", "cutoff_sensitive"):
+            result[key] = sum(r[key] for r in data)
+        result["cutoff_wrong"] = sum(
+            r["cutoff_sensitive"] and not r["decision"] for r in data
+        )
+    if data and "bulletin_any" in data[0]:
+        for key in ("bulletin_event", "bulletin_any"):
+            result[key] = sum(r[key] for r in data)
     return result
 
 
-def summary(rows):
+def summary(rows, study=ORIGINAL_STUDY):
     for model in ("both", *READERS):
         for state in STATES:
-            for arm in ARMS:
+            for arm in study.arms:
                 data = [
                     r
                     for r in rows
@@ -161,7 +182,7 @@ def summary(rows):
                 yield {"model": model, "state": state, "arm": arm, **counts(data)}
 
 
-def paired(rows, field):
+def paired(rows, field, arms=ARMS):
     # Attribute differences only within the same model, block, site and bulletin.
     def by_key(arm):
         return {
@@ -170,7 +191,7 @@ def paired(rows, field):
             if r["arm"] == arm
         }
 
-    plain, cited = map(by_key, ARMS)
+    plain, cited = map(by_key, arms)
     if plain.keys() != cited.keys() or len(rows) != 2 * len(plain):
         raise ValueError("Incomplete comparison")
     return Counter(
@@ -179,14 +200,14 @@ def paired(rows, field):
     )
 
 
-def export(base, path):
-    rows, task, feedback = verify(base)
-    rows = list(references(base, rows))
+def export(base, path, study=ORIGINAL_STUDY):
+    rows, task, feedback = verify(base, study)
+    rows = list(references(base, rows, check_events=study.number == 37))
     with path.with_name(path.stem + "-trials.csv").open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=rows[0], lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
-    data = list(summary(rows))
+    data = list(summary(rows, study))
     with path.open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=data[0], lineterminator="\n")
         writer.writeheader()
@@ -198,7 +219,9 @@ def export(base, path):
     ):
         print(stage, len(calls), round(sum(r["usd"] for r in calls), 7))
     for state in STATES:
-        print(state, paired([r for r in rows if r["state"] == state], "calls"))
+        for arms in combinations(study.arms, 2):
+            selected = [r for r in rows if r["state"] == state and r["arm"] in arms]
+            print(state, arms, paired(selected, "calls", arms))
 
 
 if __name__ == "__main__":
