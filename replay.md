@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–39
+# Offline checks for Rounds 24–40
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -16,7 +16,7 @@ uv sync --locked
 
 CI uses the locked releases. Nontainer 0.30.0 supports the directory,
 watches and Commons browsing. Round 34 catalog tests and Round 35 trials
-that need the new Commons skill primer skip on that release. Rounds 36–39
+that need the new Commons skill primer skip on that release. Rounds 36–40
 require the recursive listing primer for live or scripted trials. Older
 studies have their own optional dependencies.
 
@@ -161,6 +161,32 @@ For binary measures, lower means true became false.
 Paid trials require a fresh run directory and `--live` on both the reader
 and feedback commands. Use only synthetic source stores. Use lab commit
 `e72b070` to continue a Round 38 run with its original protocol hashes.
+
+## Round 40 with dated memory and a live index
+
+Use Nontainer commit `23acc07` (or a compatible checkout with mounted
+paths in `ws-commons ls`). Install it in editable mode as above. This
+[study](reports/round-40-plan.md) builds four synthetic source stores
+with the current SDK and shares them across all conditions. Each case
+uses the SDK's own text listing and one of four memory files.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_round39.py tests/test_round40.py
+.venv/bin/python -m agex_lab.round40 runs/round40
+.venv/bin/python -m agex_lab.round40 runs/round40 --feedback
+.venv/bin/python -m agex_lab.round40_review runs/round40 runs/round40/summary.csv
+```
+
+The scripted reader opens the listing, historical pin, current index and
+later bulletin in all conditions. Its scores validate the harness. The live
+reader decides which records to open. The exporter checks matching inputs,
+source references and receipts, then writes grouped scores, trial grades
+and paired comparisons. For a paid run configure both providers, use a
+fresh directory and add `--live` to both trial and feedback commands.
+
+Use lab commit `a3f40e2` with Nontainer `2e4f256` to resume the original
+Round 39 manifest. New Round 39 rehearsals normalize the first column
+before applying either display so the new SDK cannot double the prefix.
 
 ## Historical editable packages
 
