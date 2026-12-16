@@ -65,10 +65,13 @@ def test_only_text_listing_changes(tmp_path):
                 ]
 
             original = results()
-            assert original[0].startswith("alpha\tauthor\t")
+            with presentation("control"):
+                control = results()
+                assert control[0].startswith("alpha\tauthor\t")
+                assert control[1:] == original[1:]
             with presentation("listing"):
                 changed = results()
-                assert changed[0] == "/commons/alpha/" + original[0][len("alpha") :]
+                assert changed[0] == "/commons/alpha/" + control[0][len("alpha") :]
                 assert changed[1:] == original[1:]
                 assert (
                     ws.terminal("ws-commons ls | grep '^/commons/'").stdout

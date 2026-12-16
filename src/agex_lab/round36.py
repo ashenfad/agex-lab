@@ -65,7 +65,7 @@ def modules(study):
     names = [*MODULES, "primers"]
     if study.number == 39:
         names.extend(["round37", "round38", "round38_review"])
-    elif study.number == 38:
+    elif study.number in (38, 40):
         names.append("round37")
     if study.number != 36:
         names.append(f"round{study.number}")
@@ -78,10 +78,9 @@ def reader_primer(view, study):
     return with_commons(PRIMER, view, override=override)
 
 
-def scripted(case, arm, refs, *, probe=False):
+def scripted(case, arm, refs, *, probe=()):
     reads = [f"ws-git show {ref}" for ref in case.refs]
-    if probe:
-        reads.extend(["ws-commons ls", "ws-watch read .memory:shared/memory/MEMORY.md"])
+    reads.extend(probe)
     if arm == "cited":
         reads.append("ws-git show " + refs["pin"])
     reads.extend(["ws-git show cedar:.trace/index.md", "ws-git show " + refs["latest"]])
@@ -94,7 +93,13 @@ def play(store, folder, meter, group, live, refs, study=ORIGINAL_STUDY):
     files, _ = world("B", block)
     case = cases(state, block, study)[task]
     reminder = study.fixed_reminder or arm
-    configure(store, block, reminder, refs["pin"])
+    configure(
+        store,
+        block,
+        reminder,
+        refs["pin"],
+        study.reminder_notes[arm] if study.reminder_notes else "",
+    )
     owners = [*peers("B"), HOME]
 
     def heads():
@@ -124,7 +129,7 @@ def play(store, folder, meter, group, live, refs, study=ORIGINAL_STUDY):
         provider = (
             Provider(meter)
             if live
-            else scripted(case, reminder, refs, probe=bool(study.presentation))
+            else scripted(case, reminder, refs, probe=study.scripted_reads)
         )
         agent = Agent(provider, primer=reader_primer(commons, study), max_steps=CALLS)
         session = stack.enter_context(closing(agent.session(ws, toolset=tools)))

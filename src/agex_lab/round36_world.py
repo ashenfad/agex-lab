@@ -35,6 +35,8 @@ class Study:
     requests: tuple[dict[str, int], ...] = ()
 
     fixed_reminder: str | None = None
+    reminder_notes: dict[str, str] | None = None
+    scripted_reads: tuple[str, ...] = ()
     presentation: Callable[[str], AbstractContextManager] | None = None
 
     def ask(self, block, site):
@@ -162,11 +164,11 @@ def reminder(block, arm, pin):
     return body
 
 
-def configure(store, block, arm, pin):
+def configure(store, block, arm, pin, note=""):
     with store.open(HOME) as ws:
         say(
             ws,
             "File the supplied workspace overview.",
-            writes(MEMORY, reminder(block, arm, pin)),
+            writes(MEMORY, reminder(block, arm, pin) + note),
             says("Overview filed."),
         )

@@ -49,14 +49,16 @@ def presentation(arm):
         )
         for line in output.getvalue().splitlines(keepends=True):
             name, rest = line.split("\t", 1)
-            ctx.stdout.write(f"/commons/{name}/\t{rest}")
+            # Normalize either SDK generation before replaying the original display.
+            alias = name.removeprefix("/commons/").removesuffix("/")
+            display = f"/commons/{alias}/" if arm in ("listing", "both") else alias
+            ctx.stdout.write(f"{display}\t{rest}")
         return status
 
     with ExitStack() as stack:
         if arm in ("watch", "both"):
             stack.enter_context(patch.object(wswatch, "_render", with_command))
-        if arm in ("listing", "both"):
-            stack.enter_context(patch.object(Commons, "_lookup", with_path))
+        stack.enter_context(patch.object(Commons, "_lookup", with_path))
         yield
 
 
@@ -66,6 +68,7 @@ STUDY = replace(
     arms=ARMS,
     fixed_reminder="cited",
     presentation=presentation,
+    scripted_reads=("ws-commons ls", READ),
 )
 
 

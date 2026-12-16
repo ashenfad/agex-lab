@@ -107,6 +107,14 @@ def score(base, group, ledger, study=ORIGINAL_STUDY):
     prompt, output, obs = observe(
         trace, (*group[:-1], study.fixed_reminder or arm), sources
     )
+    if study.reminder_notes:
+        expected = reminder(block, study.fixed_reminder or arm, sources["pin"])
+        expected += study.reminder_notes[arm]
+        delivered = prompt.partition("Initial contents\n")[2].partition(
+            "\n---- /inbox"
+        )[0]
+        if expected.rstrip() != delivered.rstrip():
+            raise ValueError(f"Unexpected memory contents in {label}")
     if (
         case.prompt not in prompt
         or meta["prompt"] != case.prompt
