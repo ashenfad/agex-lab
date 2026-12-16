@@ -30,13 +30,15 @@ from .curator import HOME
 from .ergonomics import EXTRA, sdk
 from .interfaces import freeze
 from .pilot import load
+from .primers import with_commons
 from .round24 import TARGET
 from .round27 import CONTEXT_BYTES, command
+from .round28_readers import PRIMER
 from .round30_models import Meter, Provider
 from .round31 import CALLS, READERS
 from .round32 import collect
 from .round35 import label_for
-from .round35_world import BATCHES, peers, primer, world
+from .round35_world import BATCHES, peers, world
 from .round36_world import HINT, ORIGINAL_STUDY, STATES, cases, configure, prepare
 from .runner import MODELS, save
 
@@ -60,7 +62,18 @@ MODULES = [
 
 
 def modules(study):
-    return MODULES if study.number == 36 else [*MODULES, f"round{study.number}"]
+    names = [*MODULES, "primers"]
+    if study.number == 38:
+        names.append("round37")
+    if study.number != 36:
+        names.append(f"round{study.number}")
+    return names
+
+
+def reader_primer(view, study):
+    # Historical replays retain the single skill hint from Round 35B.
+    override = Commons.skill_hint if study.number in (36, 37) else None
+    return with_commons(PRIMER, view, override=override)
 
 
 def scripted(case, arm, refs):
@@ -102,7 +115,7 @@ def play(store, folder, meter, group, live, refs, study=ORIGINAL_STUDY):
         if terminal.count(HINT) != 1:
             raise RuntimeError("Missing listing primer")
         provider = Provider(meter) if live else scripted(case, arm, refs)
-        agent = Agent(provider, primer=primer("B", "reminder"), max_steps=CALLS)
+        agent = Agent(provider, primer=reader_primer(commons, study), max_steps=CALLS)
         session = stack.enter_context(closing(agent.session(ws, toolset=tools)))
         if session.runs:
             raise RuntimeError("Contaminated initial history")
@@ -172,7 +185,7 @@ def design(study=ORIGINAL_STUDY):
     return order
 
 
-def run(base, *, live=False, workers=6, study=ORIGINAL_STUDY):
+def run(base, *, live=False, workers=6, study=ORIGINAL_STUDY, source_builder=None):
     from .round36_audit import grade
 
     if os.getenv("NONTAINER_KV") or not 1 <= workers <= 6:
@@ -181,11 +194,15 @@ def run(base, *, live=False, workers=6, study=ORIGINAL_STUDY):
         raise ValueError("Both providers must be configured")
     base.mkdir(parents=True, exist_ok=False)
     order = design(study)
+    if source_builder is None:
+        sources = {str(block): prepare(base, block, study) for block in (1, 2)}
+    else:
+        sources = source_builder(base)
     freeze(
         base / "manifest.json",
         {
             "live": live,
-            "sources": {str(block): prepare(base, block, study) for block in (1, 2)},
+            "sources": sources,
             "models": READERS,
             "order": order,
             "max_calls": CALLS,
@@ -262,16 +279,25 @@ def feedback(base, *, live=False, workers=4, study=ORIGINAL_STUDY):
             raise ValueError("Invalid ledger")
 
 
-def main(study=ORIGINAL_STUDY):
+def main(study=ORIGINAL_STUDY, *, copy_sources=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("base", type=Path)
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--feedback", action="store_true")
+    if copy_sources is not None:
+        parser.add_argument("--sources-from", type=Path)
     args = parser.parse_args()
+    builder = None
+    if getattr(args, "sources_from", None):
+        if args.feedback:
+            parser.error("Feedback reuses the saved sources")
+        from functools import partial
+
+        builder = partial(copy_sources, args.sources_from)
     if args.feedback:
         feedback(args.base, live=args.live, study=study)
     else:
-        run(args.base, live=args.live, study=study)
+        run(args.base, live=args.live, study=study, source_builder=builder)
 
 
 if __name__ == "__main__":

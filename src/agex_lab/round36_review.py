@@ -202,7 +202,7 @@ def paired(rows, field, arms=ARMS):
 
 def export(base, path, study=ORIGINAL_STUDY):
     rows, task, feedback = verify(base, study)
-    rows = list(references(base, rows, check_events=study.number == 37))
+    rows = list(references(base, rows, check_events=study.number >= 37))
     with path.with_name(path.stem + "-trials.csv").open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=rows[0], lineterminator="\n")
         writer.writeheader()

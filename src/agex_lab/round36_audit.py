@@ -3,6 +3,8 @@
 import csv
 import re
 
+from nontainer.commons import Commons
+
 from .interfaces import freeze
 from .pilot import load
 from .round24 import TARGET
@@ -112,6 +114,11 @@ def score(base, group, ledger, study=ORIGINAL_STUDY):
         or sources["pin"] in meta["system"]
     ):
         raise ValueError(f"Contaminated {label}")
+    if study.number >= 38 and (
+        meta["system"].count(Commons.primer) != 1
+        or meta["system"].count(Commons.skill_hint) != 1
+    ):
+        raise ValueError(f"Unexpected Commons guidance in {label}")
     result = load(folder / "result.json")
     answer, wrapped = extract(result["answer"])
     completed = result["status"] == "completed"
@@ -128,7 +135,7 @@ def score(base, group, ledger, study=ORIGINAL_STUDY):
     changed = case.expected != old.expected
     # One unit leaves quarantine ten minutes after the requested cutoff.
     extra = {}
-    if study.number == 37:
+    if study.number >= 37:
         extra = {
             "physical_ok": completed
             and type(answer.get("physical")) is int
