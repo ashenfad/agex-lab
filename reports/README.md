@@ -1,11 +1,12 @@
 # Lab notes
 
-[Lab setup](../README.md) · [Replaying Rounds 24–38](../replay.md)
+[Lab setup](../README.md) · [Replaying Rounds 24–39](../replay.md)
 
 [Commons findings, SDK compatibility and a proposed calendar constraint task](commons-consolidation.md)
 
 | Round | Study |
 | --- | --- |
+| 39 | [A runnable watch command and a mounted Commons path](round-39.md) |
 | 38 | [Memory lookups with the SDK Commons primer](round-38.md) |
 | 37 | [Trace navigation in a longer conversation](round-37.md) |
 | 36 | [Citing a correction after the rule changes](round-36.md) |

@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–38
+# Offline checks for Rounds 24–39
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -16,7 +16,7 @@ uv sync --locked
 
 CI uses the locked releases. Nontainer 0.30.0 supports the directory,
 watches and Commons browsing. Round 34 catalog tests and Round 35 trials
-that need the new Commons skill primer skip on that release. Rounds 36–38
+that need the new Commons skill primer skip on that release. Rounds 36–39
 require the recursive listing primer for live or scripted trials. Older
 studies have their own optional dependencies.
 
@@ -136,6 +136,31 @@ For a live study use a fresh directory, configure the providers and pass
 `--live` to both Round 38 trial and feedback commands. Use only trusted local
 synthetic source stores. Match live trials to a live baseline. Every new run
 directory has an independent budget.
+
+## Round 39 with four address displays
+
+Use the same editable SDK as Round 38. The [experiment](reports/round-39-plan.md)
+changes two displays inside each reader process. No SDK checkout changes
+are needed. Use the Round 37 rehearsal above to reuse exact source histories,
+or omit `--sources-from runs/round37` for new synthetic sources.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_round39.py
+.venv/bin/python -m agex_lab.round39 runs/round39 --sources-from runs/round37
+.venv/bin/python -m agex_lab.round39 runs/round39 --feedback
+.venv/bin/python -m agex_lab.round39_review runs/round39 runs/round39/summary.csv
+```
+
+The scripted reader deliberately exercises both commands in every condition.
+Use this rehearsal to check rendering and grading. Only the live readers
+decide whether to look up the memory file. The exporter checks all quartets
+and writes three CSVs with grouped results, individual grades and paired
+comparisons. Lower and higher refer to the variant relative to the baseline.
+For binary measures, lower means true became false.
+
+Paid trials require a fresh run directory and `--live` on both the reader
+and feedback commands. Use only synthetic source stores. Use lab commit
+`e72b070` to continue a Round 38 run with its original protocol hashes.
 
 ## Historical editable packages
 
