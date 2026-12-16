@@ -1,0 +1,11 @@
+# Round 41 · Can scheduled curation repay its cost?
+
+Start from the Round 40 historical citation and live index command. Simulate the previous review with saved activity cursors at the original three-turn source. Append the same 21 turns including the bulletin, at turn 10 or 16 in two batches. In each batch one history reaffirms the old rule and one replaces it. Use only synthetic records. No task or grader result goes to the curator.
+
+Take a before-review snapshot. Give Sol and DeepSeek independent copies for one real scheduled wake each, advancing the scheduler clock to the next due time. Ask each to maintain the rule and its runnable pinned source in the existing watched file. Preserve the overview and the live check. Record the actual file, source exposure, receipt, cursor, quiet next tick, cost and any errors. Keep partial or unchanged results in the comparison. No human repairs.
+
+Run the same four counter questions on both reader models independently against all three snapshots in each history. This gives 32 matched triples with fresh readers. The pre-review readers model the interval before the next poll. Every reader gets the normal SDK primer and an initial watch. Reuse the Round 40 tasks, limits and records. Inspect whether the rule and reference are correct, whether readers reopen the current bulletin and whether they reach the right decision. Primary business outcome is exact typed answers where the update affects quantities. Also compare wrong promises, all exact answers, and effort where nothing changed. Compare each curator separately with the same before-review control.
+
+Charge each review once per world shared by eight readers. Count reader and curator calls, input tokens and USD separately. Report a descriptive break-even reader count where savings are positive, with debriefs excluded from operational cost. One review per model per history limits generalization. Simulated scheduling tests one polling interval, without measuring real-time convergence or ongoing reader updates.
+
+Rehearse offline, then run 8 reviews and 96 readers with Sol and DeepSeek. Use the same shared $6 reservation ledger including one tool-free debrief per completed reader. Stop launching reader sets above $4. No paid retries. Keep stores and traces local.

@@ -63,7 +63,9 @@ MODULES = [
 
 def modules(study):
     names = [*MODULES, "primers"]
-    if study.number == 39:
+    if study.number == 41:
+        names.extend(["round37", "round40", "curator", "round31", "round41_audit"])
+    elif study.number == 39:
         names.extend(["round37", "round38", "round38_review"])
     elif study.number in (38, 40):
         names.append("round37")
@@ -88,18 +90,21 @@ def scripted(case, arm, refs, *, probe=()):
     return ScriptedProvider([command(" && ".join(reads)), says(json.dumps(answer))])
 
 
-def play(store, folder, meter, group, live, refs, study=ORIGINAL_STUDY):
+def play(
+    store, folder, meter, group, live, refs, study=ORIGINAL_STUDY, *, prepared=False
+):
     state, block, _, task, arm = group
     files, _ = world("B", block)
     case = cases(state, block, study)[task]
     reminder = study.fixed_reminder or arm
-    configure(
-        store,
-        block,
-        reminder,
-        refs["pin"],
-        study.reminder_notes[arm] if study.reminder_notes else "",
-    )
+    if not prepared:
+        configure(
+            store,
+            block,
+            reminder,
+            refs["pin"],
+            study.reminder_notes[arm] if study.reminder_notes else "",
+        )
     owners = [*peers("B"), HOME]
 
     def heads():
