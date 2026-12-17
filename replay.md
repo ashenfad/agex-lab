@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–43
+# Offline checks for Rounds 24–44
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -301,3 +301,29 @@ small scripted rehearsal can pass without clipping. The frozen Round 32
 stores do produce clipped turns, so expect the historical audit to reject
 those candidate traces. Keep candidate comparisons separate from the
 historical scores.
+
+## Round 44 with a persistent rental business
+
+Use the editable SDK setup above. The original run used Nontainer
+`6707231`, agex 0.18.2, Sandtrap 0.8.0 and Termish 0.8.0. Keep the same
+SDK checkout for generation and review. Choose a fresh output directory.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_round44.py
+.venv/bin/python -m agex_lab.round44 runs/rental-control
+.venv/bin/python -m agex_lab.round44_review runs/rental-control
+```
+
+The control runs five requests in each of two businesses. Each business
+has separate staffing, inventory and dashboard conversations. The Commons
+dashboard binds two live services. The shared dashboard imports the other
+reports. Both should pass 48 checks, including the new payroll rule before
+the dashboard session returns. Review rebuilds each checkpoint in a clean
+store from the saved files, dispatches requests inside the sandbox and
+writes `trials.csv`. It needs no provider credentials.
+
+The paid study adds a second payroll variant, runs both layouts with each
+model and shares one $6 ledger across the eight businesses. Use `--live`
+only with a fresh directory and a new spending allowance. The ledger
+applies to that invocation. A new directory starts a new budget. See
+[the study notes](reports/round-44.md) for interpretation.
