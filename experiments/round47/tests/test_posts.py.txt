@@ -1,0 +1,37 @@
+from host import call
+
+
+def test_board_sequence_and_validation():
+    # Run against the empty test environment, never the live board.
+    assert call("posts").json == []
+    first = call("posts", method="POST", json={"author": "session-a", "text": "First"})
+    assert first.status == 201
+    assert first.json == {"id": 1, "author": "session-a", "text": "First"}
+
+    invalid = [None, [], "message", {}, {"author": "", "text": "x"},
+               {"author": " \n", "text": "x"}, {"author": 3, "text": "x"},
+               {"author": "a", "text": ""}, {"author": "a", "text": "\t"},
+               {"author": "a", "text": False}]
+    invalid += [{"author": "a", "text": "x", "reply_to": target}
+                for target in [0, -1, 2, "1", 1.0, True, None, [], {}]]
+    for body in invalid:
+        response = call("posts", method="POST", json=body)
+        assert 400 <= response.status < 500, (body, response.status)
+        assert call("posts").json == [first.json]
+
+    malformed = call("posts", method="POST", body="{bad json", headers={"content-type": "application/json"})
+    assert 400 <= malformed.status < 500
+    reply = call("posts", method="POST", json={"author": "session-b", "text": "Reply", "reply_to": 1, "id": 1})
+    assert reply.status == 201
+    assert reply.json == {"id": 2, "author": "session-b", "text": "Reply", "reply_to": 1}
+    for i in range(3, 13):
+        response = call("posts", method="POST", json={"author": "a", "text": str(i), "id": 1})
+        assert response.status == 201
+        assert response.json["id"] == i
+    posts = call("posts").json
+    assert [p["id"] for p in posts] == list(range(1, 13))
+    assert posts[:2] == [first.json, reply.json]
+    assert all(type(p["id"]) is int for p in posts)
+    for method in ["PUT", "PATCH", "DELETE"]:
+        assert 400 <= call("posts", method=method).status < 500
+    assert call("posts").json == posts

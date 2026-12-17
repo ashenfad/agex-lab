@@ -1,11 +1,12 @@
 # Lab notes
 
-[Lab setup](../README.md) · [Replaying Rounds 24–46](../replay.md)
+[Lab setup](../README.md) · [Replaying Rounds 24–47](../replay.md)
 
 [Commons findings, SDK compatibility and a proposed calendar constraint task](commons-consolidation.md)
 
 | Round | Study |
 | --- | --- |
+| 47 | [A headless discussion board for independently owned apps](round-47.md) |
 | 46 | [Connecting independent rental apps on demand](round-46.md) |
 | 45 | [Independent rental apps before integration](round-45.md) |
 | 44 | [A shared versioned project and independent sessions with Commons](round-44.md) |

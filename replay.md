@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–45
+# Offline checks for Rounds 24–47
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -452,3 +452,84 @@ done
 The summary writes `trials.csv`. The CLI checks the charge ledger, agent
 identities, parent hashes, prompts, run IDs and frozen snapshots. Keep
 private stores, session traces and unredacted tool results under `runs/`.
+
+## Round 47 with a headless Commons board
+
+Use the two Round 45 live checkpoints and the same Python environment as
+[Round 46](#round-46-with-a-fresh-dashboard-session). The
+[report](reports/round-47.md) compares passive notes with the same
+instructions plus a shared discussion service. Sessions work in sequence
+within each trial. The exercise assumes a single writer at a time.
+
+### Offline fixture
+
+`experiments/round47/` contains the reviewed board files from the Sol
+build, including its test. The test loader removes the trailing `.txt`
+from sandbox source and documentation. These checks exercise the board
+through two real service bindings, reject invalid writes, verify that test
+reads cannot see live posts and deliver one passive note from a scripted
+agent. They require no model keys or saved live stores.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_round47.py
+```
+
+### Live experiment
+
+Use a new base for a new experiment. Keep the build and both conditions
+under that same base so every paid call uses one locked $6 budget. The
+first command asks Sol to generate a board. Inspect its handler, offered
+routes and test results before the trial. A new build can differ from the
+offline fixture. The second command verifies the board on scratch copies
+and freezes the protocol, with no model calls.
+
+```sh
+.venv/bin/python -m agex_lab.round47_board runs/r47-live --live
+.venv/bin/python -m agex_lab.round47 runs/r47-live runs/r45-live check
+.venv/bin/python -m agex_lab.round47 runs/r47-live runs/r45-live all --live
+```
+
+Use `first` and then `follow` in place of `all` to separate the phases.
+`--only board/sol/deepseek` selects one condition, source builder and
+dashboard model. An incomplete attempt requires inspection before
+resuming. A post alone never authorizes another turn.
+
+### Offline grading
+
+```sh
+.venv/bin/python -m agex_lab.round47_review runs/r47-live runs/r45-live --audit
+.venv/bin/python -m agex_lab.round47_review runs/r47-live runs/r45-live
+```
+
+The first command grades any unreviewed dashboard checkpoints in scratch
+copies with the Round 46 probes, browser checks, authored tests and
+source re-imports. The second verifies the ledger and checkpoint chain
+and writes `trials.csv` under the run directory. Its rows exclude the
+one-time build, which still counts toward spend. Review browser text,
+actual board access and handoff content before interpreting results.
+
+### Capped turns and additional checks
+
+For the recorded study, three first turns hit the 40-call guard. After
+inspecting their saved logs, seal the original attempts and issue the
+normal follow-ups. Only use the following commands for those specific
+incomplete checkpoints. The archive helper rejects existing results,
+other failure types, changed inboxes and live writes outside the board.
+It replays board appends in a disposable copy. Never resend the notes.
+
+```sh
+.venv/bin/python -m agex_lab.round47_capped runs/r47-live/prepared/sol runs/r47-live/board/sol/deepseek/first
+.venv/bin/python -m agex_lab.round47_capped runs/r45-live/deepseek/07 runs/r47-live/notes/deepseek/deepseek/first
+.venv/bin/python -m agex_lab.round47_capped runs/r47-live/prepared/deepseek runs/r47-live/board/deepseek/deepseek/first
+.venv/bin/python -m agex_lab.round47 runs/r47-live runs/r45-live follow --live
+```
+
+The last command spends from the same ledger. Run offline grading
+afterward. Two additional offline probes check undated reads in the
+original and revised apps and the specific downstream service offered
+by Sol on the DeepSeek-built business.
+
+```sh
+.venv/bin/python -m agex_lab.round47_review runs/r47-live runs/r45-live --undated
+.venv/bin/python -m agex_lab.round47_review runs/r47-live runs/r45-live --downstream
+```
