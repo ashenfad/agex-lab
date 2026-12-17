@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–47
+# Offline checks for Rounds 24–48
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -533,3 +533,53 @@ by Sol on the DeepSeek-built business.
 .venv/bin/python -m agex_lab.round47_review runs/r47-live runs/r45-live --undated
 .venv/bin/python -m agex_lab.round47_review runs/r47-live runs/r45-live --downstream
 ```
+
+## Round 48 with bounded handoffs
+
+[Study notes](reports/round-48.md) · [Runner](src/agex_lab/round48.py) · [Grader](src/agex_lab/round48_review.py)
+
+Use the same environment as Round 47. Scripted tests require no provider
+keys or live checkpoints. They verify that stale notes and unapproved
+senders cannot activate a recipient, two notes on one edge yield one turn,
+and temporary provider changes propagate across two real bindings.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_round48.py
+```
+
+### Live runs
+
+Keep the two completed same-model `board/MODEL/MODEL/follow` snapshots from
+Round 47. They contain working apps, conversation histories and an existing
+board. Set the OpenAI and OpenRouter keys for the two live providers. Use a
+new base for a new experiment. Both phases below spend from the same locked
+$6 ledger. Do not point the second command at a new base.
+
+```sh
+.venv/bin/python -m agex_lab.round48 runs/r48-live runs/r47-live seed --live
+.venv/bin/python -m agex_lab.round48 runs/r48-live runs/r47-live handoff --live
+```
+
+`all` runs both phases. The seed phase issues four inventory requests.
+Each stock checkpoint forks into manual inbox review and bounded host
+activation. Only new notes on the stock → booking → dashboard path can
+advance the chain. A missing handoff ends that branch. The lab decides
+after the sender finishes and coalesces each edge into one turn. Pending
+receipts from Round 47 and board posts alone are ineligible. The runner
+never resubmits a completed turn. Inspect any interrupted directory and
+its charges before recovery. If a model reaches call 41, `at40.json` records
+the changed file hashes, pending messages and database activity before it.
+
+### Offline grading
+
+```sh
+.venv/bin/python -m agex_lab.round48_review runs/r48-live
+.venv/bin/python -m agex_lab.round48_summary runs/r48-live runs/r47-live
+```
+
+Use the browser extra with Chromium. Grading works on disposable copies
+of completed dashboard checkpoints. It exercises date changes, live edits,
+old exports and downstream behavior after replacing each new service
+response in turn. The summary validates delivery, parentage, opening
+events and charges. Its `trials.csv` counts each common inventory turn
+once. Check actual board traffic before interpreting the channel labels.
