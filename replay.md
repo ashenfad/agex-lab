@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–44
+# Offline checks for Rounds 24–45
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -327,3 +327,62 @@ model and shares one $6 ledger across the eight businesses. Use `--live`
 only with a fresh directory and a new spending allowance. The ledger
 applies to that invocation. A new directory starts a new budget. See
 [the study notes](reports/round-44.md) for interpretation.
+
+## Round 45 with independent applications
+
+Use the editable environment described for Round 44. The scripted control
+builds a small read-only page for each of three working read/write APIs.
+The live owners build their entire applications. Both use a persistent
+local kvgit store plus independent host databases. Use an empty run path.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_round45.py
+.venv/bin/python -m agex_lab.round45 runs/rental-history
+.venv/bin/python -m agex_lab.round45_review runs/rental-history --browser
+```
+
+The browser probe requires Playwright and Chromium. Omit `--browser` for
+only the HTTP and history checks. Expect seven checkpoints, 90 checks and
+a successful rebuild of the final reports from empty databases. The
+runner resumes a matching directory at the first unaccepted step. The
+review never spends money. A new `--live` growth run uses two models
+against one $6 ledger per directory. Retrying in that directory retains
+the spending history, including unreported requests. An interrupted or
+failed attempt stays in its own directory. After a completed application
+fails a contract check, `agex_lab.round45_repair` can issue one paid
+follow-up in its original session with the existing imports. Supply the
+base directory, model, step, `--live` and `--prompt`. This preserves the
+failed turn for separate scoring. For the saved Round 45 runs, use
+`round45_review` to replay the recorded attempts with the corrected grader.
+
+### Fork a saved business
+
+Use a model directory such as `runs/r45-live/sol` or
+`runs/rental-history/scripted`. The last step is `07`. Earlier steps
+contain only the projects and user events that existed by then.
+The helper below verifies the saved files, session heads and conversations,
+then removes the disposable copy on exit.
+
+```python
+from pathlib import Path
+from agex_lab.round45_review import branch
+from agex_lab.native_workplace import http
+from agex_lab.worlds.rental.scenario import OWNERS
+
+with branch(Path("runs/rental-history/scripted/07")) as world:
+    print(world.state["date"], world.state["directory"])
+    with world.session(OWNERS["inventory"][0]) as (_, app, *_):
+        print(http(app, "/api/totals?as_of=2027-04-05"))
+```
+
+For a persistent child, call `restore(source / "world", destination, digest)`
+from `agex_lab.worlds.snapshots` with the checkpoint hash in
+`source / "result.json"`. Use the returned state with
+`RentalWorld(destination, state)`. After closing the store, call
+`seal(destination, state)` to freeze the child. Keep original checkpoints
+closed and copy them before opening SQLite. Only restore trusted local
+fixtures. Hashes detect drift and do not establish the origin of a fixture.
+
+The optional `round45_forms` script exercises the observed live UIs in
+cloned test databases. It assumes the generated form controls and is
+separate from the general benchmark. See [the study notes](reports/round-45.md).
