@@ -386,3 +386,69 @@ fixtures. Hashes detect drift and do not establish the origin of a fixture.
 The optional `round45_forms` script exercises the observed live UIs in
 cloned test databases. It assumes the generated form controls and is
 separate from the general benchmark. See [the study notes](reports/round-45.md).
+
+## Round 46 with a fresh dashboard session
+
+Use a local copy of each accepted Round 45 checkpoint `07` (including
+`result.json` and `world/`). The study used Nontainer main at `8f5caf0`
+and Sandtrap 0.9.0. Keep an editable SDK install in the lab environment
+and use its Python directly. The [study](reports/round-46.md) includes
+links to the prompts and results.
+
+```sh
+uv pip install --no-deps -e /path/to/nontainer sandtrap==0.9.0
+.venv/bin/python -m pytest -q tests/test_round46.py
+```
+
+The tests run without providers. They exercise inbox delivery across
+checkpoints and compare a hardcoded answer against a live integration.
+
+### Live runs
+
+These commands spend model budget. Each new base directory has its own
+$6 limit. Keep the same base for both phases and the optional diagnostic.
+Use the original live checkpoints, with the two model names as subfolders.
+Both initial dashboard runs and follow-ups use fresh copies of sealed stores.
+
+```sh
+.venv/bin/python -m agex_lab.round46 runs/r46-live runs/r45-live first --live
+.venv/bin/python -m agex_lab.round46 runs/r46-live runs/r45-live follow --live
+```
+
+Each pairing uses a new dashboard conversation. Only the projects it
+contacts receive an inbox review turn, in staffing, inventory, bookings
+order. The dashboard gets one follow-up if it contacted a source owner.
+`--only BUILDER/INTEGRATOR` selects one pair. The default run uses all four.
+Completed checkpoints are reused. Check the ledger and preserve partial
+attempts before resuming an interrupted run.
+
+For the separate DeepSeek output diagnostic, repeat both commands with
+`agex_lab.round46_output` as the module name. These use the same ledger
+and store the new attempts under `extended/`. The original diagnostic
+stopped one session at the 40-call limit. To score such a first attempt
+without resuming, use `round46_review` with the failed first-turn folder
+and `--capped-parent runs/r45-live/BUILDER/07 --ui`. This only works
+when there were no live writes and the history and source heads verify.
+Both diagnostic sessions sent no notes, so they had no follow-up.
+
+### Offline verification
+
+Review each dashboard checkpoint on a disposable copy. The examples use
+`find` to skip follow-ups that did not occur. Only use trusted fixtures.
+The browser checks store rendered text and request diagnostics for manual
+review. An operational page can display a source error, so check the
+actual values before judging the UI.
+
+```sh
+find runs/r46-live -name result.json | grep -E '/(first|follow)/result.json$' |
+while read -r path; do
+    .venv/bin/python -m agex_lab.round46_review "${path%/result.json}" --ui
+done
+.venv/bin/python -m agex_lab.round46_summary runs/r46-live
+# Additional checks specific to the saved dashboards and opsmetrics package
+.venv/bin/python -m agex_lab.round46_recheck runs/r46-live
+```
+
+The summary writes `trials.csv`. The CLI checks the charge ledger, agent
+identities, parent hashes, prompts, run IDs and frozen snapshots. Keep
+private stores, session traces and unredacted tool results under `runs/`.

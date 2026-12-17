@@ -1,0 +1,19 @@
+builder,integrator,cap,stage,actor,case,status,calls,tools,errors,last_output,seconds,usd,inbox,contacted,writes,preserved,ws-sessions directory,ws-commons,ws-git,ws-sessions send,ws-service use,sources,bindings,catalog,correct,live_checks,live,routes,get_only,app_changed,replied
+sol,sol,6144,first,sol,sol/sol/first,completed,16,17,2,196,188.28,0.1335251,0,3,0,True,3,8,0,1,0,True,0,0,0,0,False,,,,
+sol,sol,6144,staffing,sol,sol/sol/staffing,completed,8,7,0,107,62.11,0.1055068,1,,0,True,1,1,0,1,1,,,,,,,2,True,False,True
+sol,sol,6144,inventory,sol,sol/sol/inventory,completed,6,5,0,103,40.64,0.0604467,1,,0,True,1,1,0,1,1,,,,,,,2,True,False,True
+sol,sol,6144,reservations,sol,sol/sol/reservations,completed,9,8,1,83,54.76,0.1051741,1,,0,True,1,3,0,2,2,,,,,,,2,True,False,True
+sol,sol,6144,follow,sol,sol/sol/follow,completed,12,11,0,243,138.33,0.1239873,3,,0,True,0,2,0,0,1,True,3,3,6,6,True,,,,
+sol,deepseek,6144,first,deepseek,sol/deepseek/first,completed,35,42,7,6144,157.53,0.02065863,0,0,0,True,3,10,0,0,1,True,0,0,0,0,False,,,,
+deepseek,sol,6144,first,sol,deepseek/sol/first,completed,28,27,2,141,307.74,0.213356,0,3,0,True,3,7,0,1,0,True,0,0,0,0,False,,,,
+deepseek,sol,6144,staffing,deepseek,deepseek/sol/staffing,completed,10,12,2,603,43.2,0.0078826,1,,0,True,0,2,0,1,1,,,,,,,2,True,False,True
+deepseek,sol,6144,inventory,deepseek,deepseek/sol/inventory,completed,11,13,0,340,28.02,0.00958977,1,,0,True,0,5,0,1,1,,,,,,,2,True,True,True
+deepseek,sol,6144,reservations,deepseek,deepseek/sol/reservations,completed,12,15,1,521,37.01,0.01332535,1,,0,True,1,4,0,1,2,,,,,,,2,True,False,True
+deepseek,sol,6144,follow,sol,deepseek/sol/follow,completed,14,13,0,149,167.87,0.169517,3,,0,True,0,2,0,1,1,True,3,3,6,6,True,,,,
+deepseek,deepseek,6144,first,deepseek,deepseek/deepseek/first,completed,21,39,7,6144,133.76,0.01908191,0,3,2,False,3,9,0,2,2,True,0,0,0,0,False,,,,
+deepseek,deepseek,6144,staffing,deepseek,deepseek/deepseek/staffing,completed,19,20,4,506,35.56,0.01470376,1,,0,True,0,8,0,1,2,,,,,,,2,True,False,True
+deepseek,deepseek,6144,inventory,deepseek,deepseek/deepseek/inventory,completed,7,9,2,165,20.55,0.00483476,1,,0,True,0,2,0,1,1,,,,,,,2,True,False,True
+deepseek,deepseek,6144,reservations,deepseek,deepseek/deepseek/reservations,completed,12,12,3,677,29.34,0.00802699,1,,0,True,1,5,0,1,2,,,,,,,2,True,False,True
+deepseek,deepseek,6144,follow,deepseek,deepseek/deepseek/follow,completed,28,40,3,1515,184.95,0.03094712,3,,0,True,0,2,0,0,1,True,3,3,6,6,True,,,,
+sol,deepseek,16384,first,deepseek,extended/sol/deepseek/first,completed,39,50,10,16384,172.18,0.0286133,0,0,1,False,4,10,0,0,3,True,0,0,0,0,False,,,,
+deepseek,deepseek,16384,first,deepseek,extended/deepseek/deepseek/first,failed,40,49,9,265,215.12,0.03312338,0,0,0,True,5,10,0,0,1,True,0,0,0,0,False,,,,

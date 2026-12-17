@@ -64,7 +64,7 @@ class RentalWorld:
         return {"db": LoggedDB(rows, record)}
 
     @contextmanager
-    def session(self, sid):
+    def session(self, sid, *, messaging=False):
         directory = self.state["directory"]
         peers = [
             SessionPeer(name, title=title, description="")
@@ -89,6 +89,9 @@ class RentalWorld:
                     ws,
                     apps=TextBrowser(app),
                     session_directory=lambda: peers,
+                    send_to=[name for name in directory if name != sid]
+                    if messaging
+                    else None,
                     vision=False,
                     schedules=False,
                 )
