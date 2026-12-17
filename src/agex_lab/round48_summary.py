@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import re
 from collections import defaultdict
 from copy import deepcopy
 from pathlib import Path
@@ -20,7 +21,51 @@ from .round48 import (
     guidance,
     triggers,
 )
+from .round48b import NAMES, pairs, renamed
 from .worlds.snapshots import verify
+
+
+def friction(trace, alternate):
+    parts = [part for m in trace["messages"] for part in m["parts"]]
+    tools = [p for p in parts if p["kind"] == "tool_call"]
+    commands = [
+        p["args"].get("command", "")
+        for p in tools
+        if p["name"] == "terminal" and isinstance(p["args"], dict)
+    ]
+    # Count positive acknowledgments, not refresh advice in a handoff.
+    results = [
+        str(p["content"])
+        for p in parts
+        if p["kind"] == "tool_result" and p["name"] == "terminal"
+    ]
+    # Syntactic attempts only. A single shell call can contain several probes.
+    direct = re.compile(
+        r"(?:^|[;&|])\s*ws-service call \S+ (?:GET|POST|PUT|PATCH|DELETE)\s",
+        re.MULTILINE,
+    )
+    invalid = [
+        p["name"]
+        for p in parts
+        if p["kind"] == "tool_result"
+        and p["is_error"]
+        and str(p["content"]).startswith("there is no tool named ")
+    ]
+    offered = NAMES.values() if alternate else NAMES.keys()
+    return {
+        "naming": "verb-first" if alternate else "original",
+        "file_calls": sum(p["name"] in offered for p in tools),
+        "unknown_names": " ".join(invalid),
+        "name_errors": len(invalid),
+        "inverted": sum(
+            n in (NAMES.keys() if alternate else NAMES.values()) for n in invalid
+        ),
+        "refresh": sum(
+            bool(re.search(r"^Refreshed \S+ from ", t, re.MULTILINE)) for t in results
+        ),
+        "one_off": sum(len(direct.findall(c)) for c in commands),
+        "unknown_service": sum(t.count("Unknown Commons service.") for t in results),
+    }
 
 
 def summarize(base, source):
@@ -32,6 +77,7 @@ def summarize(base, source):
     charges = defaultdict(list)
     for row in ledger:
         charges[row["label"]].append(row)
+    paired = (base / "names.json").exists()
     rows = []
 
     def verify_step(folder, prev, model, channel, stage, mode):
@@ -92,6 +138,8 @@ def summarize(base, source):
         ):
             raise ValueError(f"Business change at {folder}")
         metrics.update(board)
+        if paired:
+            metrics.update(friction(trace, folder.is_relative_to(base / "renamed")))
         metrics.update(
             note_chars=sum(len(n["text"]) for n in notes),
             delivered=len(notes),
@@ -152,6 +200,27 @@ def summarize(base, source):
                         break
                     last = verify_step(folder, prev, model, channel, stage, mode)
                     prev = folder
+    if paired:
+        if load(base / "names.json")["mapping"] != NAMES:
+            raise ValueError("Unexpected file tool mapping")
+        for prev, canonical in pairs(base, source):
+            if not (canonical / "result.json").exists():
+                continue
+            prior = load(canonical / "result.json")
+            alternate = base / "renamed" / canonical.relative_to(base)
+            given = load(canonical / "input.json")
+            if load(alternate / "input.json") != dict(
+                given, system=renamed(given["system"])
+            ):
+                raise ValueError(f"Unmatched replay at {alternate}")
+            verify_step(
+                alternate,
+                prev,
+                "deepseek",
+                prior["channel"],
+                prior["stage"],
+                prior["mode"],
+            )
     if charges:
         raise ValueError(list(charges))
     with (base / "trials.csv").open("w", newline="") as f:

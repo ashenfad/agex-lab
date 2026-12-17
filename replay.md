@@ -583,3 +583,45 @@ old exports and downstream behavior after replacing each new service
 response in turn. The summary validates delivery, parentage, opening
 events and charges. Its `trials.csv` counts each common inventory turn
 once. Check actual board traffic before interpreting the channel labels.
+
+## Round 48B service and tool friction
+
+[Study notes](reports/round-48b.md) · [Naming treatment](src/agex_lab/round48b.py)
+
+Use the Round 48 setup, including its Round 47 parents. Install the
+Nontainer checkout containing the service and ws-pytest changes with
+`uv pip install --python .venv/bin/python --no-deps -e /path/to/nontainer -e .`.
+Check the editable import before starting. The live trials used local
+Nontainer commit `56173f1`. Keep the same checkout across both live commands.
+
+The optional offline probes require the **original** Round 48 checkpoints.
+They restore the two first versions of Sol's staging tests and try the
+saved board from an unbound session. Every write goes to a disposable copy.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_round48.py tests/test_round48b.py
+.venv/bin/python -m agex_lab.round48b_probes runs/r48-live
+```
+
+Both paid commands use one new base and a single $6 ledger. The first
+repeats Round 48. The second takes each completed DeepSeek turn back
+to its immediate parent and changes the two advertised file-tool names.
+The working files, histories and incoming handoffs all come from the
+first run. No replay feeds another replay. The original spelling remains
+in past conversation records, as it would after a tool upgrade.
+
+```sh
+.venv/bin/python -m agex_lab.round48 runs/r48b-live runs/r47-live all --live
+.venv/bin/python -m agex_lab.round48b runs/r48b-live runs/r47-live --live
+```
+
+Grade both sets of dashboards offline, then reconcile all turns and
+charges together. The summary verifies the parent, incoming note,
+history, task and system text for each replay. Use the `naming` column
+to separate the complete chains from the independent replays.
+
+```sh
+.venv/bin/python -m agex_lab.round48_review runs/r48b-live
+.venv/bin/python -m agex_lab.round48_review runs/r48b-live/renamed
+.venv/bin/python -m agex_lab.round48_summary runs/r48b-live runs/r47-live
+```
