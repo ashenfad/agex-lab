@@ -1,11 +1,12 @@
 # Lab notes
 
-[Lab setup](../README.md) · [Replaying Rounds 24–49](../replay.md)
+[Lab setup](../README.md) · [Replaying Rounds 24–50](../replay.md)
 
 [Commons findings, SDK compatibility and a proposed calendar constraint task](commons-consolidation.md)
 
 | Round | Study |
 | --- | --- |
+| 50 | [The same brief in a direct note or a busy board](round-50.md) |
 | 49 | [Can a board brief recover a missing requirement?](round-49.md) |
 | 48B | [Service refresh, one-off requests, test compatibility and file-tool names](round-48b.md) |
 | 48 | [A staging rule across three owners and bounded wakes](round-48.md) |

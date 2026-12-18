@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–48
+# Offline checks for Rounds 24–50
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -674,3 +674,38 @@ For new `app/api/staging.py` handlers a supplemental check records the
 `side_route` response key (or `<list>` for a plain array) when the route
 follows the booking service from `["bk1"]` to `["bk4"]`. It runs on a
 disposable branch and does not affect the original grader.
+
+## Round 50 with a busy board
+
+[Study notes](reports/round-50.md) · [Runner](src/agex_lab/round50.py) · [Delivery checks](src/agex_lab/round50_summary.py)
+
+Use the same environment, offline tests and original Round 48 parents as
+[Round 49](#round-49-with-one-acceptance-brief). The first command makes
+paid calls with a shared $6 limit. Use a new output directory. The two
+grading commands use local snapshots and Chromium.
+
+```sh
+.venv/bin/python -m agex_lab.round50 runs/r50-live runs/r48-live --live
+.venv/bin/python -m agex_lab.round48_review runs/r50-live
+.venv/bin/python -m agex_lab.round50_summary runs/r50-live runs/r48-live
+```
+
+Each pair gets the same brief once, either as a passive inbox event
+or a reply in the existing thread. The lab adds 12 unrelated exchanges
+afterward. The inbox arm goes first for Sol manual and DeepSeek wake.
+The summary checks the entire rendered turn opening and verifies
+the board contents against the parent and the recorded writes.
+`board_brief_complete` requires every sentence in one tool result.
+`noise_messages` counts distinct unrelated messages in tool results.
+Neither metric establishes what the reader paid attention to.
+
+The original run encountered a 429 in Sol's first wake turn.
+[The one-time recovery](src/agex_lab/round50_resume.py) applies only
+to that interruption. It archives the failed turn, keeps the same
+ledger and spaces calls to the two wake trials at least eight seconds
+apart within each turn. For those calls it uses twice the measured
+starting input tokens plus 20,000 for overhead and one token per
+additional byte, capped by the original full byte estimate, plus the
+maximum output allowance. The summary checks the retry input against
+the archived input. Only completed trials contribute to the table.
+The ledger retains the charges and outstanding hold for the interruption.
