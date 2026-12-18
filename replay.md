@@ -625,3 +625,52 @@ to separate the complete chains from the independent replays.
 .venv/bin/python -m agex_lab.round48_review runs/r48b-live/renamed
 .venv/bin/python -m agex_lab.round48_summary runs/r48b-live runs/r47-live
 ```
+
+## Round 49 with one acceptance brief
+
+[Study notes](reports/round-49.md) · [Runner and brief](src/agex_lab/round49.py) · [Paired summary](src/agex_lab/round49_summary.py)
+
+Use the Round 48B environment with the final Nontainer checkout
+`dfc6b13`. The offline tests construct a fresh board with the Round 47
+fixture. They need no provider keys or private checkpoints.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_round49.py
+```
+
+For live work use the original Round 48 stores. The two required parents
+are `runs/r48-live/deepseek/board/{manual,wake}/book`, each including its
+sealed `world/` and `result.json`. The Round 48B handoffs already carry
+the missing requirement and would answer a different question.
+
+One paid command runs four pairs under one locked $6 ledger. Each pair
+uses the same participant history, task, messages and booking checkpoint.
+The lab posts the stock owner's simulated follow-up through the actual
+board API on disposable brief branches only. The unchanged prompt tells
+all readers to consult the board. No receipt, mention or notification
+is added. The original arm goes first for Sol manual and DeepSeek wake.
+The order is reversed for the other two pairs.
+
+```sh
+.venv/bin/python -m agex_lab.round49 runs/r49-live runs/r48-live --live
+```
+
+The grader and summary are offline. Install the browser extra and
+Chromium. Reuse the same output directory and original parents.
+
+```sh
+.venv/bin/python -m agex_lab.round48_review runs/r49-live
+.venv/bin/python -m agex_lab.round49_summary runs/r49-live runs/r48-live
+```
+
+The summary writes `trials.csv`. A blank `brief_result` means no tool
+result contained the opening of the brief. `first_file_tool` identifies the first
+file tool invocation and excludes shell and Python writes. Both are model-call
+indices. The `responsive_keys` column lists keys matching all six staging
+lists and both substituted provider responses. Only the requested
+`stage` key counts toward the API requirement.
+
+For new `app/api/staging.py` handlers a supplemental check records the
+`side_route` response key (or `<list>` for a plain array) when the route
+follows the booking service from `["bk1"]` to `["bk4"]`. It runs on a
+disposable branch and does not affect the original grader.
