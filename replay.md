@@ -828,3 +828,51 @@ different selectors. This finding does not affect the matched score.
   runs/r51-live/deepseek/healthy/{issue,control,pr}/world \
   runs/r52-live/deepseek/inventory/{issue,control,pr}/world
 ```
+
+## Round 53 with a music school desk
+
+Use the Round 52 environment with editable Nontainer commit `90697b5`
+and the lab's [review setup](src/agex_lab/worlds/rental/review.py).
+Run from the lab root. No earlier run archive is needed.
+
+```sh
+export PYTHONPATH=experiments/round51
+.venv/bin/python -m pytest -q tests/test_round53.py
+.venv/bin/python experiments/round53/run53.py runs/r53-dry
+```
+
+The [fixture](experiments/round53/fixture.py) records the same scripted
+owner conversation in each variant with the corresponding application
+files. Preflight checks all four variants in disposable workspaces.
+The dry run also exercises scheduled sweeps and scripted handoffs. A
+fresh output path is required for a new dry run.
+
+The following command makes paid model calls. It uses one locked $6
+ledger for the whole study. Both providers must be configured.
+The manifest pins the protocol and starts. Keep completed folders and
+the ledger together. The runner skips completed cells and refuses to
+overwrite interrupted ones.
+
+```sh
+.venv/bin/python experiments/round53/run53.py runs/r53-live --live --workers 6
+```
+
+Grade closed worlds offline with the same PYTHONPATH. The browser pass
+uses list and table selectors for the saved frontends. Inspect new
+markup if an owner redesigns the form.
+
+```sh
+.venv/bin/python experiments/round53/score53.py runs/r53-live
+.venv/bin/python experiments/round53/browser53.py runs/r53-live
+.venv/bin/python experiments/round53/audit53.py runs/r53-live
+```
+
+The [scorer](experiments/round53/score53.py) replays held-out sequences
+and tests exact proposal heads independently. For hidden cases it also
+runs each resulting suite with the clean handler and the original faulty
+one in separate fresh test environments. The [browser check](experiments/round53/browser53.py)
+submits three form actions and compares persisted test rows to the
+API score. The [audit](experiments/round53/audit53.py) reconciles
+responses, usage, turn inputs, fixture fingerprints, passive notices
+and results in `audit.csv`. Local archives contain full session traces
+and are excluded from version control.

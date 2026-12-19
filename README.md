@@ -30,4 +30,4 @@ before live trials. [Round 38](reports/round-38.md) follows this default.
 
 ## Lab notes
 
-[Browse the reports for Rounds 1–48](reports/README.md).
+[Browse the round reports](reports/README.md).
