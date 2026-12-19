@@ -1,6 +1,6 @@
 # Round 52 · Can reviewers run the project they inspect?
 
-[Trial data](round-52-trials.csv) · [Round 51 comparison](round-51.md) · [Replay](../replay.md#round-52-with-disposable-project-commands) · [Runner](../experiments/round52/run52.py) · [Audit](../experiments/round52/audit52.py)
+[Trial data](round-52-trials.csv) · [Round 51 comparison](round-51.md) · [Replay](../replay.md#round-52-with-disposable-project-commands) · [Runner](../experiments/round52/run52.py) · [Audit](../experiments/round52/audit52.py) · [Offline follow-up](round-52-follow-up.md)
 
 **Keep disposable runs and author checks.** All 16 reviewers used
 `ws-env run` and all six PR authors successfully tested their proposed
