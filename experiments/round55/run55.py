@@ -42,8 +42,9 @@ def guidance(forge, mode):
         forge,
         override={
             "baseline": "",
-            "maintain": None,
-            "challenge": compose(forge.maintainer_primer, CHALLENGE),
+            # Preserve the original comparison after Challenge became the SDK default.
+            "maintain": run54.DUTY,
+            "challenge": compose(run54.DUTY, CHALLENGE),
         }[mode],
         release=run54.SUGGEST,
     )

@@ -44,7 +44,7 @@ def test_owner_matches_round54(monkeypatch, tmp_path, guidance, mode):
             text = guidance.owner_primer(
                 compose(base, study.COMMON),
                 forge,
-                override="" if mode == "baseline" else None,
+                override="" if mode == "baseline" else study.DUTY,
                 release=study.SUGGEST if mode == "request" else None,
             )
             assert text == base + "\n" + study.guidance(mode)
@@ -53,7 +53,7 @@ def test_owner_matches_round54(monkeypatch, tmp_path, guidance, mode):
                 system = session._system().text
                 assert system.count("- forge:") == 1
                 assert system.count(study.Commons.primer) == 1
-                assert system.count(forge.maintainer_primer) == (mode != "baseline")
+                assert system.count(study.DUTY) == (mode != "baseline")
                 assert forge.reviewer_primer not in system
                 assert ("ws-studio publish" in system) == (
                     "ws-studio" in ws.runtime.commands

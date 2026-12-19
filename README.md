@@ -37,7 +37,8 @@ brief, release policy and tool grants in the study. Use `override=""` for
 the same tools without a role instruction. Mount the Forge skill once for
 discovery. The [offline checks](tests/test_recipe_primers.py) compare the
 owner conditions with Round 54 and verify the rendered agex skill catalog.
-Archived runners retain their original prompts.
+New maintainers get the counterexample instruction tested in Round 55.
+Rounds 54 and 55 retain their original prompts for replay.
 
 ## Lab notes
 

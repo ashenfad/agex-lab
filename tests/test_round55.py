@@ -24,11 +24,36 @@ def test_roles_and_matched_inputs(study):
         assert study.source(case, "correct") != study.source(case, "partial")
     p = study.protocol()["guidance"]
     assert p["challenge"].replace(study.CHALLENGE + "\n", "") == p["maintain"]
-    assert (
-        p["maintain"].replace(study.Forge.maintainer_primer + "\n", "") == p["baseline"]
-    )
+    assert p["maintain"].replace(study.run54.DUTY + "\n", "") == p["baseline"]
+    assert p["challenge"].count(study.CHALLENGE) == 1
     for mode in study.MODES:
         assert len({(m, c, k, r) for m, c, k, d, r in rows if d == mode}) == 24
+
+
+def test_new_owners_get_the_challenge_once(study):
+    if study.Forge.maintainer_primer == study.run54.DUTY:
+        pytest.skip("Original Round 55 SDK predates adoption of the challenge")
+    text = study.maintenance.owner_primer(
+        study.run54.COMMON, study.Forge, release=study.run54.SUGGEST
+    )
+    assert text == study.guidance(study.Forge, "challenge")
+    assert text.count(study.CHALLENGE) == 1
+
+
+def test_replay_still_rejects_a_changed_prompt_or_runner(study):
+    import json
+
+    from audit55 import check_protocol
+
+    config = json.loads(json.dumps(study.protocol()))
+    check_protocol(config)
+    config["hashes"]["run55.py"] = "unrecognized"
+    with pytest.raises(AssertionError):
+        check_protocol(config)
+    config = json.loads(json.dumps(study.protocol()))
+    config["guidance"]["maintain"] = config["guidance"]["challenge"]
+    with pytest.raises(AssertionError):
+        check_protocol(config)
 
 
 @pytest.mark.parametrize("case", ["identity", "conflict"])
