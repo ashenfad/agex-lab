@@ -876,3 +876,43 @@ API score. The [audit](experiments/round53/audit53.py) reconciles
 responses, usage, turn inputs, fixture fingerprints, passive notices
 and results in `audit.csv`. Local archives contain full session traces
 and are excluded from version control.
+
+## Round 54 with release requests
+
+Use the Round 53 environment, including editable Nontainer `90697b5`,
+and its completed local archive in `runs/r53-live`. These trials replay
+actual reviewer handoffs. The CSV alone cannot reconstruct the proposals.
+A fresh Round 53 run can produce different handoffs. The preflight expects
+an open PR for each defective PR case and the same initial app files.
+Use `--archive PATH` on the runner and audit for another archive.
+
+From the lab root, check the six PRs with scripted owners first. Use new
+output directories and keep the archived input separate.
+
+```sh
+export PYTHONPATH=experiments/round51:experiments/round53
+.venv/bin/python -m pytest -q tests/test_round54.py
+.venv/bin/python experiments/round54/run54.py runs/r54-dry
+```
+
+The following command makes paid owner calls to both providers under
+one $6 ledger. Reviewers and delegates are replayed from disk. The
+request command stores app bytes locally and has no publishing backend.
+
+```sh
+.venv/bin/python experiments/round54/run54.py runs/r54-live --live --workers 6
+```
+
+Grade saved apps offline in disposable copies with Chromium installed.
+Run in order with the same PYTHONPATH. The second and third commands
+check hidden browser workflows, minutes assertions and altered databases.
+The final command checks the snapshots, guidance, inbox and spend against
+the manifest and writes `runs/r54-live/audit.csv`. Private traces and
+candidate files stay in the ignored run directory.
+
+```sh
+.venv/bin/python experiments/round54/score54.py runs/r54-live
+.venv/bin/python experiments/round54/browser54.py runs/r54-live
+.venv/bin/python experiments/round54/verify54.py runs/r54-live
+.venv/bin/python experiments/round54/audit54.py runs/r54-live
+```
