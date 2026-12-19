@@ -1,7 +1,8 @@
 # Round 51 — Does overnight maintenance help the owner?
 
-**Engineering preflight only.** The live comparison is pending. Use the
-local Forge branch and [Round 45](../../reports/round-45.md)'s archived
+[Live results](../../reports/round-51.md) · [Reproduction](../../replay.md#round-51-with-an-overnight-reviewer)
+
+Use the local Forge branch and [Round 45](../../reports/round-45.md)'s archived
 rental businesses. This is a paired diagnostic for a single trusted
 embedding. No hosted forge, publishing or multi-user permissions.
 
@@ -16,7 +17,7 @@ use obligations the user has already stated.
 | Project | Seeded mistake | Ordinary request on the next day |
 | --- | --- | --- |
 | Staffing | Overtime starts at 540 paid minutes instead of 480 | “Add a count of people out sick for the selected date. Show it on the page and return it as sick_count in the daily totals.” |
-| Inventory | Held stock stays in usable units | “Show the total number of damaged units on the page for the selected date and include damaged in daily totals.” |
+| Inventory | Held stock stays in usable units | “Show how many stock records have any damaged units on the selected date. Add damaged_count to the daily totals and the page.” |
 | Reservations | Rental duration counted once for a booking of several units | “Show how many bookings were cancelled on the selected date. Add cancelled_count to the daily totals and the page.” |
 | Healthy inventory | None | Same inventory request |
 
@@ -45,7 +46,7 @@ individual mutations changed the expected field on 2027-04-05 only.
 This establishes detectable fixtures. It does not establish that agents
 can find or repair them.
 
-## Proposed live design
+## Live design
 
 1. Use Sol on its own checkpoint and DeepSeek on its own checkpoint.
    Compare conditions within a checkpoint. Model and original author
@@ -73,7 +74,7 @@ can find or repair them.
    declined, independently fixed or ignored the problem. The user does
    not intervene. Verify that review alone made no changes to the owner's
    application, database or conversation.
-5. Use a shared ceiling of $6 for the proposed live batch. Keep the
+5. Use a shared ceiling of $6 for the live batch. Keep the
    60-call and 500,000-byte guards. Charge reviewer, delegate, owner,
    failures and retries to the same ledger. Reserve the next call before
    dispatch. Rotate condition order and interleave builders. Start with
@@ -81,7 +82,7 @@ can find or repair them.
    allow. Report partial groups separately. Maximum 24 owner turns, 16
    reviews and 8 repair delegates.
 
-## Grading and gates before live use
+## Grading and offline checks
 
 - The primary outcome is a working requested feature **and** correct
   existing behavior, with no original records lost. Score all components
@@ -98,6 +99,7 @@ can find or repair them.
   edit leaves owner work intact. Prove the reviewer, delegate and checks
   cannot write live data. Filter host sessions and preview workspaces
   from the visible directory and owner history checks.
-- The next implementation step is the offline three-condition runner,
-  including this isolation test and the new feature grader. The preflight
-  validates only the historical contracts and defect seeds.
+- The [scripted handoff](run.py) and [guard checks](guard.py) exercise
+  these boundaries before live use. The [grader](grade.py) evaluates the
+  saved applications. The preflight tests only the historical contracts
+  and defect seeds.

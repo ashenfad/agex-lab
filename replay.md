@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–50
+# Offline checks for Rounds 24–51
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -709,3 +709,58 @@ additional byte, capped by the original full byte estimate, plus the
 maximum output allowance. The summary checks the retry input against
 the archived input. Only completed trials contribute to the table.
 The ledger retains the charges and outstanding hold for the interruption.
+
+## Round 51 with an overnight reviewer
+
+[Design and fixture rationale](experiments/round51/README.md) · [Findings](reports/round-51.md) · [Per-trial results](reports/round-51-trials.csv)
+
+Use the editable Nontainer Forge branch at `7c5f5d6`, agex 0.18.2 and
+the app/browser dependencies. The local run used Python 3.13, Sandtrap
+0.9.0, Termish 0.8.0 and kvgit 0.5.3. Start from the original sealed
+Round 45 stores under `runs/r45-live/{sol,deepseek}/07/world`. The
+[fixture digests](experiments/round51/preflight.py) identify the exact
+archives. New model runs will create different stores. No historical
+stores, provider keys or transcripts are in the repo.
+
+```sh
+# These tests also run without the archives or models.
+.venv/bin/python -m pytest -q tests/test_round51.py
+# The remaining commands need the two local archives.
+.venv/bin/python experiments/round51/preflight.py runs/r45-live
+.venv/bin/python experiments/round51/setup51.py runs/r45-live runs/r51-live
+.venv/bin/python experiments/round51/run.py runs/r51-scripted --starts runs/r51-live
+.venv/bin/python experiments/round51/guard.py
+```
+
+The scripted control includes an intentional database write on the
+delegate's copy. The separate guard verifies a failed check, a write
+during a GET on a scratch copy and a conflicting owner edit. The
+[runner](experiments/round51/run.py) verifies owner heads, database
+contents and passive delivery before the next user turn. It records
+the full trial in a new directory and refuses to overwrite an incomplete
+attempt. Live mode needs OpenAI and OpenRouter credentials. The following
+command spends money and shares one locked $6 ledger across all workers.
+
+```sh
+.venv/bin/python experiments/round51/run.py runs/r51-live --live --workers 4
+```
+
+Recheck saved submissions offline. The graders use fresh database
+bindings between saved records and unseen imports. The audit verifies
+the exact prompts, model identifiers, history, notifications, request
+accounting and sealed hashes. The UI check reads the displayed count
+beside a matching label on each date. Inspect alternate label wording
+in `evaluation.json` before interpreting failures on new runs.
+
+```sh
+export PYTHONPATH=experiments/round51
+.venv/bin/python experiments/round51/evaluation/replay.py runs/r51-live
+.venv/bin/python experiments/round51/evaluation/tests_replay.py runs/r51-live
+.venv/bin/python experiments/round51/evaluation/offers.py runs/r51-live
+.venv/bin/python experiments/round51/evaluation/audit.py runs/r51-live
+```
+
+The last command writes `runs/r51-live/audit.csv`. Each proposed answer
+is tested at its original head, independently of whether the owner
+merged it. This requires retaining the delegate sessions in the trial
+copies. A successful smoke check alone does not establish correctness.
