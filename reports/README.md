@@ -1,11 +1,12 @@
 # Lab notes
 
-[Lab setup](../README.md) · [Replaying Rounds 24–51](../replay.md)
+[Lab setup](../README.md) · [Replaying Rounds 24–52](../replay.md)
 
 [Commons findings, SDK compatibility and a proposed calendar constraint task](commons-consolidation.md)
 
 | Round | Study |
 | --- | --- |
+| 52 | [Can reviewers run the project they inspect?](round-52.md) |
 | 51 | [Does overnight maintenance help the owner?](round-51.md) |
 | 50 | [The same brief in a direct note or a busy board](round-50.md) |
 | 49 | [Can a board brief recover a missing requirement?](round-49.md) |

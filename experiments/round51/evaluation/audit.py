@@ -91,7 +91,7 @@ def grades(folder):
     }
 
 
-def audit(base, partial=False):
+def audit(base, partial=False, *, allow_review_limit=False):
     ledger = load(base / "ledger.json")
     manifest = load(base / "manifest.json")
     if sum(r["usd"] for r in ledger) > 6 or manifest["order"] != [
@@ -146,10 +146,15 @@ def audit(base, partial=False):
         notices = result["notices"].get(sid, [])
         assert all(n["text"] in owner["text"] for n in notices)
         assert len(notices) >= len(result["offered"])
-        assert all(
-            t["status"] == "completed" and t["calls"] <= manifest["steps"]
-            for t in stages.values()
-        )
+        for stage, turn in stages.items():
+            assert turn["calls"] <= manifest["steps"]
+            if allow_review_limit and stage == "review" and turn["status"] == "failed":
+                assert turn["calls"] == manifest["steps"]
+                assert load(folder / stage / "turn.json")["error"] == (
+                    f"the model made {manifest['steps']} calls without finishing the turn"
+                )
+            else:
+                assert turn["status"] == "completed"
         assert state["databases"] == previous["databases"] or not result["db_intact"]
         cmds = owner["commands"]
         review = stages.get("review", {})

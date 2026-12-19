@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–51
+# Offline checks for Rounds 24–52
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -764,3 +764,67 @@ The last command writes `runs/r51-live/audit.csv`. Each proposed answer
 is tested at its original head, independently of whether the owner
 merged it. This requires retaining the delegate sessions in the trial
 copies. A successful smoke check alone does not establish correctness.
+
+## Round 52 with disposable project commands
+
+[Findings](reports/round-52.md) · [Trial data](reports/round-52-trials.csv) · [Integration](experiments/round52/run52.py)
+
+Use the Round 51 lab environment with the editable Nontainer spike
+`a573d5d`. The board tests in `tests/test_round49.py` use their separate
+SDK branch `dfc6b13`. Run those in the Round 49 environment.
+The remaining tests can use the spike.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_round51.py tests/test_round52.py
+export PYTHONPATH="$PWD/experiments/round51"
+.venv/bin/python experiments/round52/preflight52.py runs/r51-live
+.venv/bin/python experiments/round52/run52.py runs/r52-scripted
+```
+
+Preflight checks the original eight sealed starts and suite outcomes
+from Round 51. It also grants disposable writes, verifies cleanup and
+refuses a run against the hidden ledger. The scripted handoff uses an
+unmodified inventory project with a passing suite. The live comparison
+requires the archived Round 51 manifest, start directories and turn input
+files. The following command spends money via OpenAI and OpenRouter under
+a single $6 ledger. Use a fresh output directory for a new comparison.
+
+```sh
+.venv/bin/python experiments/round52/run52.py runs/r52-live --live --workers 6
+```
+
+The runner reuses Round 51's matrix, scheduled review, delegate, owner
+and model accounting code. It copies only sealed starts and records
+disposable command attempts and returns in each local result. The
+reviewer's profile selector admits the named owner project. Checks run
+`ws-pytest -q` with fresh test data. Owner and reviewer terminal inputs
+are compared against the archived baseline. The older audit requires
+completed turns by default. Round 52 also counts reviewer turns that
+reached the documented call limit, checking the exact failure and label.
+
+Grade completed trials offline using the same PYTHONPATH.
+
+```sh
+.venv/bin/python experiments/round51/evaluation/replay.py runs/r52-live
+.venv/bin/python experiments/round51/evaluation/tests_replay.py runs/r52-live
+.venv/bin/python experiments/round51/evaluation/offers.py runs/r52-live
+.venv/bin/python experiments/round52/audit52.py runs/r52-live
+```
+
+The [audit](experiments/round52/audit52.py) writes `runs/r52-live/audit.csv`.
+The failure-before-action field requires a failed suite in both the
+runner records and a tool result returned before the first delegation
+or filing command. `review_python_friction` keeps Round 51's error-flag
+rule. `review_python_all_outputs` also catches messages in pipelines.
+
+The separate browser replay checks the unseeded edit/add collision on
+the original DeepSeek stock UI. It resets a test database, submits three
+form actions and reads the saved rows after each. UI changes can require
+different selectors. This finding does not affect the matched score.
+
+```sh
+.venv/bin/python experiments/round52/collision52.py \
+  runs/r52-live/deepseek/healthy/{start,issue/world,control/world,pr/world} \
+  runs/r51-live/deepseek/healthy/{issue,control,pr}/world \
+  runs/r52-live/deepseek/inventory/{issue,control,pr}/world
+```
