@@ -28,6 +28,17 @@ Keep scenario instructions separate. Pass `override=` only for an explicit
 teaching comparison or historical replay. Check the rendered system message
 before live trials. [Round 38](reports/round-38.md) follows this default.
 
+## Maintenance experiments
+
+With the local Nontainer recipe primers enabled, use
+[`owner_primer` and `reviewer_primer`](src/agex_lab/worlds/rental/maintenance.py)
+for new Forge studies. These select the SDK's role text. Keep the project
+brief, release policy and tool grants in the study. Use `override=""` for
+the same tools without a role instruction. Mount the Forge skill once for
+discovery. The [offline checks](tests/test_recipe_primers.py) compare the
+owner conditions with Round 54 and verify the rendered agex skill catalog.
+Archived runners retain their original prompts.
+
 ## Lab notes
 
 [Browse the round reports](reports/README.md).
