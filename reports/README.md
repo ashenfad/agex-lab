@@ -1,11 +1,12 @@
 # Lab notes
 
-[Lab setup](../README.md) · [Replaying Rounds 24–59](../replay.md)
+[Recipe evidence through Round 60](recipe-evidence.md) · [Lab setup](../README.md) · [Replaying Rounds 24–60](../replay.md)
 
 [Commons findings, SDK compatibility and a proposed calendar constraint task](commons-consolidation.md)
 
 | Round | Study |
 | --- | --- |
+| 60 | [A runnable issue or the same report with a patch](round-60.md) |
 | 59 | [Can nightly review repair workflows outside the day’s work?](round-59.md) |
 | 58 | [Does nightly review improve three apps over four days?](round-58.md) |
 | 57 | [Does a disposable PR probe help maintainers across two nights?](round-57.md) |

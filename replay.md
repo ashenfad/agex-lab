@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–59
+# Offline checks for Rounds 24–60
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -1270,3 +1270,37 @@ cumulative, and review rows include their delegate. `active_defects` tracks
 the two integrations whose owners were active before the final day.
 `coverage` lists repaired routes protected by endpoint tests. A day without
 an owner turn carries that owner's previous score forward.
+
+## Round 60 matched handoffs
+
+Use the Round 59 setup with Nontainer `c3fbbe5` and Chromium. Activate the
+lab environment, then run the offline rehearsal from the repository root.
+
+~~~sh
+export PYTHONPATH=experiments/round51:experiments/round58:experiments/round59:experiments/round60
+unset NONTAINER_KV OPENAI_API_KEY OPENROUTER_API_KEY
+python -m pytest -q tests/test_round60.py
+python experiments/round60/run60.py runs/r60-dry
+~~~
+
+Each report's test must fail on the starter app and pass on the reference
+repair. The rehearsal checks six single-notice deliveries with scripted
+actors. The scripted owner acknowledges the request and makes no repair.
+
+For live trials restore the two provider keys in the same environment and
+choose a fresh output directory. Only the first command calls providers.
+The shared $6 allowance includes repair delegates. Each live actor gets
+up to 60 requests. The reviewer follows a script.
+
+~~~sh
+python experiments/round60/run60.py runs/r60-live --live --workers 4
+unset OPENAI_API_KEY OPENROUTER_API_KEY
+python experiments/round60/grade60.py runs/r60-live
+python experiments/round60/audit60.py runs/r60-live
+~~~
+
+The grader supports `--follow` on a running experiment. It reuses the
+Round 59 browser, API and regression probes on copies of sealed snapshots.
+The audit verifies paired inputs and history, reports and notice delivery,
+the source of the delegate and model charges. Use `--partial` for a running
+tally. Only the completed audit writes `turns.csv`.
