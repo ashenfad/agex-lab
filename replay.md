@@ -978,3 +978,27 @@ offline. For a paid run, use a separate output directory, supply both
 provider keys and append `--live` to the runner. The audit accepts
 `--csv runs/r55b-live/summary.csv`. Check the traces flagged for Python
 database overrides before interpreting missing test writes.
+
+## Round 55C virtual subprocess
+
+Use the local Python branches of Nontainer (`4f2566b`), Sandtrap
+(`d51825d`) and Termish (`52aa6bf`) in both arms. The comparison
+toggles `PythonConfig.subprocess_commands` for the same application.
+With these dependencies installed in the lab environment, run the
+offline checks from the lab root.
+
+```sh
+export PYTHONPATH=experiments/round51:experiments/round53:experiments/round55b:experiments/round55c
+.venv/bin/python experiments/round55c/run55c.py runs/r55c-dry
+.venv/bin/python experiments/round55c/audit55c.py runs/r55c-dry
+```
+
+For exact historical pairing, add `--start runs/r55b-live/start` to the
+runner and `--reference runs/r55b-live` to the audit. This checks the
+shared snapshot and every control input against the previous guided
+condition. Without the archive the runner creates a fresh matched seed.
+
+For paid trials use a fresh directory, supply both provider keys and add
+`--live` to the runner. The two models and both conditions share one
+$6 ledger. The audit accepts `--csv runs/r55c-live/summary.csv`. Run it
+against the same dependency sources used by the runner.

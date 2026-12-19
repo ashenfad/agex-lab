@@ -47,9 +47,14 @@ def grade(task, access, final, preview):
 
 def audit(base, partial=False):
     config = load(base / "protocol.json")
+    assert config["sdk"]["before"] != config["sdk"]["after"]
+    return audit_pairs(base, config, {"terminal", "run_python"}, partial)
+
+
+def audit_pairs(base, config, changed_descriptions, partial=False):
+    """Shared integrity checks for matched music school turns."""
     assert config["order"] == list(map(list, study.matrix()))
     assert config["models"] == study.prior.SPECS and config["prompts"] == study.PROMPTS
-    assert config["sdk"]["before"] != config["sdk"]["after"]
     for mod in (study, study.prior, study.rental, fixture):
         path = Path(mod.__file__)
         assert config["hashes"][path.name] == digest(path.read_bytes())
@@ -96,7 +101,7 @@ def audit(base, partial=False):
             assert old["tools"].keys() == start_input["tools"].keys()
             assert {
                 k for k, v in old["tools"].items() if v != start_input["tools"][k]
-            } == {"terminal", "run_python"}
+            } == changed_descriptions
         score = grade(
             task,
             load(folder / "access.json"),
