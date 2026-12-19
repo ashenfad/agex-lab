@@ -12,7 +12,7 @@ uv run --locked pytest -q
 uv run --locked lab --help
 ```
 
-- [Check the SDK setup and replay instructions for Rounds 24–54](replay.md).
+- [Check the SDK setup and replay instructions for Rounds 24–55](replay.md).
 - [Try the local memory curator](reports/curator.md) offline.
 - [Try a small discovery experiment](reports/early-studies.md#round-2--comparing-discovery-commands) with synthetic workspaces and a model key.
 - [Run the SkillEvolBench pilot](reports/early-studies.md#set-up-skillevolbench) with Docker or Dud.

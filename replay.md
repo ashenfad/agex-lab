@@ -916,3 +916,44 @@ candidate files stay in the ignored run directory.
 .venv/bin/python experiments/round54/verify54.py runs/r54-live
 .venv/bin/python experiments/round54/audit54.py runs/r54-live
 ```
+
+## Round 55 with matched patches
+
+Use the Round 53 browser setup and editable Nontainer `4b22724` with
+the Forge role primers. The [runner](experiments/round55/run55.py)
+imports previous study code but needs no archived runs. Start from
+the lab root with a new output directory.
+
+```sh
+export PYTHONPATH=experiments/round51:experiments/round53:experiments/round54:experiments/round55
+.venv/bin/python -m pytest -q tests/test_round55.py
+.venv/bin/python experiments/round55/run55.py runs/r55-dry --workers 4
+```
+
+This builds actual proposals via scripted delegates, checks both
+versions of each patch with and without the extra host test, exercises
+the independent booking probes, then tries six scripted owner handoffs.
+Only the next command makes paid model calls. It repeats the preflight
+before starting either provider. The shared ledger caps the entire run
+at $6. Both the OpenAI and OpenRouter keys must be configured.
+
+```sh
+.venv/bin/python experiments/round55/run55.py runs/r55-live --live --workers 8
+```
+
+Grade closed worlds offline with Chromium and the same PYTHONPATH.
+The two replay passes can run concurrently. Each also accepts
+`--follow` to pick up finished turns during a live run.
+
+```sh
+.venv/bin/python experiments/round55/score55.py runs/r55-live
+.venv/bin/python experiments/round55/browser55.py runs/r55-live
+.venv/bin/python experiments/round55/audit55.py runs/r55-live
+```
+
+The audit checks the frozen protocol, initial handoffs, actual owner
+inputs, usage, offer identities, final database and agreement between
+the hidden API and form workflows. It writes `runs/r55-live/audit.csv`.
+If markup changes, inspect any flagged browser flows before adapting
+selectors. The live run uses synthetic records and a local suggestion
+command with no path to publication. Keep raw workspaces and traces local.

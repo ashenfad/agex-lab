@@ -1,11 +1,12 @@
 # Lab notes
 
-[Lab setup](../README.md) · [Replaying Rounds 24–54](../replay.md)
+[Lab setup](../README.md) · [Replaying Rounds 24–55](../replay.md)
 
 [Commons findings, SDK compatibility and a proposed calendar constraint task](commons-consolidation.md)
 
 | Round | Study |
 | --- | --- |
+| 55 | [Can maintainers distinguish a complete fix from a passing partial patch?](round-55.md) |
 | 54 | [Will maintainers merge more patches if they can suggest a release?](round-54.md) |
 | 53 | [Can overnight review catch bugs a scheduled test sweep misses?](round-53.md) |
 | 52 | [Can reviewers run the project they inspect?](round-52.md) |
