@@ -8,6 +8,7 @@ import run as prior
 from fixture import CASES, NEXT, OWNER, files
 from kvgit.errors import UnknownCommitError
 from nontainer import Ref, conversation
+from nontainer.recipes import Forge
 
 from agex_lab.benchmark import ROOT
 from agex_lab.communication import delivered
@@ -40,7 +41,13 @@ def rewind_copy(world, row):
         repo.branches.delete(tip.session, expected=repo.branches.get(tip.session))
         repo.branches.create(tip.session, at=tip.commit)
     previous = repo.branches.get(OWNER)
-    for name in (OWNER, ".forge", prior.REVIEWER):
+    forge = Forge(store, sessions=[OWNER])
+    ledgers = [forge.ledger]
+    if hasattr(forge, "ledger_for"):
+        ledgers.append(forge.ledger_for(OWNER))
+    for name in (OWNER, *ledgers, prior.REVIEWER):
+        if repo.branches.get(name) is None:
+            continue
         repo.branches.delete(name, expected=repo.branches.get(name))
     repo.branches.create(OWNER, at=base.commit)
     if not store.tags.info(row["tag"]):

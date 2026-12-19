@@ -270,9 +270,12 @@ def night(world, forge, base, folder, model, role, arm, live):
 
 
 def records(world, sid):
-    if not world.store.exists(".forge"):
+    forge = Forge(world.store, sessions=[sid])
+    if hasattr(forge, "records"):
+        return forge.records(sid)
+    if not world.store.exists(forge.ledger):
         return []
-    with world.store.open(".forge", create=False) as ws:
+    with world.store.open(forge.ledger, create=False) as ws:
         return deepcopy(ws.cache.get(sid, []))
 
 
