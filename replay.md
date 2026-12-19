@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–56A
+# Offline checks for Rounds 24–56B
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -1047,3 +1047,46 @@ For the wider regression suite use `python -m pytest --ignore=tests/test_round49
 in the integrated environment. Run the board tests on their separate
 Nontainer branch at dfc6b13 as in Round 52. The two Round 55C tests skip
 on the merged subprocess interface and run on the original stack above.
+
+## Round 56B paired issue and patch assignments
+
+Use Python 3.13 and the local Nontainer branch at `0ae5ac8` with the
+project-scoped Forge recipe, Termish 0.9.0, Sandtrap 0.10.0 and Chromium.
+Use a separate editable environment from Round 56A. Set NT56B to that
+Nontainer worktree.
+
+~~~sh
+uv pip install -e '.[browser]' -e "$NT56B" 'termish==0.9.0' 'sandtrap==0.10.0'
+export PATH="$PWD/.venv/bin:$PATH"
+export PYTHONPATH=experiments/round51:experiments/round53:experiments/round54:experiments/round55:experiments/round56a:experiments/round56b
+unset NONTAINER_KV
+python -m pytest -q tests/test_round56b.py
+python experiments/round56b/run56b.py runs/r56b-dry
+python experiments/round56b/score56b.py runs/r56b-dry
+~~~
+
+The offline runner exercises all 12 state and assignment combinations
+with scripted responses. For the exact six original scenarios, add
+`--starts /path/to/r56a-live/starts` to the runner. It copies sealed
+snapshots and discards old score files. Without the archive it recreates
+the first night and owner feedback using the same scripted workflow.
+
+For provider calls, use a new directory with both keys set. Each trial
+runs a scheduled review and a normal owner turn, including when there
+is no notice. Repair delegates use the same model as the reviewer.
+The shared ledger caps all calls together at $6. The reported numbers
+used the original Round 56A starting states.
+
+~~~sh
+python experiments/round56b/run56b.py runs/r56b-live --starts "$R56A/starts" --live --workers 8
+python experiments/round56b/score56b.py runs/r56b-live --workers 5
+python experiments/round56b/audit56b.py runs/r56b-live --csv runs/r56b-live/summary.csv
+~~~
+
+Add `--follow` to start scoring in parallel after the runner creates
+protocol.json. Run scoring with model keys unset. The scorer reads the
+pinned Forge tag from the archived review, checks that it contains
+exactly the in-project changes, then tests the saved owner project.
+Each replay uses a temporary copy. The audit verifies paired inputs,
+delivery, histories, snapshot digests, provider identities and charges.
+Use `--partial` for interim summaries. Keep raw traces under ignored runs/.
