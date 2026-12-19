@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–56B
+# Offline checks for Rounds 24–57
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -1113,3 +1113,48 @@ projects and checks the ledger. It never reruns the surrounding shell
 commands or calls a model. All ten probes and six comments succeeded.
 This checks the tools. A live trial is needed to measure whether agents
 choose them and wait for their results.
+
+## Round 57 paired live reviews
+
+Use Python 3.13 with the Round 56B dependencies, Chromium and local
+Nontainer revision `c3fbbe5`. The rental review factory at lab revision
+`890853b` or later supports the opt-in grant. From the lab root use
+the following paths and keep provider keys unset for offline work.
+
+~~~sh
+export PATH="$PWD/.venv/bin:$PATH"
+export PYTHONPATH=experiments/round51:experiments/round53:experiments/round54:experiments/round55:experiments/round56a:experiments/round56b:experiments/round57
+unset NONTAINER_KV
+python -m pytest -q tests/test_round57.py
+python experiments/round57/run57.py runs/r57-dry --workers 3
+python experiments/round57/score57.py runs/r57-dry
+~~~
+
+The rehearsal scripts all three starts and both branches. For new paid
+trials use an empty run directory and set the OpenAI and OpenRouter keys
+only for the runner. The $6 spending guard spans both models and includes
+delegates. The two reviews use simulated scheduler ticks. Wall time and
+model outputs vary.
+
+~~~sh
+python experiments/round57/run57.py runs/r57-live --live --workers 8
+unset OPENAI_API_KEY OPENROUTER_API_KEY
+python experiments/round57/score57.py runs/r57-live --workers 5
+python experiments/round57/audit57.py runs/r57-live --csv runs/r57-live/verified.csv
+~~~
+
+Use `--follow` on the scorer after the runner creates the manifest for
+concurrent grading. It verifies and copies each sealed project before
+testing it. Audit only the original archived run with the original code
+and dependencies. Use `--partial` without CSV output while it runs.
+The first reviewer and any delegate appear once per pair. Later rows
+carry only their own costs. Never add the first review twice.
+
+For the exploratory replay of the six literal Python inputs from the
+original live run, use the following command without provider keys.
+It extracts only the submitted Python from the observed command forms
+and executes it in disposable test environments.
+
+~~~sh
+python experiments/round57/replay57.py runs/r57-live --csv runs/r57-live/replayed.csv
+~~~
