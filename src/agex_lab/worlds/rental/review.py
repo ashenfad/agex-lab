@@ -22,12 +22,12 @@ def reviewer_guidance(owner):
     )
 
 
-def review_forge(world, owner, reviewer, view, *, subprocess=False):
+def review_forge(world, owner, reviewer, view, *, subprocess=False, pr_run=False):
     """Keep the owner's Commons view open for the lifetime of this forge.
 
     Register the reviewer with calls=jobs.calls to allow testing its completed
-    answers. Only the reviewer gets exploratory runs. Both parties can check
-    a proposal combined with the current owner tree.
+    answers. Both parties can check a proposal combined with the current
+    owner tree. Enable pr_run for owner probes of that combined project.
     """
     config = with_services(
         PythonConfig(
@@ -84,7 +84,8 @@ def review_forge(world, owner, reviewer, view, *, subprocess=False):
 
     class ReviewForge(Forge):
         def register(self, ws, *, calls=None, merge=False):
-            result = super().register(ws, calls=calls, merge=merge)
+            grants = {"pr_run": True} if pr_run and ws.session == owner else {}
+            result = super().register(ws, calls=calls, merge=merge, **grants)
             if ws.session == reviewer:
                 runner_for(calls).register(ws)
             return result

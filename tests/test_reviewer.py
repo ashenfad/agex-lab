@@ -1,5 +1,6 @@
 """Offline checks for the local Forge and EnvironmentRunner spikes."""
 
+import inspect
 import re
 from contextlib import closing
 
@@ -14,8 +15,14 @@ if not hasattr(pytest.importorskip("nontainer"), "EnvironmentRunner"):
     pytest.skip("Requires the local ws-env spike", allow_module_level=True)
 
 
-def test_review_completed_answer(tmp_path):
+@pytest.mark.parametrize("pr_run", [False, True])
+def test_review_completed_answer(tmp_path, pr_run):
+    from nontainer.recipes import Forge
+
     from agex_lab.worlds.rental.review import review_forge, reviewer_guidance
+
+    if pr_run and "pr_run" not in inspect.signature(Forge.register).parameters:
+        pytest.skip("Requires the local Forge candidate runner")
 
     class Repair:
         def run(self, session, task, *, budget=None):
@@ -77,7 +84,7 @@ def get(req):
             owner.files.write("app/api/items.py", "def get(req): return ['owner']")
             owner.files.write("tests/test_basic.py", "def test_basic(): assert True")
             owner.commit()
-            forge = review_forge(world, "reports", "night-owl", view)
+            forge = review_forge(world, "reports", "night-owl", view, pr_run=pr_run)
             forge.register(owner, merge=True)
             forge.register(reviewer, calls=jobs.calls)
             suite, http, repo = re.findall(r"`([^`]+)`", reviewer_guidance("reports"))
@@ -150,6 +157,20 @@ PY""",
             assert owner.terminal("ws-gh pr diff 1")
             assert owner.terminal("ws-gh pr checks 1")
             assert not owner.terminal(f"ws-env run --from {ref} ls")
+            assert not reviewer.terminal("ws-gh pr run 1 -R reports -- true")
+            if pr_run:
+                result = owner.terminal("""ws-gh pr run 1 -- python - <<'PY'
+from host import db, call, services
+db.put({"id": "local"})
+assert call("items").json == ["repair", 1]
+services.post("events", "/api/events", {})
+assert services.get("events", "/api/events") == [1]
+PY""")
+                assert result, result
+                assert owner.terminal("ws-gh pr run 1 -- ws-pytest -q")
+                assert world.state["databases"]["elsewhere"] == {}
+            else:
+                assert not owner.terminal("ws-gh pr run 1 -- true")
             assert (
                 "owner"
                 in run("reports", "ws-curl -f http://localhost/api/items").stdout

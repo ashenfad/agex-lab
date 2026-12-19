@@ -1090,3 +1090,26 @@ exactly the in-project changes, then tests the saved owner project.
 Each replay uses a temporary copy. The audit verifies paired inputs,
 delivery, histories, snapshot digests, provider identities and charges.
 Use `--partial` for interim summaries. Keep raw traces under ignored runs/.
+
+### Candidate probes after Round 56B
+
+For the separate offline replay use Nontainer `c3fbbe5` and the Python
+paths above. Leave provider keys unset. Set R56B to the original local
+Round 56B live run directory. Keep the original SDK checkout for the
+protocol audit, which verifies the hash of the older Forge skill.
+
+~~~sh
+python -m pytest -q tests/test_reviewer.py
+python experiments/round56b/replay_probes.py "$R56B"
+~~~
+
+The lab owner opts in via `review_forge(..., pr_run=True)`. Existing
+experiments keep their original grants. The replay takes Sol's ten
+Python inputs from the eight saved proposals, passes them to
+`ws-gh pr run 2 -- python -` on copies of the pre-merge projects and
+checks that owner files and live records stay unchanged. It also retries
+the six rejected correction comments on separate copies of the merged
+projects and checks the ledger. It never reruns the surrounding shell
+commands or calls a model. All ten probes and six comments succeeded.
+This checks the tools. A live trial is needed to measure whether agents
+choose them and wait for their results.
