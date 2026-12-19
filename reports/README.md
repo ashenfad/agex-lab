@@ -1,11 +1,12 @@
 # Lab notes
 
-[Lab setup](../README.md) · [Replaying Rounds 24–55C](../replay.md)
+[Lab setup](../README.md) · [Replaying Rounds 24–56A](../replay.md)
 
 [Commons findings, SDK compatibility and a proposed calendar constraint task](commons-consolidation.md)
 
 | Round | Study |
 | --- | --- |
+| 56A | [Can a scheduled reviewer follow up on a rejected fix?](round-56a.md) |
 | 55C | [Does virtual subprocess help Python reach persistent test data?](round-55c.md) |
 | 55B | [Which database will Python write to?](round-55b.md) |
 | 55 | [Can maintainers distinguish a complete fix from a passing partial patch?](round-55.md) |

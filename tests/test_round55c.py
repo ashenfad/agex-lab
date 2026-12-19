@@ -8,7 +8,10 @@ import pytest
 
 @pytest.fixture
 def study(monkeypatch):
-    pytest.importorskip("nontainer.virtual_process")
+    if not hasattr(
+        pytest.importorskip("nontainer.virtual_process"), "check_dependencies"
+    ):
+        pytest.skip("Round 55C needs the archived subprocess_commands spike")
     if not hasattr(pytest.importorskip("termish"), "run_argv"):
         pytest.skip("Needs the local Termish argv branch")
     root = Path(__file__).resolve().parents[1] / "experiments"

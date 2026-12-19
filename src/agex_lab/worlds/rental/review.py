@@ -22,7 +22,7 @@ def reviewer_guidance(owner):
     )
 
 
-def review_forge(world, owner, reviewer, view):
+def review_forge(world, owner, reviewer, view, *, subprocess=False):
     """Keep the owner's Commons view open for the lifetime of this forge.
 
     Register the reviewer with calls=jobs.calls to allow testing its completed
@@ -32,6 +32,7 @@ def review_forge(world, owner, reviewer, view):
     config = with_services(
         PythonConfig(
             isolation="process",
+            **({"subprocess": True} if subprocess else {}),
             environments={"live": world.resources, "test": world.resources},
         ),
         view,

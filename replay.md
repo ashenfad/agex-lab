@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–52
+# Offline checks for Rounds 24–56A
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -1002,3 +1002,48 @@ For paid trials use a fresh directory, supply both provider keys and add
 `--live` to the runner. The two models and both conditions share one
 $6 ledger. The audit accepts `--csv runs/r55c-live/summary.csv`. Run it
 against the same dependency sources used by the runner.
+
+## Round 56A scheduled follow-up
+
+Use Python 3.13, the browser extra and installed Chromium. This round needs
+the local Nontainer integration commit 3323622 (Forge and ws-env merged
+with main at 6792c3e), Termish 0.9.0 and Sandtrap 0.10.0. Leave the archived
+55C environment on its original revisions. In a separate lab environment,
+point NT56 at that Nontainer worktree and install both projects editable.
+
+~~~sh
+uv pip install -e '.[browser]' -e "$NT56" 'termish==0.9.0' 'sandtrap==0.10.0'
+export PATH="$PWD/.venv/bin:$PATH"
+export PYTHONPATH=experiments/round51:experiments/round53:experiments/round54:experiments/round55:experiments/round56a
+unset NONTAINER_KV
+python -m pytest -q tests/test_round56a.py
+python experiments/round56a/run56.py runs/r56a-dry
+python experiments/round56a/score56.py runs/r56a-dry
+~~~
+
+The offline smoke test exercises all six starting states. Its owner merges
+the four scripted revisions without implementing the piano counter, so the
+four missing feature and display flags are expected. Scoring always uses
+disposable copies, including for the reference and partial-handler tests.
+
+For paid trials use fresh output and set both model keys. The two stages
+share one locked $6 ledger including all repair delegates. Run review first.
+Only trials with a new issue or PR get a live owner turn. Start scoring
+after the reviewers finish. Add --follow to score while owners are running.
+
+~~~sh
+python experiments/round56a/run56.py runs/r56a-live --live --stage review --workers 8
+python experiments/round56a/run56.py runs/r56a-live --live --stage owner --workers 8
+python experiments/round56a/score56.py runs/r56a-live
+python experiments/round56a/audit56.py runs/r56a-live --csv runs/r56a-live/summary.csv
+~~~
+
+The audit verifies the runner digest, the two-night history, matching
+curator inputs, inbox delivery, snapshot hashes and per-turn accounting.
+Use --partial for diagnostics while results are still coming in, after
+the six starting states have been scored. Keep raw traces and stores local.
+
+For the wider regression suite use `python -m pytest --ignore=tests/test_round49.py`
+in the integrated environment. Run the board tests on their separate
+Nontainer branch at dfc6b13 as in Round 52. The two Round 55C tests skip
+on the merged subprocess interface and run on the original stack above.

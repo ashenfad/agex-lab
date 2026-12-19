@@ -65,7 +65,9 @@ class RentalWorld:
         return {"db": LoggedDB(rows, record)}
 
     @contextmanager
-    def session(self, sid, *, messaging=False, disposable=False):
+    def session(
+        self, sid, *, messaging=False, disposable=False, subprocess=False, forge=None
+    ):
         directory = self.state["directory"]
         peers = [
             SessionPeer(name, title=title, description="")
@@ -74,16 +76,21 @@ class RentalWorld:
         ]
         cfg = PythonConfig(
             isolation="process",
+            **({"subprocess": True} if subprocess else {}),
             environments={"live": self.resources, "test": self.resources},
         )
         with closing(
             Commons(self.store, root=ROOT, viewer=sid, sessions=list(directory))
         ) as view:
             mounts = view.mounts | skill_mounts(APP, root=ROOT)
+            if forge:
+                mounts |= forge.skill_mounts(root=ROOT)
             python = with_services(cfg, view)
             with self.store.open(sid, root=ROOT, python=python, mounts=mounts) as ws:
                 view.register(ws)
                 register_wsgit(ws)
+                if forge:
+                    forge.register(ws, merge=True)
                 app = enable_apps(ws, APP)
                 if disposable:
                     from nontainer import EnvironmentRunner, Profile
