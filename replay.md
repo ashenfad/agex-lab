@@ -957,3 +957,24 @@ the hidden API and form workflows. It writes `runs/r55-live/audit.csv`.
 If markup changes, inspect any flagged browser flows before adapting
 selectors. The live run uses synthetic records and a local suggestion
 command with no path to publication. Keep raw workspaces and traces local.
+
+## Round 55B owner Python
+
+Use the lab environment with Nontainer `5083baf` installed editable.
+Set `NONTAINER_SOURCE` to the local Nontainer checkout. Keep provider keys
+unset for this offline check. Choose new directories for a fresh replay.
+
+```sh
+mkdir -p runs/r55b-sdk-before
+git -C "$NONTAINER_SOURCE" archive 0de75df nontainer | tar -x -C runs/r55b-sdk-before
+export PYTHONPATH=experiments/round51:experiments/round53:experiments/round55b
+.venv/bin/python experiments/round55b/friction.py runs/r55b-scripted runs/r55b-sdk-before
+.venv/bin/python experiments/round55b/audit55b.py runs/r55b-scripted
+```
+
+The runner uses separate SDK processes, a common sealed starting snapshot
+and one locked spending ledger. Scripts check the database transitions
+offline. For a paid run, use a separate output directory, supply both
+provider keys and append `--live` to the runner. The audit accepts
+`--csv runs/r55b-live/summary.csv`. Check the traces flagged for Python
+database overrides before interpreting missing test writes.

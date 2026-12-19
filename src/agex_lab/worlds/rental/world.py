@@ -2,6 +2,7 @@
 
 from contextlib import closing, contextmanager
 from copy import deepcopy
+from dataclasses import replace
 from functools import partial
 
 from agex.traces import AgexTraces
@@ -64,7 +65,7 @@ class RentalWorld:
         return {"db": LoggedDB(rows, record)}
 
     @contextmanager
-    def session(self, sid, *, messaging=False):
+    def session(self, sid, *, messaging=False, disposable=False):
         directory = self.state["directory"]
         peers = [
             SessionPeer(name, title=title, description="")
@@ -79,12 +80,24 @@ class RentalWorld:
             Commons(self.store, root=ROOT, viewer=sid, sessions=list(directory))
         ) as view:
             mounts = view.mounts | skill_mounts(APP, root=ROOT)
-            with self.store.open(
-                sid, root=ROOT, python=with_services(cfg, view), mounts=mounts
-            ) as ws:
+            python = with_services(cfg, view)
+            with self.store.open(sid, root=ROOT, python=python, mounts=mounts) as ws:
                 view.register(ws)
                 register_wsgit(ws)
                 app = enable_apps(ws, APP)
+                if disposable:
+                    from nontainer import EnvironmentRunner, Profile
+
+                    def own_project(ctx):
+                        if ctx.target == ctx.caller == sid:
+                            return Profile(root=ROOT, python=python)
+
+                    EnvironmentRunner(
+                        own_project,
+                        configure=lambda trial: enable_apps(
+                            trial, replace(APP, test_environment=None)
+                        ),
+                    ).register(ws)
                 tools = Toolset(
                     ws,
                     apps=TextBrowser(app),
