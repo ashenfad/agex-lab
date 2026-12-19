@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–58
+# Offline checks for Rounds 24–59
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -1209,3 +1209,64 @@ For the separate, scripted check of `ws-env` access to a delegate's saved
 revision, run `python experiments/round58/delegate58.py` without keys. It
 compares the original in-memory sessions table and the same session wired
 to the store's shared table. The live runner preserves the original wiring.
+
+## Round 59 unrelated maintenance
+
+Use the same Python 3.13, Nontainer `c3fbbe5` and Chromium setup as Round 58.
+Keep the previous experiment folders importable. The scripted trial verifies
+the schedule, exact delegate revision and owner handoff. Scripted owners only
+acknowledge feature requests, so their snapshots are unsuitable for scoring
+feature completion.
+
+~~~sh
+export PATH="$PWD/.venv/bin:$PATH"
+export PYTHONPATH=experiments/round51:experiments/round58:experiments/round59
+unset NONTAINER_KV OPENAI_API_KEY OPENROUTER_API_KEY
+python -m pytest -q tests/test_round58.py tests/test_round59.py
+python experiments/round59/run59.py runs/r59-dry
+~~~
+
+For a **new paid run**, restore the OpenAI and OpenRouter keys for the first
+command only. Use an empty run directory. Each of the two models plays all
+roles in its pair. The $6 guard includes the repair delegates. Four simulated
+nightly ticks precede the nine user turns in each reviewed portfolio.
+Only the first command below makes provider calls.
+
+~~~sh
+python experiments/round59/run59.py runs/r59-live --live
+unset OPENAI_API_KEY OPENROUTER_API_KEY
+python experiments/round59/score59.py runs/r59-live --workers 2
+python experiments/round59/proposals59.py runs/r59-live
+python experiments/round59/audit59.py runs/r59-live
+~~~
+
+The scorer can also follow an active trial with `--follow`. It reads only
+sealed snapshots. It compares all original API contracts and current
+requests against the stored records, new fixtures, and a cross-date edit.
+It checks the page on two dates. For each corrected integration with a
+passing suite it restores the faulty handler on a disposable copy and checks
+whether a saved test fails an assertion. The original bug must also be
+observable with stored records. Direct tests of helper functions can escape
+that substitution.
+
+To replay snapshots produced before table support, use
+`python experiments/round59/score59.py runs/r59-live --replay-views`.
+It retains initial observations and uses the same JSON and table checks
+as a clean run. The reported experiment replayed all 36 owner snapshots.
+
+The separate proposal replay opens each new PR in a copy of the workspace
+at filing time. It inspects the diff before invoking `ws-gh pr run`. It tests
+both the original and the candidate against two datasets, including the
+affected integration and the ordinary totals, and runs the candidate's suite.
+Results go in `proposals.csv`. For the unplanned inventory batch PR,
+`batch_base` and `batch_pr` each contain the status and stock total after
+a conflicting upload, followed by the status and total after a valid upload.
+Use `--partial` to inspect completed reviews during a trial. The script
+reuses the checks for each sealed snapshot when the probe code is unchanged.
+
+The audit uses the shared Round 58 checks for histories, deliveries,
+matching and accounting. It writes `turns.csv` and `days.csv`. Daily rows are
+cumulative, and review rows include their delegate. `active_defects` tracks
+the two integrations whose owners were active before the final day.
+`coverage` lists repaired routes protected by endpoint tests. A day without
+an owner turn carries that owner's previous score forward.

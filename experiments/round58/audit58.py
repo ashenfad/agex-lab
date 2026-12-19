@@ -74,7 +74,7 @@ def daily(model, arm, day, latest, turns):
     }
 
 
-def stage(base, folder, model, arm, day, role, previous, charges, pairs):
+def stage(base, folder, model, arm, day, role, previous, charges, pairs, *, scenario=d):
     rec = load(folder / "result.json")
     assert (rec["day"], rec["role"]) == (day, role)
     assert rec["parent"] == verify(previous)
@@ -88,10 +88,12 @@ def stage(base, folder, model, arm, day, role, previous, charges, pairs):
     else:
         assert not any(rec["before"].values()) and not rec["incoming"]
     review = role == "review"
-    sid = run.BOT if review else d.SIDS[role]
+    sid = run.BOT if review else scenario.SIDS[role]
     paths = [folder / ("review" if review else "owner")]
     if (folder / "child.json").exists():
-        assert review and load(folder / "child.json")["source"] in d.SIDS.values()
+        assert (
+            review and load(folder / "child.json")["source"] in scenario.SIDS.values()
+        )
         paths.append(folder / "delegate")
     usage = [charges.pop(str(p.relative_to(base))) for p in paths]
     turns = [evidence(p, model, rows) for p, rows in zip(paths, usage, strict=True)]
@@ -112,7 +114,7 @@ def stage(base, folder, model, arm, day, role, previous, charges, pairs):
         assert info["prompt"] is None and run.NIGHT in main["text"]
         assert rec["intact"]
     else:
-        request = d.request(role, d.count(role, day))
+        request = scenario.request(role, scenario.count(role, day))
         assert info["prompt"] == request and request in main["text"]
         match = [info[k] for k in ("prompt", "tools", "system")]
         assert pairs.setdefault((model, role, day), match) == match
@@ -144,24 +146,28 @@ def stage(base, folder, model, arm, day, role, previous, charges, pairs):
         "merged": by_kind["merged"],
         "closed": by_kind["closed"],
         "intact": rec["intact"],
-        "owner_pending": sum(len(rec["notes"].get(s, [])) for s in d.SIDS.values()),
+        "owner_pending": sum(
+            len(rec["notes"].get(s, [])) for s in scenario.SIDS.values()
+        ),
         "live_puts": sum(row[0] == "live" and row[2] == "put" for row in rec["access"]),
     }
 
 
-def audit(base, partial=False):
-    config = run.setup(base, True)
+def audit(base, partial=False, *, runner=run, summarize=daily):
+    """Verify the matched four-night, nine-request protocol used in Rounds 58–59."""
+    scenario = runner.d
+    config = runner.setup(base, True)
     claims = defaultdict(list)
     ledger = load(base / "ledger.json")
     for row in ledger:
         claims[row["label"]].append(row)
     turns, days, pairs = [], [], {}
     for model in config["models"]:
-        for arm in run.ARMS:
+        for arm in runner.ARMS:
             previous = base / "start"
             latest = {}
             if not partial:
-                for role in d.ROLES:
+                for role in scenario.ROLES:
                     initial = load(base / f"start-{role}.json")
                     assert (
                         initial["snapshot"] == config["start"]
@@ -169,13 +175,22 @@ def audit(base, partial=False):
                         and initial["day"] == 0
                     )
                     latest[role] = initial
-                days.append(daily(model, arm, 0, latest, turns))
-            for day, role in run.stages(arm):
-                folder = run.path(base, model, arm, day, role)
+                days.append(summarize(model, arm, 0, latest, turns))
+            for day, role in runner.stages(arm):
+                folder = runner.path(base, model, arm, day, role)
                 if partial and not (folder / "result.json").exists():
                     break
                 entry = stage(
-                    base, folder, model, arm, day, role, previous, claims, pairs
+                    base,
+                    folder,
+                    model,
+                    arm,
+                    day,
+                    role,
+                    previous,
+                    claims,
+                    pairs,
+                    scenario=scenario,
                 )
                 turns.append(entry)
                 previous = folder / "world"
@@ -185,11 +200,11 @@ def audit(base, partial=False):
                     assert (grade["day"], grade["role"], grade["n"]) == (
                         day,
                         role,
-                        d.count(role, day),
+                        scenario.count(role, day),
                     )
                     latest[role] = grade
-                    if role == d.DAYS[day - 1][-1]:
-                        days.append(daily(model, arm, day, latest, turns))
+                    if role == scenario.DAYS[day - 1][-1]:
+                        days.append(summarize(model, arm, day, latest, turns))
             lane = [r for r in turns if r["model"] == model and r["arm"] == arm]
             print(
                 model,

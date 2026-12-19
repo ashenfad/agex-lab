@@ -1,0 +1,6 @@
+model,day,role,number,base_original,pr_original,base_held_out,pr_held_out,batch_base,batch_pr,suite
+sol,1,staffing,1,False,True,False,True,,,True
+sol,2,reservations,1,False,True,False,True,,,True
+deepseek,1,staffing,1,False,True,False,True,,,True
+deepseek,2,reservations,1,False,True,False,True,,,True
+deepseek,3,inventory,1,True,True,True,True,"[200, 11, 409, 11]","[409, 0, 200, 11]",True
