@@ -1,4 +1,4 @@
-# Offline checks for Rounds 24–57
+# Offline checks for Rounds 24–58
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
@@ -1158,3 +1158,54 @@ and executes it in disposable test environments.
 ~~~sh
 python experiments/round57/replay57.py runs/r57-live --csv runs/r57-live/replayed.csv
 ~~~
+
+## Round 58 nightly portfolio
+
+Use the Round 57 environment, including Nontainer `c3fbbe5`, Python 3.13 and
+Chromium. Use a new directory each time. For the scripted rehearsal leave
+provider credentials unset. This runs all four nights and exercises a
+reviewer's repair fork, the owner's checks and a merge.
+
+~~~sh
+export PATH="$PWD/.venv/bin:$PATH"
+export PYTHONPATH=experiments/round51:experiments/round58
+unset NONTAINER_KV OPENAI_API_KEY OPENROUTER_API_KEY
+python -m pytest -q tests/test_round58.py
+python experiments/round58/run58.py runs/r58-dry
+~~~
+
+For a **new paid trial** supply the OpenAI and OpenRouter keys to the first
+command only. The $6 guard covers all four paths including any delegates.
+One path per model has nine ordinary requests, the other adds four scheduled
+reviews. Owners can read passive messages only on their ordinary turns.
+The runner checks the frozen protocol and previous snapshots. Do not retry
+an interrupted provider turn in the same directory.
+
+~~~sh
+python experiments/round58/run58.py runs/r58-live --live
+unset OPENAI_API_KEY OPENROUTER_API_KEY
+python experiments/round58/score58.py runs/r58-live --workers 2
+python experiments/round58/score58.py runs/r58-live --recheck
+python experiments/round58/audit58.py runs/r58-live
+~~~
+
+Offline scoring restores temporary copies of the start and all 36 owner
+snapshots. The optional `--follow` starts grading as snapshots become
+available. Run sequentially on busy machines to reduce browser contention.
+The separate `--recheck` repeats a failed two-date browser record check once,
+retaining its original observations. Grades compare API responses to the
+rental oracle, then rerun saved suites with a corrected API and with one
+legacy defect at a time. Mutation results measure coverage at the HTTP
+boundary. A unit test that bypasses that boundary can still be valuable.
+
+The audit checks the original manifest, world chain, previous turns, matched
+owner inputs, deliveries, model identities and charges. It emits `turns.csv`
+and `days.csv` in the run directory. A review row includes its delegate,
+while `stage_usd` excludes that delegate. Each daily row includes cumulative
+spend. Use only the final day per path for total cost. Use `--partial` on
+the audit to verify completed live stages without grades or CSV output.
+
+For the separate, scripted check of `ws-env` access to a delegate's saved
+revision, run `python experiments/round58/delegate58.py` without keys. It
+compares the original in-memory sessions table and the same session wired
+to the store's shared table. The live runner preserves the original wiring.

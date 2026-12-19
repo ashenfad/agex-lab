@@ -1,11 +1,12 @@
 # Lab notes
 
-[Lab setup](../README.md) · [Replaying Rounds 24–57](../replay.md)
+[Lab setup](../README.md) · [Replaying Rounds 24–58](../replay.md)
 
 [Commons findings, SDK compatibility and a proposed calendar constraint task](commons-consolidation.md)
 
 | Round | Study |
 | --- | --- |
+| 58 | [Does nightly review improve three apps over four days?](round-58.md) |
 | 57 | [Does a disposable PR probe help maintainers across two nights?](round-57.md) |
 | 56B | [Should a reviewer send an issue or a tested patch?](round-56b.md) |
 | 56A | [Can a scheduled reviewer follow up on a rejected fix?](round-56a.md) |
