@@ -84,4 +84,4 @@ The local protocol was `a42c9a7` with editable Nontainer `6707231`. We used Open
 
 OpenRouter reported costs for 614 DeepSeek calls. Sol costs are estimated from usage. All reservations settled below the shared $6 cap. All readers answered within 13 of 40 calls. We checked the delivered watch against the assigned condition, matched task and system inputs, reopened known references on copies of each store and reconciled receipts. Two exports produced identical CSVs. Scripted rehearsals succeeded using both live and scripted Round 41 stores. All raw stores, transcripts and feedback remain local outside Git.
 
-[Replay](../replay.md#round-42-with-conditional-notices) · [Prototype](../src/agex_lab/round42.py) · [Grading](../src/agex_lab/round42_audit.py) · [Analysis](../src/agex_lab/round42_review.py)
+[Replay](../docs/replay/memory.md#round-42-with-conditional-notices) · [Prototype](../src/agex_lab/round42.py) · [Grading](../src/agex_lab/round42_audit.py) · [Analysis](../src/agex_lab/round42_review.py)

@@ -1,6 +1,6 @@
 # Round 60 · Should a reviewer send a runnable issue or also write the patch?
 
-[Turn data](round-60-turns.csv) · [Reports and tests](../experiments/round60/findings.py) · [Runner](../experiments/round60/run60.py) · [Grader](../experiments/round60/grade60.py) · [Audit](../experiments/round60/audit60.py) · [Replay](../replay.md#round-60-matched-handoffs)
+[Turn data](round-60-turns.csv) · [Reports and tests](../experiments/round60/findings.py) · [Runner](../experiments/round60/run60.py) · [Grader](../experiments/round60/grade60.py) · [Audit](../experiments/round60/audit60.py) · [Replay](../docs/replay/maintenance.md#round-60-matched-handoffs)
 
 **Start with a runnable issue for a small, reproducible defect.** Owners
 fixed every defect, protected every fix with a regression test and delivered

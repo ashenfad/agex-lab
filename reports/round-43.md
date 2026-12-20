@@ -63,4 +63,4 @@ The local lab protocol `7a3a93b` reused copies of [Round 42](round-42.md) stores
 
 The 344 reader calls cost $0.609724. The 64 tool-free debriefs cost $0.371000. All reservations settled at $0.980724 against the $6 cap. OpenRouter reported costs for all 257 DeepSeek requests. Sol costs are usage estimates. We reopened source references on copies, checked the actual delivered watch text and matched inputs, reconciled the ledger, and reproduced all three result files byte for byte. The Round 42 export also reproduced unchanged. Raw stores, transcripts and feedback remain local outside Git.
 
-[Replay](../replay.md#round-43-with-explicit-review-status) · [Study](../src/agex_lab/round43.py) · [Analysis](../src/agex_lab/round43_review.py)
+[Replay](../docs/replay/memory.md#round-43-with-explicit-review-status) · [Study](../src/agex_lab/round43.py) · [Analysis](../src/agex_lab/round43_review.py)

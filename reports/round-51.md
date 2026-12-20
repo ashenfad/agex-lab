@@ -1,6 +1,6 @@
 # Round 51 · Does overnight maintenance help the owner?
 
-[Trial data](round-51-trials.csv) · [Replay](../replay.md#round-51-with-an-overnight-reviewer) · [Scenario](../experiments/round51/README.md) · [Runner](../experiments/round51/run.py) · [Audit](../experiments/round51/evaluation/audit.py)
+[Trial data](round-51-trials.csv) · [Replay](../docs/replay/review.md#round-51-with-an-overnight-reviewer) · [Scenario](../experiments/round51/README.md) · [Runner](../experiments/round51/run.py) · [Audit](../experiments/round51/evaluation/audit.py)
 
 **All 24 owners shipped the feature and preserved the existing business
 rules.** Every owner who started with a defect fixed it, including the six

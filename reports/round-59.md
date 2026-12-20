@@ -1,6 +1,6 @@
 # Round 59 · Can nightly review repair workflows outside the day’s work?
 
-[Daily results](round-59-days.csv) · [Turn data](round-59-turns.csv) · [Proposal checks](round-59-proposals.csv) · [Fixtures](../experiments/round59/desk59.py) · [Runner](../experiments/round59/run59.py) · [Replay](../replay.md#round-59-unrelated-maintenance) · [Round 58](round-58.md)
+[Daily results](round-59-days.csv) · [Turn data](round-59-turns.csv) · [Proposal checks](round-59-proposals.csv) · [Fixtures](../experiments/round59/desk59.py) · [Runner](../experiments/round59/run59.py) · [Replay](../docs/replay/maintenance.md#round-59-unrelated-maintenance) · [Round 58](round-58.md)
 
 **Nightly review left fewer bugs in both portfolios.** Both models finished with all three seeded defects repaired and protected by saved endpoint tests in the reviewed workspaces. The unassisted owners repaired three of six across the two portfolios. Just one of those fixes had a test that caught the original bug. All four portfolios delivered all nine requests.
 

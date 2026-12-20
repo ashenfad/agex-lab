@@ -1,6 +1,6 @@
 # Round 48 · A staging rule across three owners and bounded wakes
 
-[Replay](../replay.md#round-48-with-bounded-handoffs) · [Turn metrics](round-48-trials.csv) · [Runner and prompts](../src/agex_lab/round48.py) · [Checks](../src/agex_lab/round48_review.py)
+[Replay](../docs/replay/integration.md#round-48-with-bounded-handoffs) · [Turn metrics](round-48-trials.csv) · [Runner and prompts](../src/agex_lab/round48.py) · [Checks](../src/agex_lab/round48_review.py)
 
 **All four automatic chains reached the dashboard without another user
 prompt.** Three delivered the requested export and UI, the same three

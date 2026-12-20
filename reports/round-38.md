@@ -88,4 +88,4 @@ Local protocol `009262d`, Nontainer `2e4f256`, agex 0.18.2. The synthetic tasks 
 
 All reservations settled under one $6 ceiling. Costs include provider charges for all 474 DeepSeek calls and estimates from reported Sol usage. The [exporter](../src/agex_lab/round38_review.py) verified all input pairs and debrief receipts. Independent exports reproduced all three CSVs byte for byte. Stores, model traces and feedback remain local and outside Git.
 
-[Offline replay](../replay.md#round-38-with-the-sdk-commons-primer) · [Study](../src/agex_lab/round38.py) · [Tests](../tests/test_round38.py)
+[Offline replay](../docs/replay/memory.md#round-38-with-the-sdk-commons-primer) · [Study](../src/agex_lab/round38.py) · [Tests](../tests/test_round38.py)

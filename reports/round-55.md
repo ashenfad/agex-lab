@@ -1,6 +1,6 @@
 # Round 55 · Can maintainers distinguish a complete fix from a passing partial patch?
 
-[Trial data, comments and suggestions](round-55-trials.csv) · [Protocol](../experiments/round55/run55.py) · [Replay](../replay.md#round-55-with-matched-patches) · [Round 54](round-54.md)
+[Trial data, comments and suggestions](round-55-trials.csv) · [Protocol](../experiments/round55/run55.py) · [Replay](../docs/replay/review.md#round-55-with-matched-patches) · [Round 54](round-54.md)
 
 **Asking owners for a counterexample improved what they sent back to the author.** The standard maintainer role already produced correct booking code in 24/24 trials. With the extra instruction, owners also closed every incomplete proposal with an explanation and merged all eight complete proposals. Both outcomes matter when later agents can see and reuse a patch.
 

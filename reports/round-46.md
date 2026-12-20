@@ -1,6 +1,6 @@
 # Round 46 · Connecting independent rental apps on demand
 
-[Replay](../replay.md#round-46-with-a-fresh-dashboard-session) · [Prompts and runner](../src/agex_lab/round46.py) · [Offline checks](../src/agex_lab/round46_review.py) · [Turn metrics](round-46-trials.csv)
+[Replay](../docs/replay/integration.md#round-46-with-a-fresh-dashboard-session) · [Prompts and runner](../src/agex_lab/round46.py) · [Offline checks](../src/agex_lab/round46_review.py) · [Turn metrics](round-46-trials.csv)
 
 **Three of four fresh sessions in the matched trials asked all three owners for access. All
 three went on to build working dashboards after the owners received a

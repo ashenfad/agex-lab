@@ -1,6 +1,6 @@
 # Round 44 · One rental business, two ways to share work
 
-[Turn scores](round-44-trials.csv) · [Offline replay](../replay.md#round-44-with-a-persistent-rental-business)
+[Turn scores](round-44-trials.csv) · [Offline replay](../docs/replay/integration.md#round-44-with-a-persistent-rental-business)
 
 **All eight dashboards worked initially and at the end.** The difference
 appeared after staffing changed payroll and before the dashboard owner

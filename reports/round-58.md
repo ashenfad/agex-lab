@@ -1,6 +1,6 @@
 # Round 58 · Does nightly review improve three apps over four days?
 
-[Daily results](round-58-days.csv) · [Turn data](round-58-turns.csv) · [Runner](../experiments/round58/run58.py) · [Grader](../experiments/round58/score58.py) · [Audit](../experiments/round58/audit58.py) · [Replay](../replay.md#round-58-nightly-portfolio) · [Round 57](round-57.md)
+[Daily results](round-58-days.csv) · [Turn data](round-58-turns.csv) · [Runner](../experiments/round58/run58.py) · [Grader](../experiments/round58/score58.py) · [Audit](../experiments/round58/audit58.py) · [Replay](../docs/replay/maintenance.md#round-58-nightly-portfolio) · [Round 57](round-57.md)
 
 **The owners fixed the bugs as soon as they touched each report.** Both unassisted portfolios reached zero outstanding defects by the second day. The nightly reviewers produced useful, reproducible findings, but their owners reached the same point at the same time. Under this schedule a passive notice could only affect an app on a day when its owner was already changing that app's calculations.
 

@@ -1,5 +1,7 @@
 # Which workspace patterns earned their place?
 
+[Lab home](../README.md) · [All reports](README.md) · [Methods](../docs/methodology.md) · [Run the lab](../replay.md)
+
 This is a guide to the lab evidence through Round 60. Each comparison
 has its own fixtures and model mix. Treat the counts as local observations.
 A host can take one of these ideas without adopting all the others.
@@ -28,6 +30,14 @@ keep separate histories and connect them on demand. Rewind semantics
 remain an open question for a shared project.
 
 ## Offer context sparingly
+
+A reader can know where to look and still use yesterday's rule. In
+[Round 42](round-42.md), four of sixteen unguided readers missed a
+supplier correction. At one counter, two readers declined an order for
+ten drills because they subtracted quarantined stock twice. The business
+had thirteen available. Both guided groups found the correction in all
+sixteen cases. The [trial rows](round-42-trials.csv) record what readers
+actually retrieved.
 
 - **Workspace memory.** A scheduled session can leave a short, cited
   overview. Separate local projects from Commons listings and give the
@@ -60,8 +70,9 @@ project and a passive route back to the owner. Three choices matter.
    [Round 59](round-59.md) review repaired and protected six of six
    defects in older integrations. Unassisted owners fixed three and
    protected one. Try inspecting routes outside recent feature work.
-2. **What to send.** In [Round 60](round-60.md) the actionable report
-   alone delivered the same measured quality as adding a patch. Include
+2. **What to send.** In [Round 60](round-60.md) both groups fixed and
+   protected 12 of 12 cases. The issue group used 104 model calls and
+   the patch group used 261 including delegates. [Recompute the totals](../docs/methodology.md#check-a-result-without-rerunning-a-model). Include
    a small failing test. Recheck open issues against current behavior
    before sending a reminder. Keep proposals available for difficult
    changes. An owner can use a [disposable probe](round-57.md) to
@@ -71,13 +82,3 @@ project and a passive route back to the owner. Three choices matter.
    a release. [Round 55](round-55.md) improved handling of incomplete
    fixes by asking for a counterexample. A human publication decision
    can remain separate from accepting a workspace change.
-
-## After the SDK release
-
-First verify a clean install and reproduce a representative offline
-case from each family. Preserve historical manifests and distinguish
-frozen replays from reruns with a newer SDK. Then organize the lab around
-a few durable scenarios, with a short setup guide, reusable fixtures,
-per-scenario costs and a searchable index of the historical rounds.
-Keep the initial apps, hidden checks and user prompts separate from
-the recipes being compared.

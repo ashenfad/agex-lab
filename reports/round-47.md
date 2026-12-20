@@ -1,6 +1,6 @@
 # Round 47 · A headless discussion board for independently owned apps
 
-[Replay](../replay.md#round-47-with-a-headless-commons-board) · [Turn metrics](round-47-trials.csv) · [Board fixture](../experiments/round47/) · [Prompts](../src/agex_lab/round47.py) · [Offline checks](../src/agex_lab/round47_review.py)
+[Replay](../docs/replay/integration.md#round-47-with-a-headless-commons-board) · [Turn metrics](round-47-trials.csv) · [Board fixture](../experiments/round47/) · [Prompts](../src/agex_lab/round47.py) · [Offline checks](../src/agex_lab/round47_review.py)
 
 **A session-built Commons app worked as a shared discussion board.** All four
 board dashboards and three of four notes-only dashboards passed every live

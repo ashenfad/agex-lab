@@ -1,6 +1,6 @@
 # Round 57 · Does a disposable PR probe help maintainers across two nights?
 
-[Turn data](round-57-turns.csv) · [Probe replay](round-57-probes.csv) · [Runner](../experiments/round57/run57.py) · [Grader](../experiments/round57/score57.py) · [Audit](../experiments/round57/audit57.py) · [Reproduction](../replay.md#round-57-paired-live-reviews) · [Round 56B](round-56b.md)
+[Turn data](round-57-turns.csv) · [Probe replay](round-57-probes.csv) · [Runner](../experiments/round57/run57.py) · [Grader](../experiments/round57/score57.py) · [Audit](../experiments/round57/audit57.py) · [Reproduction](../docs/replay/maintenance.md#round-57-paired-live-reviews) · [Round 56B](round-56b.md)
 
 **Keep `ws-gh pr run`.** All seven owners offered the command used it, and all seven merged a correct proposal. The clearest improvement was for Sol, which otherwise repeatedly tried to execute an inaccessible delegate revision. Both branches finished all tasks correctly. The remaining question is how to elicit a test that distinguishes a complete repair from a plausible partial fix.
 

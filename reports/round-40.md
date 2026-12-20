@@ -84,4 +84,4 @@ Local lab protocol `70cae2b`, editable Nontainer `23acc07` and agex 0.18.2. The 
 
 All reservations settled under the shared $6 cap. OpenRouter reported charges for all 539 DeepSeek requests. Sol costs are estimates from usage. The exporter checked matched inputs, references on copies of the source stores and the ledger against the receipts. Two independent exports produced byte-identical CSVs. Stores, traces and debriefs remain local outside Git.
 
-[Replay](../replay.md#round-40-with-dated-memory-and-a-live-index) · [Conditions](../src/agex_lab/round40.py) · [Measurements](../src/agex_lab/round40_review.py) · [Tests](../tests/test_round40.py)
+[Replay](../docs/replay/memory.md#round-40-with-dated-memory-and-a-live-index) · [Conditions](../src/agex_lab/round40.py) · [Measurements](../src/agex_lab/round40_review.py) · [Tests](../tests/test_round40.py)

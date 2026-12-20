@@ -1,6 +1,6 @@
 # Round 55C · Does virtual subprocess help Python reach persistent test data?
 
-[Trial data](round-55c-trials.csv) · [Protocol](../experiments/round55c/run55c.py) · [Audit](../experiments/round55c/audit55c.py) · [Replay](../replay.md#round-55c-virtual-subprocess) · [Round 55B](round-55b.md)
+[Trial data](round-55c-trials.csv) · [Protocol](../experiments/round55c/run55c.py) · [Audit](../experiments/round55c/audit55c.py) · [Replay](../docs/replay/review.md#round-55c-virtual-subprocess) · [Round 55B](round-55b.md)
 
 **The strongest result was Sol setting up a persistent preview.** Sol tried to import subprocess in all three fresh controls and hit the import restriction each time. With subprocess enabled, all three scripts used workspace commands successfully. Sol took 20 model calls in the controls and 10 with the grant, with tool errors falling from five to zero.
 

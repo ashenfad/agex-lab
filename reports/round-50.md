@@ -1,6 +1,6 @@
 # Round 50 · The same brief in a direct note or a busy board
 
-[Replay](../replay.md#round-50-with-a-busy-board) · [Turn metrics](round-50-trials.csv) · [Setup](../src/agex_lab/round50.py) · [Grading](../src/agex_lab/round50_summary.py)
+[Replay](../docs/replay/integration.md#round-50-with-a-busy-board) · [Turn metrics](round-50-trials.csv) · [Setup](../src/agex_lab/round50.py) · [Grading](../src/agex_lab/round50_summary.py)
 
 **All eight dashboards passed.** A brief buried under 24 newer messages
 worked as well here as the same text delivered directly. Every reader

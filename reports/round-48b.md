@@ -1,6 +1,6 @@
 # Round 48B · Service refresh, one-off requests and file-tool names
 
-[Replay](../replay.md#round-48b-service-and-tool-friction) · [Turn metrics](round-48b-trials.csv) · [Original study](round-48.md)
+[Replay](../docs/replay/integration.md#round-48b-service-and-tool-friction) · [Turn metrics](round-48b-trials.csv) · [Original study](round-48.md)
 
 **All eight dashboards adopted the new booking route with a single
 refresh.** In Round 48 all eight had to remove and recreate a binding.

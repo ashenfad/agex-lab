@@ -1,8 +1,21 @@
-# Lab notes
+# Lab reports
 
-[Recipe evidence through Round 60](recipe-evidence.md) · [Lab setup](../README.md) · [Replaying Rounds 24–60](../replay.md)
+[Lab home](../README.md) · [Findings through Round 60](recipe-evidence.md) · [How we compare recipes](../docs/methodology.md) · [Setup and replay](../replay.md)
 
-[Commons findings, SDK compatibility and a proposed calendar constraint task](commons-consolidation.md)
+## Browse by question
+
+| Question | Start here | Related studies |
+| --- | --- | --- |
+| How do agents discover and reuse earlier work? | [Discovery pilot](discovery-pilot.md) | [Tool ergonomics](ergonomics.md), [library reuse](reuse-primer.md), [instruction audit](studio-instructions.md) |
+| When do agents share a library or service? | [Commons findings](commons-consolidation.md) | [Advertising](advertising.md), [upstream fixes](upstream.md), [service discovery](round-24.md) |
+| How does an agent find the current business rule? | [Memory curator](curator.md) | [Watch formats](round-33.md), [peer skills](round-34.md), [stale guidance](round-42.md) |
+| How do independently owned apps work together? | [Connecting rental apps](round-46.md) | [Shared workspaces](round-44.md), [board or direct message](round-50.md) |
+| When is an overnight reviewer worth the cost? | [Neglected integrations](round-59.md) | [Already active work](round-58.md), [issues or patches](round-60.md) |
+
+## All rounds
+
+Read the study before comparing scores. Some entries cover multiple
+experiments, and later studies sometimes change a fixture or an SDK.
 
 | Round | Study |
 | --- | --- |

@@ -1,6 +1,6 @@
 # Round 53 · Can overnight review catch bugs a scheduled test sweep misses?
 
-[Trial data](round-53-trials.csv) · [Protocol](../experiments/round53/run53.py) · [Replay](../replay.md#round-53-with-a-music-school-desk) · [Round 52](round-52.md)
+[Trial data](round-53-trials.csv) · [Protocol](../experiments/round53/run53.py) · [Replay](../docs/replay/review.md#round-53-with-a-music-school-desk) · [Round 52](round-52.md)
 
 **An overnight reviewer found both hidden bugs reliably. The next morning's owner sometimes left them in place.** Each model reproduced both defects in both review assignments. The original tests passed in all those cases. Every proposed repair worked on its own, including the ones the owner never looked at.
 

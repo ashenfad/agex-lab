@@ -85,4 +85,4 @@ Local lab protocol `3269324`, Nontainer `2e4f256` and agex 0.18.2. Only syntheti
 
 The shared $6 ledger settled with provider costs for all 512 DeepSeek calls and estimates from reported Sol usage. Re-exporting from the saved runs produced identical CSVs. Raw traces, debriefs and stores remain local and outside Git.
 
-[Offline replay](../replay.md#round-37-with-longer-conversations) · [Scenario](../src/agex_lab/round37.py) · [Grader](../src/agex_lab/round36_audit.py) · [Reference checks](../src/agex_lab/round36_review.py)
+[Offline replay](../docs/replay/memory.md#round-37-with-longer-conversations) · [Scenario](../src/agex_lab/round37.py) · [Grader](../src/agex_lab/round36_audit.py) · [Reference checks](../src/agex_lab/round36_review.py)

@@ -1,6 +1,6 @@
 # Round 54 · Will maintainers merge more patches if they can suggest a release?
 
-[Trial data and release reasons](round-54-trials.csv) · [Owner guidance](../experiments/round54/run54.py) · [Replay](../replay.md#round-54-with-release-requests) · [Round 53](round-53.md)
+[Trial data and release reasons](round-54-trials.csv) · [Owner guidance](../experiments/round54/run54.py) · [Replay](../docs/replay/review.md#round-54-with-release-requests) · [Round 53](round-53.md)
 
 **Giving the owner an explicit maintenance role changed which patches landed. Adding a way to suggest a release produced exactly the same merge decisions.** Both guided groups fixed every reported defect. The release suggestion was useful for explaining work to a human, with a striking difference in how often the two models used it.
 

@@ -1,6 +1,6 @@
 # Round 56B · Should a reviewer send an issue or a tested patch?
 
-[Trial data](round-56b-trials.csv) · [Runner](../experiments/round56b/run56b.py) · [Independent replay](../experiments/round56b/score56b.py) · [Audit](../experiments/round56b/audit56b.py) · [Reproduction](../replay.md#round-56b-paired-issue-and-patch-assignments) · [Round 56A](round-56a.md)
+[Trial data](round-56b-trials.csv) · [Runner](../experiments/round56b/run56b.py) · [Independent replay](../experiments/round56b/score56b.py) · [Audit](../experiments/round56b/audit56b.py) · [Reproduction](../docs/replay/maintenance.md#round-56b-paired-issue-and-patch-assignments) · [Round 56A](round-56a.md)
 
 **A tested patch helped DeepSeek preserve the counterexample.** Sol handled every issue successfully on its own. Counting the reviewer, delegate and owner, the patch assignment cost about twice as much and saved no owner work overall. I'd make the choice a recipe setting, use issues for routine findings and prioritize patches for defects that can lose data or have survived an earlier fix.
 

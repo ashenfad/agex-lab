@@ -1,6 +1,6 @@
 # Round 45 · Independent applications before integration
 
-[Replay guide](../replay.md#round-45-with-independent-applications) · [Turn metrics](round-45-trials.csv)
+[Replay guide](../docs/replay/integration.md#round-45-with-independent-applications) · [Turn metrics](round-45-trials.csv)
 
 ## Results
 

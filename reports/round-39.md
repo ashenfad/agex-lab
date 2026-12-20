@@ -96,4 +96,4 @@ Local lab protocol `b7cd062`, editable Nontainer `2e4f256` and agex 0.18.2. The 
 
 All reservations settled under one $6 budget. Costs include reported charges for all 555 DeepSeek requests and estimates from reported usage for Sol. Two exports produced identical results. Raw stores, traces and debriefs remain local and outside Git.
 
-[Replay](../replay.md#round-39-with-four-address-displays) · [Display variants](../src/agex_lab/round39.py) · [Measurements](../src/agex_lab/round39_review.py) · [Tests](../tests/test_round39.py)
+[Replay](../docs/replay/memory.md#round-39-with-four-address-displays) · [Display variants](../src/agex_lab/round39.py) · [Measurements](../src/agex_lab/round39_review.py) · [Tests](../tests/test_round39.py)

@@ -74,4 +74,4 @@ Local lab protocol `baf0ceb`, Nontainer `2e4f256`, agex 0.18.2. The two provider
 
 The lab used reported costs for all 336 DeepSeek calls and estimated Sol costs from reported token usage. All reservations settled within one $6 budget. No reader exceeded 16 calls of the 40 allowed. The 500,000-byte context guard and disabled compaction carried forward.
 
-[Offline replay](../replay.md#round-36-with-pinned-citations) · [Frozen grader](../src/agex_lab/round36_audit.py) · [Reference verification and paired comparisons](../src/agex_lab/round36_review.py)
+[Offline replay](../docs/replay/memory.md#round-36-with-pinned-citations) · [Frozen grader](../src/agex_lab/round36_audit.py) · [Reference verification and paired comparisons](../src/agex_lab/round36_review.py)

@@ -4,7 +4,7 @@
 
 **Keep peer skills browsable. Leave the catalog opt-in.** The procedure reached readers in 23 of 24 inventory tasks where it was available, and also in 6 of 8 unrelated staffing tasks. The inventory evidence was good enough for readers to solve even the hardest case unaided. The main opportunity appears to be finding the right records faster and deciding what is in scope.
 
-The original trial used the standalone `SharedSkills` mount. [Current replays](../replay.md#round-34-with-commons) use Commons. The numbers here describe the original trials only.
+The original trial used the standalone `SharedSkills` mount. [Current replays](../docs/replay/memory.md#round-34-with-commons) use Commons. The numbers here describe the original trials only.
 
 ## What readers saw
 

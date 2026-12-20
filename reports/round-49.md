@@ -1,6 +1,6 @@
 # Round 49 · Can a board brief recover a missing requirement?
 
-[Replay](../replay.md#round-49-with-one-acceptance-brief) · [Turn metrics](round-49-trials.csv) · [Intervention](../src/agex_lab/round49.py) · [Checks](../src/agex_lab/round49_summary.py)
+[Replay](../docs/replay/integration.md#round-49-with-one-acceptance-brief) · [Turn metrics](round-49-trials.csv) · [Intervention](../src/agex_lab/round49.py) · [Checks](../src/agex_lab/round49_summary.py)
 
 **All four dashboards with the brief passed the export and browser checks.
 Without it, all four showed the right IDs but put the list on a separate

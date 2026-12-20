@@ -1,6 +1,6 @@
 # Round 56A · Can a scheduled reviewer follow up on a rejected fix?
 
-[Trial data](round-56a-trials.csv) · [Runner](../experiments/round56a/run56.py) · [Independent replay](../experiments/round56a/score56.py) · [Audit](../experiments/round56a/audit56.py) · [Reproduction](../replay.md#round-56a-scheduled-follow-up) · [Round 55](round-55.md)
+[Trial data](round-56a-trials.csv) · [Runner](../experiments/round56a/run56.py) · [Independent replay](../experiments/round56a/score56.py) · [Audit](../experiments/round56a/audit56.py) · [Reproduction](../docs/replay/maintenance.md#round-56a-scheduled-follow-up) · [Round 55](round-55.md)
 
 **Every curator retrieved the owner's feedback.** A passive link to the closed PR and the next ordinary scheduled wake were enough in all 48 trials. The extra instruction changed what Sol did with the feedback. DeepSeek already offered a replacement on every unresolved case.
 

@@ -1,6 +1,6 @@
 # Round 55B · Which database will Python write to?
 
-[Matched trials](round-55b-trials.csv) · [Protocol](../experiments/round55b/friction.py) · [Audit](../experiments/round55b/audit55b.py) · [Replay](../replay.md#round-55b-owner-python) · [Round 55](round-55.md)
+[Matched trials](round-55b-trials.csv) · [Protocol](../experiments/round55b/friction.py) · [Audit](../experiments/round55b/audit55b.py) · [Replay](../docs/replay/review.md#round-55b-owner-python) · [Round 55](round-55.md)
 
 **Keep disposable runs for owners.** Both models chose them for all six one-off Python checks when available. Every check returned the requested ID and time and left preview data empty. The persistent preview task still required workarounds.
 

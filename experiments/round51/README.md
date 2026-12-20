@@ -1,6 +1,6 @@
 # Round 51 — Does overnight maintenance help the owner?
 
-[Live results](../../reports/round-51.md) · [Reproduction](../../replay.md#round-51-with-an-overnight-reviewer)
+[Live results](../../reports/round-51.md) · [Reproduction](../../docs/replay/review.md#round-51-with-an-overnight-reviewer)
 
 Use the local Forge branch and [Round 45](../../reports/round-45.md)'s archived
 rental businesses. This is a paired diagnostic for a single trusted
