@@ -2,8 +2,8 @@
 
 Use Python 3.13 and uv from the lab root. These checks use synthetic data and
 scripted providers. Leave model keys unset and unset `NONTAINER_KV` so the
-fixtures use local storage. The round commands require an explicit `--live`
-for provider calls. Keep stores, transcripts, ledgers and manifests under
+fixtures use local storage. Skip sections labeled live unless you intend to
+call paid providers. Keep stores, transcripts, ledgers and manifests under
 ignored `runs/`. Only share reviewed aggregate results.
 
 ## Released packages
@@ -14,20 +14,53 @@ uv sync --locked
 .venv/bin/python -m pytest -q -rs
 ```
 
-CI uses the locked releases. Nontainer 0.30.0 supports the directory,
-watches and Commons browsing. Round 34 catalog tests and Round 35 trials
-that need the new Commons skill primer skip on that release. Rounds 36–43
-require the recursive listing primer for live or scripted trials. Older
-studies have their own optional dependencies.
+The lockfile pairs Nontainer 0.33.1 with agex 0.18.2. It includes the Commons
+skill catalog, service bindings, disposable environments and Forge. Use the
+locked environment for current checks, including the board and Forge
+tests. The `-rs` flag explains skips. Some library studies use the old
+`library_fs` or `Commons(managed=...)` interfaces, and Round 55C uses a
+prototype of subprocess support. The Studio instruction checks need a
+separate Studio installation.
+
+To include the workplace browser check, run the following from the lab root.
+
+```sh
+uv sync --locked --extra browser
+.venv/bin/python -m playwright install chromium
+AGEX_LAB_BROWSER=1 .venv/bin/python -m pytest -q tests/test_workplace_sdk.py
+```
+
+## Try a maintenance handoff
+
+In [Round 60](reports/round-60.md) a reviewer sent a failing test to each of
+three app owners. In the paired condition the reviewer also sent a patch.
+After the setup above, run this from the lab root with a fresh output path.
+
+```sh
+PYTHONPATH=experiments/round51:experiments/round58:experiments/round59:experiments/round60 \
+  .venv/bin/python experiments/round60/run60.py runs/handoff
+```
+
+The runner checks each example against the broken and repaired apps, then
+delivers the six reports. Look in `runs/handoff/trials/sol/` for each
+owner’s `issue` and `patch` results under repetition `0`. The `sol` label identifies
+a scripted trial here. The owner acknowledges the notice, so this rehearsal
+checks delivery and data integrity. See the [recorded study](reports/round-60.md)
+for how live owners responded.
+
+## Reading the round instructions
+
+A rehearsal with today's packages tests compatibility. To reproduce an
+original experiment, use the lab revision, SDK versions and input artifacts
+recorded for that study. Keep historical editable installs in a separate
+environment. Some studies depend on private run directories that are
+excluded from Git.
 
 ## Round 34 with Commons
 
-From the locked environment, install a local Nontainer checkout with
-`Commons.skill_catalog`. Use the virtual environment's Python directly
-so project sync won't replace the editable install.
+Use the locked environment for the current Commons variant.
 
 ```sh
-uv pip install --no-deps -e /path/to/nontainer
 .venv/bin/python -m pytest -q tests/test_round34.py
 .venv/bin/python -m agex_lab.round34 runs/commons-first
 .venv/bin/python -m agex_lab.round34 runs/commons-first --feedback
@@ -49,7 +82,7 @@ same recipe. To reproduce the historical protocol use lab commit
 
 ## Round 35 with Commons
 
-Use the same editable SDK setup as Round 34. The [plan](reports/round-35-plan.md)
+Use the same locked SDK setup as Round 34. The [plan](reports/round-35-plan.md)
 describes the two studies. These commands rehearse the whole protocol
 using scripted answers and tool-free debriefs. Use a fresh run directory.
 
@@ -1273,8 +1306,9 @@ an owner turn carries that owner's previous score forward.
 
 ## Round 60 matched handoffs
 
-Use the Round 59 setup with Nontainer `c3fbbe5` and Chromium. Activate the
-lab environment, then run the offline rehearsal from the repository root.
+For the original study, use the Round 59 setup with Nontainer `c3fbbe5`
+and Chromium. Activate the lab environment, then run the offline rehearsal
+from the repository root.
 
 ~~~sh
 export PYTHONPATH=experiments/round51:experiments/round58:experiments/round59:experiments/round60

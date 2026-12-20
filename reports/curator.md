@@ -8,7 +8,7 @@ sessions because `ws-git` can read branches beyond the discovery list.
 
 ## Try it offline
 
-The locked Nontainer 0.30.0 release includes the session directory,
+The locked Nontainer release includes the session directory,
 leading-dot IDs and `ws-watch`. These checks use scripted providers.
 
 ```sh

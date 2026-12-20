@@ -9,7 +9,7 @@
 
 ## Replaying the studies
 
-The lockfile includes Nontainer 0.28.0 and agex 0.18.1. Run `uv run --locked pytest -q tests/test_communication.py tests/test_standing.py` to check the Round 17 and 18 inbox behavior offline. The tests cover SDK delivery and verify that the agent receives held notes before the next prompt, even without a tool call. The [original trial environment](communication.md#reproduction) used editable SDKs.
+With the [locked packages](../replay.md#released-packages), run `uv run --locked pytest -q tests/test_communication.py tests/test_standing.py` to check the Round 17 and 18 inbox behavior offline. The tests cover SDK delivery and verify that the agent receives held notes before the next prompt, even without a tool call. The [original trial environment](communication.md#reproduction) used editable SDKs.
 
 Enabling Commons includes discovery, managed packages, ordinary Python imports and consumer lookup. A maintainer can see eligible sessions that pinned its packages. Direct messages still require a separate grant.
 

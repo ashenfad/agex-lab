@@ -12,7 +12,8 @@ uv run --locked pytest -q
 uv run --locked lab --help
 ```
 
-- [Check the SDK setup and replay instructions for Rounds 24–55](replay.md).
+- [Read what the lab learned through Round 60](reports/recipe-evidence.md).
+- [Try the offline issue and patch comparison](replay.md#try-a-maintenance-handoff) or [browse the replay instructions for Rounds 24–60](replay.md).
 - [Try the local memory curator](reports/curator.md) offline.
 - [Try a small discovery experiment](reports/early-studies.md#round-2--comparing-discovery-commands) with synthetic workspaces and a model key.
 - [Run the SkillEvolBench pilot](reports/early-studies.md#set-up-skillevolbench) with Docker or Dud.
@@ -30,7 +31,7 @@ before live trials. [Round 38](reports/round-38.md) follows this default.
 
 ## Maintenance experiments
 
-With the local Nontainer recipe primers enabled, use
+With Nontainer’s Forge recipe enabled, use
 [`owner_primer` and `reviewer_primer`](src/agex_lab/worlds/rental/maintenance.py)
 for new Forge studies. These select the SDK's role text. Keep the project
 brief, release policy and tool grants in the study. Use `override=""` for
