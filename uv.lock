@@ -55,7 +55,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "agex", extras = ["openai", "anthropic"], specifier = ">=0.18.2" },
-    { name = "nontainer", specifier = ">=0.29.0" },
+    { name = "nontainer", specifier = ">=0.33.1" },
     { name = "nontainer", extras = ["apps"], marker = "extra == 'browser'" },
     { name = "nontainer", extras = ["dud"], marker = "extra == 'dud'" },
     { name = "pandas", specifier = "==2.2.3" },
@@ -531,17 +531,17 @@ wheels = [
 
 [[package]]
 name = "kvgit"
-version = "0.5.3"
+version = "0.5.5"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/20/e3/4f138f51eb14bceee9a1ca3d62ebff340169fd383cb1075a5638f93c8cef/kvgit-0.5.3.tar.gz", hash = "sha256:38e347f8b6fa074ad0d0a31549d4352d98c67a0100741325df11b39297e5677a", size = 359607, upload-time = "2026-12-09T05:33:51.318Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/23/98/d222c230ae7186f12723aec5a6eaa9bc7f12d0098aad9422d4bf1e469209/kvgit-0.5.5.tar.gz", hash = "sha256:0451ba9cd822e5b8ceedb5dbeccddf842bb89687e892f6c6dca3af9731e85395", size = 360834, upload-time = "2026-12-20T17:08:27.705Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e1/01/15546735e54b3aac1e1f3955b03e2cb222ab41f1418ff8103d1b3f4e6a2f/kvgit-0.5.3-cp310-abi3-macosx_10_12_x86_64.whl", hash = "sha256:557c8472da617514e123b2cd93090bdc7ad91362c1d45c31a7c2e1245fd7bb7c", size = 1176961, upload-time = "2026-12-09T05:33:40.923Z" },
-    { url = "https://files.pythonhosted.org/packages/03/da/a1730f6ab38d75ffdf4cf72fb25b45e61422fd7410605b7b9e2cf488ad4b/kvgit-0.5.3-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:3348f16c9308ecdc892bdf4bf9241b0357fd1a1cd4ae2d241e445704498e8a0b", size = 1086132, upload-time = "2026-12-09T05:33:42.313Z" },
-    { url = "https://files.pythonhosted.org/packages/d6/44/d737ced1786c054fd48d2e91ec8034a27d6875bb5080110d833b25db8d67/kvgit-0.5.3-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:bbf1ba68d564f5bfec8a09cc1c7c714020430ff7512f4a2290dc512eeb236cf9", size = 1164560, upload-time = "2026-12-09T05:33:44.025Z" },
-    { url = "https://files.pythonhosted.org/packages/36/af/b6f77aa8cb4812a572cf262d929ccf98fe4dfe913ddbdcb4b3ffcd6e25c7/kvgit-0.5.3-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:31b9e00c52fd04c3ceb74f43285e5cb86d22f911bcd40596c57ba83ea0d8ec9d", size = 1235682, upload-time = "2026-12-09T05:33:45.506Z" },
-    { url = "https://files.pythonhosted.org/packages/45/b3/130fd9cfbb6b24c35ade99310b8d33f65951ced5783b12465ed05f4726e2/kvgit-0.5.3-cp310-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:e626b3cec2eff858c8476303b6bd7fadc514ce761fac0fa2ca64411461510157", size = 1342945, upload-time = "2026-12-09T05:33:46.998Z" },
-    { url = "https://files.pythonhosted.org/packages/40/90/11279954ec3f5d204deca1854671734862d2d1a955b034c4b1efc6dad209/kvgit-0.5.3-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:385b6dd8db4ff0358473c930379f7a1e5f54cd5eab06141a1048cd7a68fb94c1", size = 1455302, upload-time = "2026-12-09T05:33:48.576Z" },
-    { url = "https://files.pythonhosted.org/packages/58/8b/3ca8c3f006aa5de06c184c58bc71a902a2a04f78a0057e47d2508bdc7693/kvgit-0.5.3-cp310-abi3-win_amd64.whl", hash = "sha256:e5ab3442c76b571d60380a5cf535787195ead30d8b0ed12f5c8a2de1fe672a25", size = 1076207, upload-time = "2026-12-09T05:33:50.037Z" },
+    { url = "https://files.pythonhosted.org/packages/67/22/8010c6db62affd362d127e29738c6fae0ba3557e29fa59e45b0b048b1895/kvgit-0.5.5-cp310-abi3-macosx_10_12_x86_64.whl", hash = "sha256:dd4c54c4f5747ee70a15ea9fcd4a9bd29472f604c320a537de901a15f2067619", size = 1183550, upload-time = "2026-12-20T17:08:16.465Z" },
+    { url = "https://files.pythonhosted.org/packages/5f/ba/48f61b8d16713f8b3bf2969353a6ce895b656ce64b8f76d4a6675785fd3d/kvgit-0.5.5-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:639322983f5aa4233b1c5ddd8458e72aaa338d80a26c2bf7e49238cd49f5bab1", size = 1092282, upload-time = "2026-12-20T17:08:17.972Z" },
+    { url = "https://files.pythonhosted.org/packages/22/75/1ea83e28a484de02d6f7ec62da31cc7603aa6071aa8b3cd5ccd6896de380/kvgit-0.5.5-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:316cf4fc10e7333e850455b0003e0375d03b34bd4eeefc09d75dd9e1b3424dcf", size = 1170031, upload-time = "2026-12-20T17:08:19.518Z" },
+    { url = "https://files.pythonhosted.org/packages/05/3b/033535810cf68682140cfcebface153355f943dbd00d3a2de4ebac6955a7/kvgit-0.5.5-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:15a69034a6a5006b74c3f8b0f6db1714beb29cf687221b5b51698bcd48237429", size = 1241057, upload-time = "2026-12-20T17:08:21.296Z" },
+    { url = "https://files.pythonhosted.org/packages/ca/7c/c448ba21a54511c207a59f7aa7d2f4d212827f17d05d179e4ac60b974787/kvgit-0.5.5-cp310-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:4564aa23617ddfbaf23cc01d700660335397ed7974790689053d18cdc6be443d", size = 1348880, upload-time = "2026-12-20T17:08:23.052Z" },
+    { url = "https://files.pythonhosted.org/packages/55/a7/051636ba370cea92366455c9dce3c3ad13ae314b36e99b1bdc6e5cd22fe9/kvgit-0.5.5-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:8810b22306776a942a3d097db261a90fd2c6e92b63effdab180fb4a4e6dda1cf", size = 1462073, upload-time = "2026-12-20T17:08:24.75Z" },
+    { url = "https://files.pythonhosted.org/packages/04/23/8794ceb6c288f192115e1da478e04a0318048874c65db967c25d21e307c8/kvgit-0.5.5-cp310-abi3-win_amd64.whl", hash = "sha256:42985f44e72c91a43ebc87ca95a2ae80e4a11b321ab5c68b0803c77109316331", size = 1082843, upload-time = "2026-12-20T17:08:26.118Z" },
 ]
 
 [[package]]
@@ -555,16 +555,16 @@ wheels = [
 
 [[package]]
 name = "monkeyfs"
-version = "0.3.1"
+version = "0.4.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/e3/39/4597f4bfad5702039049728c002507377a035c418716605af9a8b37f901d/monkeyfs-0.3.1.tar.gz", hash = "sha256:b236ce84e8858b402315132371dab6686417d57afa6bcb08f064ee1a4ff690fe", size = 184510, upload-time = "2026-12-13T07:54:27.003Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/34/22/ae651edebc77228eae52eddc2d7c0590bda600b83ead33f7daf4e211b6c7/monkeyfs-0.4.1.tar.gz", hash = "sha256:ee71a4f205ed102883686511c161e6ec171247d2ad53775a0b29e428558af7b3", size = 189399, upload-time = "2026-12-20T17:05:30.113Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4f/88/bac3f8abd03ece002faf4b96fb482873a67c39202fb6ed663a8c479b40c3/monkeyfs-0.3.1-py3-none-any.whl", hash = "sha256:e97a9fd028aa8293104ce5f65ce8c88ef6d456d7106daea5f51034c7623798c5", size = 91780, upload-time = "2026-12-13T07:54:25.847Z" },
+    { url = "https://files.pythonhosted.org/packages/95/8b/1c3c84fca6e7be1cc8d88c36f429792d2a143f72f52057c78ad62deb9361/monkeyfs-0.4.1-py3-none-any.whl", hash = "sha256:39f49b31752ad7f857f947313e718416ab8063b82292d50a5a4c5bcb3d806e3f", size = 93308, upload-time = "2026-12-20T17:05:29.223Z" },
 ]
 
 [[package]]
 name = "nontainer"
-version = "0.29.0"
+version = "0.33.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "kvgit" },
@@ -573,9 +573,9 @@ dependencies = [
     { name = "sandtrap", extra = ["render"] },
     { name = "termish" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/2d/8f/04514d4a7f9a2d4c69493045a0223c57193145bda86dfc1d0515b705cd8f/nontainer-0.29.0.tar.gz", hash = "sha256:815cc4bec1ae777f3963d71c790e0547215b6e495b9f132d72c0dbc1a119bdf7", size = 2179492, upload-time = "2026-12-15T02:19:02.788Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/27/b7/2887f04f34d962e59144ba9b7c6f5790b8889ab4d00cea2828ce86ee09ac/nontainer-0.33.1.tar.gz", hash = "sha256:f622aaff936ea0bf51e36e031a8ff215d83c491cbd9302b86918a0b1e87ee3e5", size = 2389152, upload-time = "2026-12-20T17:24:15.666Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/28/68/ad27ddde027b5f1324d1bbaedbb64b7b6850fcee210069b63d430fac1bbc/nontainer-0.29.0-py3-none-any.whl", hash = "sha256:f3fd58c8fddb6156e6e8dfb404c2083d7aedb0b3d06206c4c59ed5782d155322", size = 1072527, upload-time = "2026-12-15T02:19:01.546Z" },
+    { url = "https://files.pythonhosted.org/packages/a8/09/853407a0b4833c7660d819843b40df8ebbf43e1ed24444cb42b9d3c16a82/nontainer-0.33.1-py3-none-any.whl", hash = "sha256:f58eb602118f95642ba6fedb6297bd546e7118590215eed71419a9402812bceb", size = 1151704, upload-time = "2026-12-20T17:24:14.113Z" },
 ]
 
 [package.optional-dependencies]
@@ -1130,14 +1130,14 @@ wheels = [
 
 [[package]]
 name = "sandtrap"
-version = "0.8.0"
+version = "0.10.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "monkeyfs" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7e/f9/896afb87815d4909e1642a78f5d6349ba91fedc4cf497a763c79f35a56ca/sandtrap-0.8.0.tar.gz", hash = "sha256:01445d55077531442f4a4fdfc034e2c3051717d116c5da1d1096ea4e05887a5d", size = 259627, upload-time = "2026-12-14T07:11:12.379Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/05/16/4ade89dd4eba96fedb6ae6275ef039909c66c551ff6cb82eea9bdc11c3ec/sandtrap-0.10.1.tar.gz", hash = "sha256:ca9ce10f0b25b738020b2f108286cddcaba0db251bb87a4cd13b5ad1f69c43e2", size = 264897, upload-time = "2026-12-19T22:22:26.721Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ac/7d/407afe82855bd2cef4aabf8518adc8e9e9b33cd46732043b13ec42a75632/sandtrap-0.8.0-py3-none-any.whl", hash = "sha256:544ac326f1e7bed04d0a3ec1929532571bbdc14918974cb159c3032a5f892353", size = 145963, upload-time = "2026-12-14T07:11:11.452Z" },
+    { url = "https://files.pythonhosted.org/packages/a6/4f/73df65e711cae6a6aad490153fc4f86ddd0f4e8016bd1acb083b964ce7ad/sandtrap-0.10.1-py3-none-any.whl", hash = "sha256:82d9e69da5d8dbde1c910d890a9bc3cece02f3a221714611c82b1ceee4806dd8", size = 149086, upload-time = "2026-12-19T22:22:25.723Z" },
 ]
 
 [package.optional-dependencies]
@@ -1169,11 +1169,11 @@ wheels = [
 
 [[package]]
 name = "termish"
-version = "0.7.0"
+version = "0.9.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/2c/e3/90148f9234bca869369e47d26abd5e3baff5b83fa0aff00d10eb3baa4384/termish-0.7.0.tar.gz", hash = "sha256:dfc24b23a103fdf4e4287eb5bfeb9cc4aec9ae8b66085d4a4cee845e78ce76ec", size = 141992, upload-time = "2026-12-14T07:11:57.57Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c8/dc/ef37fa88f194bfb70be443c410b7fda0862bd0df94998767b56121906d30/termish-0.9.0.tar.gz", hash = "sha256:1223abaeb97c623e66d05c728eb84de0475ff9bccb4ec46b08becf928beb27b6", size = 144363, upload-time = "2026-12-19T06:48:07.484Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f3/e0/bc8caa7ca0b4be423c6aeeaf7e978d6efeb51bd22241351dc7f27c9fb2cd/termish-0.7.0-py3-none-any.whl", hash = "sha256:b2ef9ff796fb8682d74cf7fc0427a1415d628e6a9a31e47450646120f0a5ee3f", size = 153661, upload-time = "2026-12-14T07:11:56.264Z" },
+    { url = "https://files.pythonhosted.org/packages/e2/25/04e686c6a720675d1263ef8f14c08826fd7ece1e9fae843f61d071d69c60/termish-0.9.0-py3-none-any.whl", hash = "sha256:c77d509fe2c0fd8fd9d0259591bff6cf4c5a5137bcc5b9e610dff9a961c76dce", size = 155287, upload-time = "2026-12-19T06:48:06.291Z" },
 ]
 
 [[package]]

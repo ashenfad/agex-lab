@@ -1,0 +1,9 @@
+# Round 38 · The SDK Commons primer
+
+Repeat the [Round 37 design](round-37-plan.md) with the full Commons primer from the enabled Nontainer view. Replace the single static skill hint, keeping the same reader instructions, terminal description, tasks, three memory variants, watch delivery, four synthetic stores and 24-turn supplier histories. Check the rendered instructions for the exact SDK text once, including just one skill hint. Use the same editable SDK and reuse only copies of the source stores. No Studio-specific instructions or watch changes.
+
+Randomize 16 sets of six fresh readers as before. Match to the previous 96 observations by model, site, block, supplier state and reminder. Use Sol and DeepSeek, up to 40 calls each and 500,000 bytes of context, with no compaction. Stop launching groups above $4. Grade before separate tool-free debriefs, all under one $6 ceiling. No paid retries. Keep raw data local.
+
+Count affected trials using the same two terminal diagnostics as the Round 37 follow-up. Check for unknown session or store tag named `memory` and for missing root `MEMORY.md` in `.memory`. Report each, their union and transitions on matched tasks. Distinguish these visible errors from other mistakes and failures hidden by redirection. Check for explicit reads using the Commons mount, source session and watch. Count the memory heading returned by tools separately from the complete initial watch delivery.
+
+Keep the supplier grades, evidence checks, cutoff audit and run or event citation checks. Compare decisions when the rule changes, errors, exposure to the bulletin, model calls, input tokens, cost and qualitative friction. Audit incorrect answers. These are historical pairs, one draw per condition. Model variation and provider changes can affect comparisons. No inference about all of Studio, primer length alone or whether the watch UX should change based on this comparison alone.

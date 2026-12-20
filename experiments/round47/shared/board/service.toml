@@ -1,0 +1,2 @@
+[service]
+routes = ["GET /api/posts", "POST /api/posts"]

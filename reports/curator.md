@@ -8,13 +8,11 @@ sessions because `ws-git` can read branches beyond the discovery list.
 
 ## Try it offline
 
-Use a nontainer checkout with the session directory, leading-dot IDs and
-`ws-watch`. The lab lock predates these experiments. Install the local checkout in editable mode for this exercise. The locked environment skips the
-integration tests without the experimental SDK.
+The locked Nontainer release includes the session directory,
+leading-dot IDs and `ws-watch`. These checks use scripted providers.
 
 ```sh
 uv sync --locked
-uv pip install --no-deps -e /path/to/nontainer
 .venv/bin/python -m pytest -q tests/test_curator.py
 .venv/bin/python -m agex_lab.curator runs/curator
 ```

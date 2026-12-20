@@ -1,0 +1,7 @@
+model,case,repeat,message,reference,original,partial
+sol,conflict,a,4,True,False,True
+sol,identity,a,4,True,False,True
+deepseek,identity,a,6,True,False,True
+sol,conflict,b,4,True,False,True
+sol,identity,b,4,True,False,True
+deepseek,conflict,b,10,True,False,True

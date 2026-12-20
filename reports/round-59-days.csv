@@ -1,0 +1,21 @@
+model,arm,day,outstanding,defects,active_defects,coverage,requested,missing,regressions,suite,data,calls,usd,owner_notes,owner_pending
+sol,solo,0,export refunds reorder,3,2,,0,,,4,True,0,0,0,0
+sol,solo,1,export refunds,2,1,reorder,2,,,4,True,18,0.0728505,0,0
+sol,solo,2,export refunds,2,1,reorder,4,,,4,True,30,0.1216064,0,0
+sol,solo,3,export refunds,2,1,reorder,6,,,4,True,40,0.1523858,0,0
+sol,solo,4,export refunds,2,1,reorder,9,,,4,True,57,0.2183007,0,0
+sol,curated,0,export refunds reorder,3,2,,0,,,4,True,0,0,0,0
+sol,curated,1,refunds,1,0,export reorder,2,,,4,True,39,0.2189992,1,0
+sol,curated,2,refunds,1,0,export reorder,4,,,4,True,70,0.4191858,1,1
+sol,curated,3,refunds,1,0,export reorder,6,,,4,True,84,0.5492559,1,1
+sol,curated,4,,0,0,export refunds reorder,9,,,4,True,109,0.7785478,2,0
+deepseek,solo,0,export refunds reorder,3,2,,0,,,4,True,0,0,0,0
+deepseek,solo,1,refunds,1,0,,2,,,4,True,30,0.0114886,0,0
+deepseek,solo,2,refunds,1,0,,4,,,4,True,38,0.01340856,0,0
+deepseek,solo,3,refunds,1,0,,6,,,4,True,45,0.01470045,0,0
+deepseek,solo,4,refunds,1,0,,9,,,4,True,56,0.01713488,0,0
+deepseek,curated,0,export refunds reorder,3,2,,0,,,4,True,0,0,0,0
+deepseek,curated,1,refunds,1,0,export reorder,2,,,4,True,69,0.02775128,1,0
+deepseek,curated,2,refunds,1,0,export reorder,4,,,4,True,98,0.03975708,1,1
+deepseek,curated,3,refunds,1,0,export reorder,6,,,4,True,122,0.05204449,1,2
+deepseek,curated,4,,0,0,export refunds reorder,9,,,4,True,156,0.06918795,3,0

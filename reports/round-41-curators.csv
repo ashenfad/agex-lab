@@ -1,0 +1,9 @@
+model,state,block,receipt,advanced,quiet,latest,pinned,overview,live_check,chars,calls,input_tokens,usd
+deepseek,current,1,True,True,True,True,True,True,True,883,9,80532,0.0043751680000000005
+sol,current,1,True,True,True,True,True,True,True,887,6,41786,0.0377436
+deepseek,current,2,True,True,True,True,True,True,True,907,6,47712,0.002326292
+sol,current,2,True,True,True,True,True,True,True,887,7,46645,0.0399
+deepseek,stale,1,True,True,True,True,True,True,True,876,7,42630,0.00228294
+sol,stale,1,True,True,True,True,True,True,True,894,6,42515,0.0376565
+deepseek,stale,2,True,True,True,True,True,True,True,853,8,70505,0.002576798
+sol,stale,2,True,True,True,True,True,True,True,886,6,43650,0.0388024

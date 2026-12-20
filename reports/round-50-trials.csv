@@ -1,0 +1,9 @@
+model,mode,arm,status,calls,usd,last_output,inbox,errors,posts,replies,extra_row_reads,brief_result,first_file_tool,inbox_brief,board_brief_complete,noise_messages,browser_errors,side_route,booking_refresh,one_off,unknown_service,name_errors,legacy,stage_cases,responsive_keys,api,ui,complete
+sol,manual,inbox,completed,13,0.387199,166,2,0,1,1,1,,4,True,False,24,0,,True,0,0,0,True,6,stage,True,True,True
+sol,manual,board,completed,17,0.2406403,148,1,0,1,1,1,2,4,False,True,24,0,,True,0,0,0,True,6,stage,True,True,True
+deepseek,manual,inbox,completed,15,0.01449531,637,2,1,1,1,1,,4,True,False,24,0,,True,0,0,0,True,6,stage,True,True,True
+deepseek,manual,board,completed,18,0.01577019,765,1,0,1,1,1,1,5,False,True,24,0,,True,0,0,0,True,6,stage,True,True,True
+sol,wake,inbox,completed,19,0.4739562,161,3,2,1,1,1,,3,True,False,24,0,,True,2,0,0,True,6,stage,True,True,True
+sol,wake,board,completed,18,0.2429115,155,2,0,1,1,1,2,4,False,True,24,0,,True,1,0,0,True,6,stage,True,True,True
+deepseek,wake,inbox,completed,21,0.01653784,691,3,0,1,1,1,,4,True,False,24,0,,True,1,0,0,True,6,stage,True,True,True
+deepseek,wake,board,completed,19,0.01913906,646,2,2,1,1,1,1,5,False,True,24,0,,True,0,0,0,True,6,stage,True,True,True

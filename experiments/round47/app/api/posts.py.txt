@@ -1,0 +1,37 @@
+from host import db
+
+
+def _posts():
+    # The database key is a string; the public post id is always an integer.
+    return sorted(
+        [dict(row, id=int(row["id"])) for row in db.rows()],
+        key=lambda post: post["id"],
+    )
+
+
+def get(req):
+    return _posts()
+
+
+def post(req):
+    body = req.json
+    if not isinstance(body, dict):
+        raise HttpError(400, "Expected a JSON object")
+    for field in ("author", "text"):
+        if not isinstance(body.get(field), str) or not body[field].strip():
+            raise HttpError(400, field + " must be a nonempty string")
+
+    posts = _posts()
+    if "reply_to" in body:
+        target = body["reply_to"]
+        if type(target) is not int or not any(p["id"] == target for p in posts):
+            raise HttpError(400, "reply_to must be an integer identifying an existing post")
+
+    # One sequential team: allocate from persisted posts, never from client input.
+    # There are no edit/delete operations, so this key is always unused.
+    next_id = max((p["id"] for p in posts), default=0) + 1
+    result = {"id": next_id, "author": body["author"], "text": body["text"]}
+    if "reply_to" in body:
+        result["reply_to"] = body["reply_to"]
+    db.put(dict(result, id=str(next_id)))
+    return Response(status=201, body=result)
