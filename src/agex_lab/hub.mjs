@@ -82,7 +82,7 @@ function savedPages(pages) {
 // -- the Hub -----------------------------------------------------------------
 
 const resources = new AsyncDisposableStack();
-let now, runtime, store, reader;
+let now, runtime, store, reader, tester, approvals;
 
 async function registryFor({ script, model, provider }) {
     const { ScriptedProvider, aiSdk } = await from("node_modules/agex-ts/dist/index.js");
@@ -105,12 +105,43 @@ async function registryFor({ script, model, provider }) {
     };
 }
 
+/** Write a session's history. Each step is one commit, and one with a message
+ *  is the agent's own, as `ws-git log` lists them. */
+async function seed(ws, steps) {
+    for (const { message, files } of steps) {
+        for (const [path, body] of Object.entries(files)) {
+            if (body === null) await ws.files.remove(path);
+            else await ws.files.write(path, Buffer.from(body, "base64"));
+        }
+        if (message === null) {
+            await ws.autoCommit({ tool: "lab.seed" });
+            continue;
+        }
+        const { exitCode, stderr } = await ws.terminal(`ws-git commit -m '${message.replaceAll("'", "'\\''")}'`);
+        if (exitCode) throw new Error(`Couldn't commit ${message}: ${stderr}`);
+    }
+}
+
+/** The Hub's own `test_app`, in a browser with no way to the web. */
+async function appTester() {
+    const { createManagedBrowser } = await from("headless/browser/index.js");
+    const { serveApps } = await from("headless/apps/apps-page.mjs");
+    const managed = createManagedBrowser({ directory, serveApps, dial: async () => { throw new Error("no web here"); } });
+    resources.defer(() => managed.close());
+    return {
+        tools(options) {
+            approvals ??= options.asks;
+            return managed.tools(options).filter(({ name }) => name === "test_app");
+        },
+    };
+}
+
 async function open({ sessions, pages, chromium, now: start, ...models }) {
     const { openHubStore } = await from("headless/store.mjs");
     const { openRuntime } = await from("headless/runtime.mjs");
     const { noWorker } = await from("headless/check/scripted.mjs");
     const { PLANE } = await from("src/lib/store.js");
-    const { Store } = await from("node_modules/@agex-ts/world/dist/index.js");
+    const { Store, wsGit } = await from("node_modules/@agex-ts/world/dist/index.js");
     const { AgexTraces, HARNESS } = await from("node_modules/agex-ts/dist/index.js");
     now = start;
     const network = savedPages(pages);
@@ -122,10 +153,10 @@ async function open({ sessions, pages, chromium, now: start, ...models }) {
     ({ store } = storage);
     // The Hub's own store reads no traces. This one shares its database.
     reader = await Store.open(store.repo.store, { traces: { [HARNESS]: new AgexTraces() } });
-    for (const [name, { title, files }] of Object.entries(sessions)) {
-        const ws = await store.open(name);
+    for (const [name, { title, steps }] of Object.entries(sessions)) {
+        const ws = await store.open(name, { profile: { commands: { "ws-git": wsGit } } });
         try {
-            for (const [path, body] of Object.entries(files)) await ws.files.write(path, Buffer.from(body, "base64"));
+            await seed(ws, steps);
             ws.plane(PLANE).set("meta", { title, named: true, createdAt: now, updatedAt: now });
             await ws.autoCommit({ tool: "lab.seed" });
         } finally {
@@ -138,10 +169,20 @@ async function open({ sessions, pages, chromium, now: start, ...models }) {
         const { createPackages } = await from("headless/chromium/packages.js");
         runner = createChromiumRunner({ packages: createPackages({ fetch: network }) });
         resources.defer(() => runner.close());
+        tester = await appTester();
     }
-    runtime = await openRuntime({ ...storage, registry, runner, network, scheduling: { now: () => now, interval: 0 } });
+    runtime = await openRuntime({ ...storage, registry, runner, browser: tester, network, scheduling: { now: () => now, interval: 0 } });
     resources.defer(() => runtime.close());
     for (const name of Object.keys(sessions)) await runtime.studio.hub.openSession(name);
+}
+
+/** Say no to every site asked for. No one is here to allow one, and the
+ *  turn would wait. */
+async function decline() {
+    if (!approvals) return;
+    for (const name of await store.sessions()) {
+        for (const { id } of await approvals.controls.approvals(name)) await approvals.controls.answer(name, id, false);
+    }
 }
 
 /** Wait until no turn, delegate, background call or schedule runs, and no
@@ -154,6 +195,7 @@ async function settled(seconds) {
             for (const name of await store.sessions()) await runtime.studio.opened(name)?.checkWake();
             if (await idle()) return true;
         }
+        await decline();
         await delay(20);
     }
     return false;
@@ -180,6 +222,19 @@ async function tick({ now: next, timeout }) {
     const { timed_out } = await finish(timeout);
     const settledFires = await Promise.all(fires.map(async ({ session, name, result }) => ({ session, name, state: (await result).state })));
     return { fires: settledFires, timed_out };
+}
+
+/** Act on a session's saved app as its agent's `test_app` would. */
+async function test({ session, actions }) {
+    if (!tester) throw new Error("Testing an app needs chromium=True");
+    const view = await reader.resolve(session);
+    try {
+        const [tool] = tester.tools({ ws: view });
+        const { text, isError } = await tool.call({ actions, fresh: true });
+        return { text, failed: !!isError };
+    } finally {
+        await view.close();
+    }
 }
 
 async function collect() {
@@ -223,7 +278,7 @@ function shutdown() {
     })();
 }
 
-const operations = { open, send, tick, collect, close: shutdown };
+const operations = { open, send, tick, test, collect, close: shutdown };
 let last = Promise.resolve();
 const input = createInterface({ input: process.stdin });
 input.on("line", (line) => {

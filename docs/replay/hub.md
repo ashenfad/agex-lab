@@ -17,10 +17,11 @@ uv sync --locked
 .venv/bin/python -m agex_lab.hub
 ```
 
-The second command clones agex-studio into the ignored `.data/agex-studio`
-at the commit pinned in [`hub.py`](../../src/agex_lab/hub.py) and installs
-its dependencies. Set `AGEX_STUDIO` to use another clean checkout of the
-same commit. The driver only reads it.
+The second command clones agex-studio and the small agex-studio-apps, the page
+its apps run in, into the ignored `.data` directory. It uses the commits pinned
+in [`hub.py`](../../src/agex_lab/hub.py) and installs agex-studio's
+dependencies. Set `AGEX_STUDIO` and `AGEX_STUDIO_APPS` to use other clean
+checkouts of the same commits. The driver only reads them.
 
 ## Try the example
 
@@ -37,6 +38,9 @@ Use a new output directory each time.
 [`hub_find.py`](../../src/agex_lab/hub_find.py) holds the files, prompt and
 grader. Only its scripted commands are specific to the Hub.
 
+The [shared-library round](hub-library.md) is a fuller example, with two tasks
+and a grader that plays the apps the agents built.
+
 ## Write a round
 
 ```python
@@ -47,6 +51,13 @@ with Hub(sessions, script=script, pages=pages) as hub:
     hub.tick(tomorrow)  # runs the schedules that are due
     after = hub.collect()
 ```
+
+`sessions` maps each name to its files, or to `(title, files)`. A list of
+`(message, files)` in place of the files gives a session a history. Each
+message makes a `ws-git` commit, and None saves work it hasn't committed.
+
+`hub.test_app(session, actions)` runs a session's saved app as `test_app` does,
+which a grader can use after the round.
 
 `send` and `tick` return once the Hub is quiet, including delegates and the
 turns their answers start. A turn that outlasts `timeout` is stopped, and the
@@ -106,14 +117,16 @@ asked for after `collect`.
 
 ## Limits
 
-- **No browser tool.** Agents have no `browser`, `test_app` or
-  `request_sites`. Saved pages could reach the Hub's browser through the
-  `dial` and `args` options of `createManagedBrowser`, with a local HTTPS
-  server and a test certificate. That isn't built.
-- **Code needs Chromium.** `run_ts` fails unless you pass `chromium=True`.
-  Install it with `pnpm exec playwright install chromium` in the checkout.
-  Set `AGEX_LAB_BROWSER=1` to include its test. npm packages count as web
-  pages, so save the ones a task imports.
+- **No browsing.** Agents have no `browser` tool, and `request_sites` is always
+  declined. Saved pages could reach the Hub's browser through the `dial` and
+  `args` options of `createManagedBrowser`, with a local HTTPS server and a
+  test certificate. That isn't built.
+- **Code and apps need Chromium.** `run_ts` fails and there is no `test_app`
+  unless you pass `chromium=True`. Install it with
+  `pnpm exec playwright install chromium` in the checkout, and set
+  `AGEX_LAB_BROWSER=1` to include its tests.
+- **npm packages count as web pages.** Save the ones that `run_ts` imports. An
+  app under test can't load any.
 - **Only schedules follow the clock.** Commits, runs and `date` use the
   computer's time.
 - **One model for each Hub.** Delegates use it too.

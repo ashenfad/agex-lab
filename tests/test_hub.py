@@ -20,6 +20,9 @@ from agex_lab.hub_find import READER, SCRIPT, SESSIONS, trial
 from agex_lab.pilot import load
 
 needs_hub = pytest.mark.skipif(bool(problem()), reason=str(problem()))
+needs_chromium = pytest.mark.skipif(
+    not os.getenv("AGEX_LAB_BROWSER"), reason="Requires Chromium"
+)
 CALL = {"bytes": 8_000, "images": 0, "max_output": 5_000}
 USAGE = {
     "input_tokens": 1_000,
@@ -302,11 +305,58 @@ def test_shuts_down_after_failures(monkeypatch, tmp_path):
 
 
 @needs_hub
-@pytest.mark.skipif(not os.getenv("AGEX_LAB_BROWSER"), reason="Requires Chromium")
+@needs_chromium
 def test_runs_code_in_chromium():
     code = "await fs.write('sum.txt', String(20 + 22)); return 42"
     script = {"a": [calls("run_ts", code=code), says("Done.")]}
     with Hub({"a": {}}, script=script, chromium=True) as hub:
         hub.send("a", "Add these")
         assert hub.collect()["a"].tree["sum.txt"] == b"42"
+    assert gone(hub)
+
+
+@needs_hub
+def test_seeds_a_history():
+    history = [
+        ("kit 1.0: it's out", {"lib/a.js": "1", "lib/old.js": "x"}),
+        ("kit 1.1: next", {"lib/a.js": "2", "lib/old.js": None}),
+        (None, {"lib/a.js": "unfinished"}),
+    ]
+    commands = [
+        "ws-git log kit -n 5",
+        "ws-git ls -r kit",
+        "ws-git show kit:lib/a.js",
+        # Only a worktree shows what came after the last commit it made.
+        "ws-git worktree add now kit && cat now/lib/a.js",
+    ]
+    script = {"a": [*map(shell, commands), says("Read.")]}
+    with Hub({"kit": ("A kit", history), "a": {}}, script=script) as hub:
+        hub.send("a", "What does the kit hold?")
+        found = hub.collect()
+    seen = outputs(found["a"])
+    assert seen.index("kit 1.1: next") < seen.index("kit 1.0: it's out")
+    assert "old.js" not in seen and seen.index("\n2\n") < seen.index("unfinished")
+    assert found["kit"].tree == {"lib/a.js": b"unfinished"}
+
+
+@needs_hub
+@needs_chromium
+def test_tests_apps_and_declines_sites():
+    page = "<button>0</button><script>const b = document.querySelector('button'); b.onclick = () => { b.textContent++; }</script>"
+    click = [{"click": "button"}, {"read": "button"}]
+    script = {
+        "a": [
+            calls("file_write", path="app/index.html", content=page),
+            calls("test_app", actions=[*click, {"screenshot": True}]),
+            calls("request_sites", domains=["example.org"], why="to look"),
+            says("Done."),
+        ]
+    }
+    with Hub({"a": {}}, script=script, chromium=True) as hub:
+        assert not hub.send("a", "Make a counter", timeout=60)["timed_out"]
+        seen = outputs(hub.collect()["a"])
+        tested = hub.test_app("a", click)
+        assert hub.test_app("a", [{"assert": "false"}])["failed"]
+    assert "declined example.org" in seen
+    assert "read button → 1" in tested["text"] and not tested["failed"]
     assert gone(hub)
