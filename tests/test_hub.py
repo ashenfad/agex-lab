@@ -237,6 +237,24 @@ def test_saved_pages():
 
 
 @needs_hub
+def test_saved_pages_without_a_body():
+    statuses = (204, 205, 304)
+    pages = {f"https://news.example/{s}": (s, "text/plain", "") for s in statuses}
+    script = {"a": [*(shell(f"curl -si {url}") for url in pages), says("Read.")]}
+    with Hub({"a": {}}, script=script, pages=pages) as hub:
+        hub.send("a", "Did anything change?")
+        seen = outputs(hub.collect()["a"])
+    assert [s for s in statuses if f"HTTP/1.1 {s}" in seen] == list(statuses), seen
+    assert "exit code" not in seen
+
+
+@pytest.mark.parametrize("status", [204, 205, 304])
+def test_refuses_a_body_its_status_forbids(status):
+    with pytest.raises(ValueError, match="can't have a body"):
+        Hub({}, script={}, pages={"https://a.example/": (status, "text/plain", "x")})
+
+
+@needs_hub
 def test_clock_wakes_a_session():
     cron = "# home=a since=2026-03-01T00:00Z\n@at 2026-04-01T07:00:00Z ws-wake 'File today'\n"
     script = {"a": [shell("echo filed > today.txt"), says("Filed.")]}

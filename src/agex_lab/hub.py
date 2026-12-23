@@ -322,6 +322,8 @@ class Hub:
         status, kind, body = (
             page if isinstance(page, tuple) else (200, "text/html; charset=utf-8", page)
         )
+        if status in (204, 205, 304) and body:
+            raise ValueError(f"A saved page with status {status} can't have a body")
         return status, kind, _encoded(body)
 
     def __enter__(self):

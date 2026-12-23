@@ -101,7 +101,8 @@ leaves them without an account.
 
 `pages` maps a URL to its body, or to `(status, content type, body)`. The
 agent's `curl` and `http` get those pages, and every other address fails.
-`hub.requests` lists what was asked for after `collect`.
+Statuses 204, 205 and 304 take an empty body. `hub.requests` lists what was
+asked for after `collect`.
 
 ## Limits
 

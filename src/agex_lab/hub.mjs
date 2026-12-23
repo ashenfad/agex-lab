@@ -72,7 +72,8 @@ function savedPages(pages) {
         const page = ["GET", "HEAD"].includes(method) && Object.hasOwn(pages, url.href) ? pages[url.href] : null;
         requests.push({ url: url.href, method, saved: page !== null });
         if (!page) throw new Error(`no saved page for ${method} ${url.href}`);
-        return new Response(method === "HEAD" ? null : Buffer.from(page.body, "base64"), {
+        // Response takes nothing but null for a status without a body, such as 204.
+        return new Response(method === "HEAD" || !page.body ? null : Buffer.from(page.body, "base64"), {
             status: page.status, headers: { "content-type": page.type },
         });
     };
