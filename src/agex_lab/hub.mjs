@@ -1,0 +1,256 @@
+// One throwaway agex-studio Hub, driven by hub.py over JSON lines on stdin
+// and stdout. The Hub's code comes from the checkout named on the command line.
+import { rm } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { createInterface } from "node:readline";
+import { setTimeout as delay } from "node:timers/promises";
+import { pathToFileURL } from "node:url";
+
+const [checkout, root] = process.argv.slice(2).map((path) => resolve(path));
+const from = (path) => import(pathToFileURL(join(checkout, path)).href);
+const MAX_OUTPUT = 16_000; // what the Hub's own agents ask for
+const directory = join(root, "hub");
+
+// stdout carries the protocol. Whatever the Hub prints goes to stderr.
+const write = process.stdout.write.bind(process.stdout);
+const say = (message) => write(JSON.stringify(message) + "\n");
+console.log = console.info = console.debug = console.error;
+
+// -- the spending guard --------------------------------------------------
+
+class Refused extends Error {}
+const asked = new Map();
+let asks = 0;
+let closing = false;
+let gone = false; // nobody is left to answer
+
+function ask(kind, details) {
+    if (gone || (closing && kind === "reserve")) return Promise.reject(new Refused("The Hub is closing"));
+    const id = ++asks;
+    const answer = Promise.withResolvers();
+    asked.set(id, answer);
+    say({ ask: id, kind, ...details });
+    return answer.promise;
+}
+
+/** `provider`, asking hub.py before each request and telling it what each
+ *  reply cost. A request with no reply is never settled, so it keeps its
+ *  reservation. */
+function guarded(provider, session) {
+    return {
+        name: provider.name,
+        transient: (error) => !(error instanceof Refused) && provider.transient(error),
+        describe: (error) => error instanceof Refused ? error.message : provider.describe?.(error) ?? null,
+        async *stream(messages, tools, settings, options = {}) {
+            options.signal?.throwIfAborted();
+            const maxTokens = Math.min(settings.maxTokens ?? MAX_OUTPUT, MAX_OUTPUT);
+            const parts = messages.flatMap((message) => message.parts);
+            const call = await ask("reserve", {
+                session, max_output: maxTokens,
+                bytes: Buffer.byteLength(JSON.stringify([messages, tools])),
+                images: parts.reduce((n, part) => n + (part.kind === "image" ? 1 : part.images?.length ?? 0), 0),
+            });
+            for await (const event of provider.stream(messages, tools, { ...settings, maxTokens }, options)) {
+                if (event.kind === "Reply") await ask("settle", { call, usage: event.message.usage ?? null });
+                yield event;
+            }
+        },
+    };
+}
+
+// -- the web ---------------------------------------------------------------
+
+const requests = [];
+
+/** A `fetch` that knows only the saved pages, by address without its hash. */
+function savedPages(pages) {
+    return async (input, init = {}) => {
+        if (init.mode === "no-cors") throw new Error("not a browser");
+        const url = new URL(typeof input === "string" ? input : input.url ?? input);
+        url.hash = "";
+        const method = (init.method ?? "GET").toUpperCase();
+        const page = ["GET", "HEAD"].includes(method) && Object.hasOwn(pages, url.href) ? pages[url.href] : null;
+        requests.push({ url: url.href, method, saved: page !== null });
+        if (!page) throw new Error(`no saved page for ${method} ${url.href}`);
+        return new Response(method === "HEAD" ? null : Buffer.from(page.body, "base64"), {
+            status: page.status, headers: { "content-type": page.type },
+        });
+    };
+}
+
+// -- the Hub -----------------------------------------------------------------
+
+const resources = new AsyncDisposableStack();
+let now, runtime, store, reader;
+
+async function registryFor({ script, model, provider }) {
+    const { ScriptedProvider, aiSdk } = await from("node_modules/agex-ts/dist/index.js");
+    if (model) {
+        const { createRegistry } = await from("headless/providers/registry.mjs");
+        const registry = createRegistry({ ...provider, HUB_MODEL: model });
+        // `router` would let the agent's web and media tools spend unguarded.
+        return { ...registry, router: undefined, model: (spec, session) => guarded(aiSdk(registry.model(spec, session)), session) };
+    }
+    // One queue of replies for each session, so their turns may overlap.
+    const scripted = new Map();
+    const providerFor = (session) => {
+        if (!scripted.has(session)) scripted.set(session, new ScriptedProvider(script[session] ?? []));
+        return guarded(scripted.get(session), session);
+    };
+    const spec = "scripted:scripted";
+    return {
+        defaultModel: spec, providers: [], catalog: async () => [], compaction: null,
+        supports: (name) => name === spec, model: (_, session) => providerFor(session),
+    };
+}
+
+async function open({ sessions, pages, chromium, now: start, ...models }) {
+    const { openHubStore } = await from("headless/store.mjs");
+    const { openRuntime } = await from("headless/runtime.mjs");
+    const { noWorker } = await from("headless/check/scripted.mjs");
+    const { PLANE } = await from("src/lib/store.js");
+    const { Store } = await from("node_modules/@agex-ts/world/dist/index.js");
+    const { AgexTraces, HARNESS } = await from("node_modules/agex-ts/dist/index.js");
+    now = start;
+    const network = savedPages(pages);
+    const registry = await registryFor(models);
+    // `init` makes the directory and fails if there is one, so this can't
+    // open a Hub that anybody uses.
+    const storage = await openHubStore(directory, { init: true, name: "lab" });
+    resources.defer(() => storage.close());
+    ({ store } = storage);
+    // The Hub's own store reads no traces. This one shares its database.
+    reader = await Store.open(store.repo.store, { traces: { [HARNESS]: new AgexTraces() } });
+    for (const [name, { title, files }] of Object.entries(sessions)) {
+        const ws = await store.open(name);
+        try {
+            for (const [path, body] of Object.entries(files)) await ws.files.write(path, Buffer.from(body, "base64"));
+            ws.plane(PLANE).set("meta", { title, named: true, createdAt: now, updatedAt: now });
+            await ws.autoCommit({ tool: "lab.seed" });
+        } finally {
+            await ws.close();
+        }
+    }
+    let runner = noWorker;
+    if (chromium) {
+        const { createChromiumRunner } = await from("headless/chromium/index.js");
+        const { createPackages } = await from("headless/chromium/packages.js");
+        runner = createChromiumRunner({ packages: createPackages({ fetch: network }) });
+        resources.defer(() => runner.close());
+    }
+    runtime = await openRuntime({ ...storage, registry, runner, network, scheduling: { now: () => now, interval: 0 } });
+    resources.defer(() => runtime.close());
+    for (const name of Object.keys(sessions)) await runtime.studio.hub.openSession(name);
+}
+
+/** Wait until no turn, delegate, background call or schedule runs, and no
+ *  note is about to start one. False once `seconds` pass. */
+async function settled(seconds) {
+    const deadline = Date.now() + seconds * 1000;
+    const idle = async () => !runtime.clock.busy && await runtime.studio.idle();
+    while (Date.now() < deadline) {
+        if (await idle()) {
+            for (const name of await store.sessions()) await runtime.studio.opened(name)?.checkWake();
+            if (await idle()) return true;
+        }
+        await delay(20);
+    }
+    return false;
+}
+
+/** Settle, or stop whatever still runs and say that it was stopped. */
+async function finish(seconds) {
+    if (await settled(seconds)) return { timed_out: false };
+    for (const name of await store.sessions()) if (runtime.studio.opened(name)?.busy) runtime.studio.hub.stop(name);
+    if (!await settled(15)) throw new Error("The Hub is still busy after its turns were stopped");
+    return { timed_out: true };
+}
+
+async function send({ session, prompt, timeout }) {
+    const admitted = await runtime.send(session, prompt, crypto.randomUUID());
+    if (admitted?.type !== "started") throw new Error(`The Hub didn't start a turn: ${JSON.stringify(admitted)}`);
+    return { run_id: admitted.runId, ...await finish(timeout) };
+}
+
+async function tick({ now: next, timeout }) {
+    if (next < now) throw new Error("The clock only moves forward");
+    now = next;
+    const fires = await runtime.clock.tick();
+    const { timed_out } = await finish(timeout);
+    const settledFires = await Promise.all(fires.map(async ({ session, name, result }) => ({ session, name, state: (await result).state })));
+    return { fires: settledFires, timed_out };
+}
+
+async function collect() {
+    const { readRuns, dumpRun } = await from("node_modules/agex-ts/dist/index.js");
+    const { metaOf } = await from("src/lib/store.js");
+    const sessions = {};
+    for (const name of await reader.sessions()) {
+        const view = await reader.resolve(name);
+        try {
+            const files = {};
+            for (const path of await view.files.list(view.root, { recursive: true })) {
+                const at = join(view.root, path);
+                if (await view.files.fs.isFile(at)) files[path] = Buffer.from(await view.files.read(at)).toString("base64");
+            }
+            const runs = (await readRuns(view)).map(dumpRun);
+            const trace = {};
+            if (runs.length) {
+                const mount = join(view.root, ".lab-trace");
+                await view.files.attach(`${name}@${view.head}`, mount, { trace: true });
+                for (const path of await view.files.list(join(mount, ".trace"), { recursive: true })) {
+                    const at = join(mount, ".trace", path);
+                    if (await view.files.fs.isFile(at)) trace[path] = await view.files.readText(at);
+                }
+            }
+            sessions[name] = { title: (await metaOf(view)).title ?? "", head: view.head, files, runs, trace };
+        } finally {
+            await view.close();
+        }
+    }
+    return { sessions, requests };
+}
+
+let shut;
+function shutdown() {
+    return shut ??= (async () => {
+        closing = true;
+        // A turn waiting for an answer that can't come would hold this up.
+        if (gone) for (const { reject } of asked.values()) reject(new Refused("The Hub is closing"));
+        try { await resources.disposeAsync(); }
+        finally { await rm(directory, { recursive: true, force: true }); }
+    })();
+}
+
+const operations = { open, send, tick, collect, close: shutdown };
+let last = Promise.resolve();
+const input = createInterface({ input: process.stdin });
+input.on("line", (line) => {
+    const message = JSON.parse(line);
+    if ("answer" in message) {
+        const waiting = asked.get(message.answer);
+        asked.delete(message.answer);
+        if (message.error !== undefined) waiting?.reject(new Refused(message.error));
+        else waiting?.resolve(message.value);
+        return;
+    }
+    const run = async () => {
+        const { id, op, ...details } = message;
+        try { say({ id, value: await operations[op](details) ?? null }); }
+        catch (error) { say({ id, error: String(error?.message ?? error) }); console.error(error); }
+    };
+    // Closing doesn't wait for its turn: it's how a stuck one ends.
+    if (message.op === "close") void run().then(() => write("", () => process.exit(0)));
+    else last = last.then(run);
+});
+// hub.py is gone, however it went. Leave nothing running and nothing behind.
+async function abandoned() {
+    gone = true;
+    setTimeout(() => process.exit(1), 10_000).unref();
+    await shutdown().catch(console.error);
+    process.exit(1);
+}
+input.on("close", abandoned);
+process.on("SIGTERM", abandoned);
+process.on("SIGINT", abandoned);
+say({ ready: true });

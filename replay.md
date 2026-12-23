@@ -49,6 +49,9 @@ uv sync --locked --extra browser
 AGEX_LAB_BROWSER=1 .venv/bin/python -m pytest -q tests/test_workplace_sdk.py
 ```
 
+To run a task on an agex-studio Hub in place of Nontainer, follow the
+[Hub setup](docs/replay/hub.md). Its tests are skipped until then.
+
 ## Inspect the handoffs
 
 After running the [README example](README.md#try-an-overnight-handoff),
