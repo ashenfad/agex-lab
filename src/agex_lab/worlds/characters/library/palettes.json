@@ -1,0 +1,4 @@
+{
+  "fox": { "fur": "#d9702b", "light": "#fff3e2", "dark": "#2b1a12", "limb": "#5a2f1a" },
+  "knight": { "steel": "#8d99ae", "dark": "#22262f", "plume": "#c0392b", "limb": "#6c768a" }
+}

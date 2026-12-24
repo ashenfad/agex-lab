@@ -28,7 +28,10 @@ from .pilot import load
 from .runner import save
 
 URL = "https://github.com/ashenfad/agex-studio.git"
-PIN = "cd05b6ad2f6ff30fabf71bd9c35a28f1aff3ad7f"
+PIN = "3eae02289f1cf6dac1c80df5b80ca909c39bd2d9"
+# The page that apps run in, which test_app also draws its screenshots with.
+APPS_URL = "https://github.com/ashenfad/agex-studio-apps.git"
+APPS_PIN = "0355526f5463d5ba80e38d62b2e07f1e0ef66f8b"
 DRIVER = Path(__file__).with_suffix(".mjs")
 START = datetime(2026, 4, 1, 6, tzinfo=UTC)
 
@@ -48,6 +51,10 @@ def checkout():
     return Path(os.getenv("AGEX_STUDIO") or ".data/agex-studio").resolve()
 
 
+def apps_checkout():
+    return Path(os.getenv("AGEX_STUDIO_APPS") or ".data/agex-studio-apps").resolve()
+
+
 def _git(root, *args):
     # Without optional locks, git only reads: the checkout may be someone's own.
     command = ["git", "--no-optional-locks", "-C", str(root), *args]
@@ -63,19 +70,32 @@ def problem():
     root = checkout()
     if not (root / "node_modules/agex-ts").exists():
         return f"Requires agex-studio in {root}. Run python -m agex_lab.hub"
-    if _git(root, "rev-parse", "HEAD") != PIN:
-        return f"Expected agex-studio {PIN[:7]} in {root}"
-    if _git(root, "status", "--porcelain"):
-        return f"Expected no local changes in {root}"
+    apps = apps_checkout()
+    if not apps.exists():
+        return f"Requires agex-studio-apps in {apps}. Run python -m agex_lab.hub"
+    for name, at, pin in (
+        ("agex-studio", root, PIN),
+        ("agex-studio-apps", apps, APPS_PIN),
+    ):
+        if _git(at, "rev-parse", "HEAD") != pin:
+            return f"Expected {name} {pin[:7]} in {at}"
+        if _git(at, "status", "--porcelain"):
+            return f"Expected no local changes in {at}"
     return None
 
 
+def _clone(url, root, pin):
+    subprocess.run(["git", "clone", "-q", "--no-checkout", url, root], check=True)
+    _git(root, "checkout", "-q", "--detach", pin)
+
+
 def prepare():
-    """Install the pinned agex-studio under the ignored .data directory."""
+    """Install the pinned checkouts under the ignored .data directory."""
+    if not apps_checkout().exists():
+        _clone(APPS_URL, apps_checkout(), APPS_PIN)
     root = checkout()
     if not root.exists():
-        subprocess.run(["git", "clone", "-q", "--no-checkout", URL, root], check=True)
-        _git(root, "checkout", "-q", "--detach", PIN)
+        _clone(URL, root, PIN)
         subprocess.run(["pnpm", "install", "--frozen-lockfile"], cwd=root, check=True)
     if reason := problem():
         raise SystemExit(reason)
@@ -264,8 +284,10 @@ def _millis(when):
 class Hub:
     """A new Hub in a temporary directory, for as long as the `with` lasts.
 
-    `sessions` maps each name to its files, or to `(title, files)`. Models are
-    either a `script`, the replies for each session as nontainer's `says` and
+    `sessions` maps each name to its files, or to `(title, files)`. In place of
+    files, a list of `(message, files)` gives the session a history: a message
+    makes a `ws-git` commit, None saves without one, and a file that is None is
+    removed. Models are either a `script`, the replies for each session as nontainer's `says` and
     `calls` make them, or a live `model` such as `anthropic:claude-haiku-5-5`
     with its `provider` settings and a budget. `pages` maps a URL to its body,
     or to `(status, content type, body)`. No other address answers.
@@ -314,8 +336,19 @@ class Hub:
 
     @staticmethod
     def _seed(name, seed):
-        title, files = seed if isinstance(seed, tuple) else (name, seed)
-        return {"title": title, "files": {k: _encoded(v) for k, v in files.items()}}
+        title, history = seed if isinstance(seed, tuple) else (name, seed)
+        steps = [
+            {
+                "message": message,
+                "files": {
+                    k: None if v is None else _encoded(v) for k, v in files.items()
+                },
+            }
+            for message, files in (
+                history if isinstance(history, list) else [(None, history)]
+            )
+        ]
+        return {"title": title, "steps": steps}
 
     @staticmethod
     def _page(page):
@@ -343,7 +376,12 @@ class Hub:
                     stderr=log,
                     cwd=root,
                     # None of this process's keys, and no home to find a Hub in.
-                    env={"PATH": os.environ["PATH"], "HOME": str(root), "TZ": "UTC"}
+                    env={
+                        "PATH": os.environ["PATH"],
+                        "HOME": str(root),
+                        "TZ": "UTC",
+                        "APPS_SITE": str(apps_checkout()),
+                    }
                     | self._browsers(),
                     # Ctrl-C stops this process, which then closes the Hub.
                     start_new_session=True,
@@ -442,6 +480,12 @@ class Hub:
         """Move the schedules' clock and wait as `send` does. Records and
         commits keep the computer's time."""
         return self._request("tick", timeout + 60, now=_millis(now), timeout=timeout)
+
+    def test_app(self, session, actions):
+        """Run `actions` on the session's saved app, as its agent's `test_app`
+        would, and give the `text` it would read and whether the test `failed`.
+        Needs `chromium=True`."""
+        return self._request("test", 330, session=session, actions=actions)
 
     def collect(self):
         """Every session now, delegates included, by name."""

@@ -55,7 +55,13 @@ jobs:
       - run: uv sync --locked
       - name: Install the pinned agex-studio
         run: uv run --locked python -m agex_lab.hub
-      - name: Drive a scripted Hub
+      - name: Install its Chromium, with the sandbox Ubuntu otherwise denies it
         run: |
-          uv run --locked pytest -q -rs tests/test_hub.py
+          pnpm --dir .data/agex-studio exec playwright install --with-deps chromium
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Drive a scripted Hub
+        env:
+          AGEX_LAB_BROWSER: "1"
+        run: |
+          uv run --locked pytest -q -rs tests/test_hub.py tests/test_hub_library.py
           uv run --locked python -m agex_lab.hub_find runs/hub-find
