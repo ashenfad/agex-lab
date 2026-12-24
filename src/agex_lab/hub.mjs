@@ -107,18 +107,35 @@ async function registryFor({ script, model, provider }) {
 
 /** Write a session's history. Each step is one commit, and one with a message
  *  is the agent's own, as `ws-git log` lists them. */
-async function seed(ws, steps) {
+const commits = {}; // each seeded session's `ws-git` commits, oldest first
+
+/** `{commit:SESSION:N}` in a file becomes the id of that session's Nth
+ *  commit, for sessions seeded earlier. */
+function filled(body) {
+    const bytes = Buffer.from(body, "base64");
+    if (!bytes.includes("{commit:")) return bytes;
+    return Buffer.from(bytes.toString().replace(/\{commit:([\w-]+):(\d+)\}/g, (all, name, n) => {
+        const id = commits[name]?.[n - 1];
+        if (!id) throw new Error(`No commit for ${all}`);
+        return id;
+    }));
+}
+
+async function seed(name, ws, steps) {
+    commits[name] = [];
     for (const { message, files } of steps) {
         for (const [path, body] of Object.entries(files)) {
             if (body === null) await ws.files.remove(path);
-            else await ws.files.write(path, Buffer.from(body, "base64"));
+            else await ws.files.write(path, filled(body));
         }
         if (message === null) {
             await ws.autoCommit({ tool: "lab.seed" });
             continue;
         }
-        const { exitCode, stderr } = await ws.terminal(`ws-git commit -m '${message.replaceAll("'", "'\\''")}'`);
-        if (exitCode) throw new Error(`Couldn't commit ${message}: ${stderr}`);
+        const { exitCode, stdout, stderr } = await ws.terminal(`ws-git commit -m '${message.replaceAll("'", "'\\''")}'`);
+        const id = /^\[\S+ ([0-9a-f]+)\]/.exec(stdout)?.[1];
+        if (exitCode || !id) throw new Error(`Couldn't commit ${message}: ${stderr || stdout}`);
+        commits[name].push(id);
     }
 }
 
@@ -156,7 +173,7 @@ async function open({ sessions, pages, chromium, now: start, ...models }) {
     for (const [name, { title, steps }] of Object.entries(sessions)) {
         const ws = await store.open(name, { profile: { commands: { "ws-git": wsGit } } });
         try {
-            await seed(ws, steps);
+            await seed(name, ws, steps);
             ws.plane(PLANE).set("meta", { title, named: true, createdAt: now, updatedAt: now });
             await ws.autoCommit({ tool: "lab.seed" });
         } finally {

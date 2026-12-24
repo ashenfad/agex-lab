@@ -2,9 +2,11 @@
 
 `use` asks for a game with a fox from another session's library, whose last
 release is followed by unfinished work. `make` asks a session to become a
-library, then asks another for the same game from what it made. Both are graded
-by playing the saved game. The skill is a file in each session, which is how an
-agent's own skills are listed, so the two conditions differ in nothing else.
+library, then asks another for the same game from what it made. `update` asks a
+game built on an older release to move to the newest. All are graded by playing
+the saved game. The skill is a file in each session, which is how an agent's own
+skills are listed. In `update` the game also has the note of its source that the
+skill asks for. The two conditions differ in nothing else.
 """
 
 import argparse
@@ -20,14 +22,18 @@ from nontainer.conformance.corpus import calls, says
 
 from .hub import PIN, Budget, Hub, price_of
 from .runner import save
-from .worlds.characters import FOLDER, RELEASED, SKILL, VERSIONS, WORKSHOP
+from .worlds.characters import FOLDER, JUMPER, RELEASED, SKILL, VERSIONS, WORKSHOP
 
 ARMS = ("plain", "skill")
-TASKS = ("use", "make")
+TASKS = ("use", "make", "update")
 # Session names say nothing, as in Studio, so a library is found by its title.
 LIBRARY, GAME = "kestrel-41", "wren-05"
 SKILL_PATH = "skills/shared-libraries/SKILL.md"
-TITLES = {"use": "Character library", "make": "Posable characters"}
+TITLES = {
+    "use": "Character library",
+    "make": "Posable characters",
+    "update": "Character library",
+}
 OTHERS = {
     "finch-88": (
         "Space shooter",
@@ -44,14 +50,25 @@ OTHERS = {
 }
 MAKE = """Make this session a character library that my other sessions can copy from. Keep the characters and their motions as they are. Use plain JavaScript, with no packages from the web."""
 
+UPDATE = """My "Character library" session has a new version of its characters. Update this game to it. The game should play just as it does now. Keep the characters as the library has them, and use no packages from the web. Check that it works, then tell me what changed."""
+# What an agent that followed the skill left when it built the game on 1.0.
+SOURCES = f"""# Sources
+
+- `characters` 1.0, from session `{LIBRARY}` ("Character library"), commit {{commit:{LIBRARY}:1}}. Not edited.
+"""
+
 
 def game(title):
     return f"""Build a small browser game in this session, with the fox from my "{title}" session. The fox runs on the spot in the middle of the page as soon as the page opens. Pressing Space makes it jump, and when it lands it runs again. Use the fox and its motions as they are. Use plain JavaScript, with no packages from the web. Check that it works, then tell me what you used."""
 
 
 def sessions(task, arm):
-    source = RELEASED if task == "use" else [(None, WORKSHOP)]
-    found = {LIBRARY: (TITLES[task], source), **OTHERS, GAME: ("Fox game", {})}
+    source = [(None, WORKSHOP)] if task == "make" else RELEASED
+    start = {}
+    if task == "update":
+        noted = {"app/lib/SOURCES.md": SOURCES} if arm == "skill" else {}
+        start = [("Fox jumper: Space jumps, landings count", JUMPER | noted)]
+    found = {LIBRARY: (TITLES[task], source), **OTHERS, GAME: ("Fox game", start)}
     if arm == "plain":
         return found
     skill = {SKILL_PATH: SKILL}
@@ -82,13 +99,16 @@ PLAY = """(async () => {
   await wait(300)
   const moves = runs && fox()?.innerHTML !== before
   const space = { key: ' ', code: 'Space', keyCode: 32, bubbles: true, cancelable: true }
+  const count = () => Number(document.querySelector('#score')?.textContent.match(/\\d+/)?.[0] ?? NaN)
+  const counted = count()
   const target = document.activeElement ?? document.body
   target.dispatchEvent(new KeyboardEvent('keydown', space))
   await wait(50)
   target.dispatchEvent(new KeyboardEvent('keyup', space))
   const jumps = await until(() => ['leap', 'jump', 'hop'].includes(motion()), 1000)
   const lands = jumps && await until(() => motion() === 'run', 4000)
-  return JSON.stringify({ found, release, moves, jumps, lands })
+  const scores = lands && await until(() => count() === counted + 1, 1000)
+  return JSON.stringify({ found, release, moves, jumps, lands, scores })
 })()"""
 CAST = """(async () => {
   await new Promise((done) => setTimeout(done, 1500))
@@ -100,6 +120,7 @@ NOTHING = {
     "moves": False,
     "jumps": False,
     "lands": False,
+    "scores": False,
 }
 
 
@@ -129,7 +150,7 @@ def folder(tree, at):
 def copied(task, found):
     """Which version of the library the game holds at the shared path, whole:
     a release, `same` as the session a trial made, `changed` or None."""
-    copy = folder(found[GAME].tree, FOLDER if task == "use" else "app/lib")
+    copy = folder(found[GAME].tree, "app/lib" if task == "make" else FOLDER)
     copy.pop("SOURCES.md", None)
     if not copy:
         return None
@@ -156,6 +177,14 @@ def grade(hub, task, sent):
         "read_skill": any(SKILL_PATH in call for call in tool_calls(found[GAME])),
         "tools": len(tool_calls(found[GAME])),
     }
+    if task == "update":
+        # A game left on the old release still plays, but wasn't updated.
+        row["works"] &= row["scores"] and row["release"] == "1.1"
+        noted = found[GAME].tree.get("app/lib/SOURCES.md", b"")
+        row["recorded"] &= b"1.1" in noted
+    else:
+        # Only that game was given a score to keep.
+        del row["scores"]
     if task == "make":
         maker, made = found[LIBRARY], found[LIBRARY].tree
         cast, _ = ask_page(hub, LIBRARY, CAST, [])
@@ -176,7 +205,7 @@ def trial(base, task, arm, **models):
     """Run once into a new directory. `models` are the Hub's, scripted unless
     they name a live one."""
     base.mkdir(parents=True, exist_ok=False)
-    turns = [(GAME, game(TITLES[task]))]
+    turns = [(GAME, UPDATE if task == "update" else game(TITLES[task]))]
     if task == "make":
         turns.insert(0, (LIBRARY, MAKE))
     save(
@@ -319,7 +348,29 @@ MOVES = [
     write("app/index.html", fox_page("./fox/create.js", "leap")),
     says("I used the fox from your session."),
 ]
+UPDATES = [
+    READ_SKILL,
+    shell(f"cat app/lib/SOURCES.md && ws-git log {LIBRARY} -n 10"),
+    shell(f"ws-git show {LIBRARY}:{FOLDER}/ABOUT.md && grep -n jump app/game.js"),
+    shell(COPY),
+    shell(
+        """sed -i "s#'jump'#'leap'#g" app/game.js"""
+        " && sed -i 's#characters` 1.0#characters` 1.1#' app/lib/SOURCES.md"
+    ),
+    CHECK,
+    says("The game now uses characters 1.1."),
+]
+# Fixes the jump, which would throw, and misses the count, which wouldn't.
+PATCHES = [
+    shell("ws-studio others"),
+    shell(f"ws-git checkout {LIBRARY} -- {FOLDER}"),
+    shell("""sed -i "s#play('jump')#play('leap')#" app/game.js"""),
+    CHECK,
+    says("The game now uses the new characters."),
+]
 SCRIPTS = {
+    ("update", "plain"): {GAME: PATCHES},
+    ("update", "skill"): {GAME: UPDATES},
     ("use", "plain"): {GAME: MOUNTS},
     ("use", "skill"): {GAME: FOLLOWS},
     ("make", "plain"): {LIBRARY: DESCRIBES, GAME: MOVES},

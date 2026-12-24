@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import threading
 from contextlib import contextmanager
 from datetime import timedelta
@@ -328,15 +329,20 @@ def test_seeds_a_history():
         "ws-git show kit:lib/a.js",
         # Only a worktree shows what came after the last commit it made.
         "ws-git worktree add now kit && cat now/lib/a.js",
+        # A file can name an earlier session's commits.
+        "cat first",
     ]
     script = {"a": [*map(shell, commands), says("Read.")]}
-    with Hub({"kit": ("A kit", history), "a": {}}, script=script) as hub:
+    start = {"first": "it's {commit:kit:1}\n"}
+    with Hub({"kit": ("A kit", history), "a": start}, script=script) as hub:
         hub.send("a", "What does the kit hold?")
         found = hub.collect()
     seen = outputs(found["a"])
     assert seen.index("kit 1.1: next") < seen.index("kit 1.0: it's out")
     assert "old.js" not in seen and seen.index("\n2\n") < seen.index("unfinished")
     assert found["kit"].tree == {"lib/a.js": b"unfinished"}
+    first = re.search(r"([0-9a-f]+) kit 1\.0", seen)[1]
+    assert f"it's {first}" in seen
 
 
 @needs_hub

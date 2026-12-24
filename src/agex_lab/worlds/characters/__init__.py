@@ -73,6 +73,13 @@ RELEASED = [
     (None, within(FOLDER, DRAFT)),
 ]
 
+# A game built on release 1.0. It names the jump in three places: one starts it
+# and two count it, and a name the count doesn't know fails without an error.
+JUMPER = {
+    "app/index.html": (HERE / "jumper.html").read_text(),
+    "app/game.js": (HERE / "jumper.js").read_text(),
+} | within(FOLDER, OLD)
+
 # The same characters as an app of their own, with nothing said about reuse.
 WORKSHOP = within(
     "app",
