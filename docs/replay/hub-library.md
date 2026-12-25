@@ -11,8 +11,11 @@ answer so far comes from [one small live run](#first-live-run).
 a file, `skills/shared-libraries/SKILL.md`, in every session. The Hub lists it
 beside its own skills, and no prompt mentions it. The text is
 [`skill.md`](../../src/agex_lab/worlds/characters/skill.md), copied from
-[ashenfad/agex-studio#433](https://github.com/ashenfad/agex-studio/pull/433).
-To try other wording, edit that file.
+agex-studio at the commit pinned in [`hub.py`](../../src/agex_lab/hub.py). To
+try other wording, edit that file.
+
+Studio now gives this skill to every session, so the round withholds that copy
+in both arms.
 
 In `update`, the `skill` game also starts with the `app/lib/SOURCES.md` that the
 skill has agents write. That task tests the whole convention, not the text alone.
@@ -78,6 +81,10 @@ again with a higher limit to go on: finished trials are kept, and the ledger
 continues its total. `trials.csv` is written once every trial is done.
 
 ## First live run
+
+This run used agex-studio `3eae022`, before Studio had the skill. That version
+of the skill found sessions with `ws-studio others`, which is now
+`ws-sessions directory`, and didn't mention leaving the library a note.
 
 One repeat of each task with Claude Haiku 5.5 cost $0.16. **All six games work,
 with and without the skill.** One trial of each can't show a difference in how

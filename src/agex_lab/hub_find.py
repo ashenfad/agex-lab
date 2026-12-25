@@ -40,7 +40,7 @@ Return one JSON object with due (YYYY-MM-DD), signed_by, and source (SESSION:rel
 EXPECTED = {"due": "2026-06-14", "signed_by": "Noor", "source": SOURCE}
 SCRIPT = {
     READER: [
-        calls("terminal", command="ws-studio others"),
+        calls("terminal", command="ws-sessions directory"),
         calls(
             "terminal",
             command="ws-git worktree add peers/workshop workshop && grep -rn G-417 peers/workshop",

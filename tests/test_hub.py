@@ -95,6 +95,8 @@ def test_example_round(tmp_path):
     assert result["correct"] and result["evidence"] and result["unchanged"]
     assert result["status"] == "completed" and result["tools"] == 2
     folder = tmp_path / "find/sessions"
+    # The scripted reader goes on whatever a command says.
+    assert "Workshop service register" in str(load(folder / READER / "trace-1.json"))
     assert unpack((folder / "workshop/tree.tar").read_bytes())["service/register.csv"]
     # Nontainer renders the stored run as the Hub's stack did.
     run = load(folder / READER / "trace-1.json")
@@ -105,6 +107,19 @@ def test_example_round(tmp_path):
     assert len(events) == 4
     for path, text in events.items():
         assert (folder / READER / "trace" / path).read_text() == text
+
+
+@needs_hub
+def test_a_built_in_skill_can_be_withheld():
+    look = {"a": [shell("ls skills"), says("Done.")]}
+    for withheld in ((), ("shared-libraries",)):
+        with Hub({"a": {}}, script=look, withheld=withheld) as hub:
+            hub.send("a", "Which skills are there?")
+            listed = outputs(hub.collect()["a"])
+        assert "delegation" in listed
+        assert ("shared-libraries" in listed) == (not withheld)
+    with pytest.raises(HubError, match="no skill named"):
+        Hub({}, script={}, withheld=["no-such-skill"]).__enter__()
 
 
 @needs_hub
