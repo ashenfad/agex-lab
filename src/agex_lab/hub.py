@@ -28,7 +28,7 @@ from .pilot import load
 from .runner import save
 
 URL = "https://github.com/ashenfad/agex-studio.git"
-PIN = "3eae02289f1cf6dac1c80df5b80ca909c39bd2d9"
+PIN = "17f7dec9ffc4c858e87482b480d8c88cc8c8507a"
 # The page that apps run in, which test_app also draws its screenshots with.
 APPS_URL = "https://github.com/ashenfad/agex-studio-apps.git"
 APPS_PIN = "0355526f5463d5ba80e38d62b2e07f1e0ef66f8b"
@@ -290,7 +290,8 @@ class Hub:
     removed. Models are either a `script`, the replies for each session as nontainer's `says` and
     `calls` make them, or a live `model` such as `anthropic:claude-haiku-5-5`
     with its `provider` settings and a budget. `pages` maps a URL to its body,
-    or to `(status, content type, body)`. No other address answers.
+    or to `(status, content type, body)`. No other address answers. `withheld`
+    names built-in skills to keep from this Hub's agents.
     """
 
     def __init__(
@@ -304,6 +305,7 @@ class Hub:
         pages=None,
         now=START,
         chromium=False,
+        withheld=(),
     ):
         if (script is None) == (model is None):
             raise ValueError("Expected a script or a live model")
@@ -314,6 +316,7 @@ class Hub:
         self._opening = {
             "now": _millis(now),
             "chromium": chromium,
+            "withheld": list(withheld),
             "sessions": {
                 name: self._seed(name, seed) for name, seed in sessions.items()
             },

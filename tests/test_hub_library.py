@@ -56,7 +56,10 @@ def test_grader_tells_outcomes_apart(tmp_path):
     with ThreadPoolExecutor(2) as pool:
         runs = pool.map(lambda n: trial(tmp_path / f"{n[0]}-01-{n[1]}", *n), names)
         rows = dict(zip(names, runs, strict=True))
-    for (_, arm), row in rows.items():
+    for (task, arm), row in rows.items():
+        # The scripted agents go on whatever a command says.
+        for run in (tmp_path / f"{task}-01-{arm}").glob("sessions/*/trace-*.json"):
+            assert "command not found" not in run.read_text()
         assert row["works"] == row["read_skill"] == row["recorded"] == (arm == "skill")
         assert row["status"] == "completed" and not row["timed_out"]
 

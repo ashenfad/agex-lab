@@ -153,7 +153,19 @@ async function appTester() {
     };
 }
 
-async function open({ sessions, pages, chromium, now: start, ...models }) {
+/** Take skills out of what the Hub gives its agents. It reads them once, into
+ *  a list that all its sessions share. */
+async function withhold(names) {
+    const { hubProfile } = await from("headless/agent.mjs");
+    const { skills } = hubProfile({});
+    for (const name of names) {
+        const at = skills.findIndex((skill) => skill.name === name);
+        if (at < 0) throw new Error(`The Hub has no skill named ${name}`);
+        skills.splice(at, 1);
+    }
+}
+
+async function open({ sessions, pages, chromium, withheld, now: start, ...models }) {
     const { openHubStore } = await from("headless/store.mjs");
     const { openRuntime } = await from("headless/runtime.mjs");
     const { noWorker } = await from("headless/check/scripted.mjs");
@@ -161,6 +173,7 @@ async function open({ sessions, pages, chromium, now: start, ...models }) {
     const { Store, wsGit } = await from("node_modules/@agex-ts/world/dist/index.js");
     const { AgexTraces, HARNESS } = await from("node_modules/agex-ts/dist/index.js");
     now = start;
+    await withhold(withheld);
     const network = savedPages(pages);
     const registry = await registryFor(models);
     // `init` makes the directory and fails if there is one, so this can't

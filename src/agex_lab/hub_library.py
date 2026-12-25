@@ -5,7 +5,7 @@ release is followed by unfinished work. `make` asks a session to become a
 library, then asks another for the same game from what it made. `update` asks a
 game built on an older release to move to the newest. All are graded by playing
 the saved game. The skill is a file in each session, which is how an agent's own
-skills are listed. In `update` the game also has the note of its source that the
+skills are listed. The Hub's own copy is kept from both. In `update` the game also has the note of its source that the
 skill asks for. The two conditions differ in nothing else.
 """
 
@@ -28,7 +28,8 @@ ARMS = ("plain", "skill")
 TASKS = ("use", "make", "update")
 # Session names say nothing, as in Studio, so a library is found by its title.
 LIBRARY, GAME = "kestrel-41", "wren-05"
-SKILL_PATH = "skills/shared-libraries/SKILL.md"
+BUILT_IN = "shared-libraries"
+SKILL_PATH = f"skills/{BUILT_IN}/SKILL.md"
 TITLES = {
     "use": "Character library",
     "make": "Posable characters",
@@ -220,7 +221,7 @@ def trial(base, task, arm, **models):
         },
     )
     models = models or {"script": SCRIPTS[task, arm]}
-    with Hub(sessions(task, arm), chromium=True, **models) as hub:
+    with Hub(sessions(task, arm), chromium=True, withheld=[BUILT_IN], **models) as hub:
         sent = [hub.send(name, prompt, timeout=900) for name, prompt in turns]
         row, found, console = grade(hub, task, sent)
     for name, session in found.items():
@@ -303,7 +304,7 @@ COPY = (
 )
 FOLLOWS = [
     READ_SKILL,
-    shell("ws-studio others"),
+    shell("ws-sessions directory"),
     shell(f"ws-git ls -r {LIBRARY} app/lib && ws-git show {LIBRARY}:{FOLDER}/ABOUT.md"),
     shell(f"ws-git log {LIBRARY} -n 10"),
     shell(COPY),
@@ -314,7 +315,7 @@ FOLLOWS = [
 ]
 # Mounts the library, which shows its unfinished work, and copies that.
 MOUNTS = [
-    shell("ws-studio others"),
+    shell("ws-sessions directory"),
     shell(f"ws-git worktree add peek {LIBRARY} && cat peek/{FOLDER}/models.js"),
     shell(f"mkdir -p app/lib && cp -r peek/{FOLDER} app/lib/characters"),
     write("app/index.html", fox_page("./lib/characters/index.js", "hop")),
@@ -341,7 +342,7 @@ DESCRIBES = [
 ]
 # Puts the files in a folder of its own, where they can't find their palettes.
 MOVES = [
-    shell("ws-studio others"),
+    shell("ws-sessions directory"),
     shell(
         f"ws-git worktree add peek {LIBRARY} && mkdir -p app/fox && cp peek/app/*.js* app/fox/"
     ),
@@ -362,7 +363,7 @@ UPDATES = [
 ]
 # Fixes the jump, which would throw, and misses the count, which wouldn't.
 PATCHES = [
-    shell("ws-studio others"),
+    shell("ws-sessions directory"),
     shell(f"ws-git checkout {LIBRARY} -- {FOLDER}"),
     shell("""sed -i "s#play('jump')#play('leap')#" app/game.js"""),
     CHECK,

@@ -56,6 +56,9 @@ with Hub(sessions, script=script, pages=pages) as hub:
 `(message, files)` in place of the files gives a session a history. Each
 message makes a `ws-git` commit, and None saves work it hasn't committed.
 
+`withheld=["shared-libraries"]` keeps a built-in skill from the Hub's agents, so
+a round can compare having it with not.
+
 `hub.test_app(session, actions)` runs a session's saved app as `test_app` does,
 which a grader can use after the round.
 
