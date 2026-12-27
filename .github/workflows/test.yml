@@ -35,7 +35,7 @@ jobs:
         run: |
           uv sync --locked --extra browser
           .venv/bin/python -m playwright install --with-deps chromium
-          AGEX_LAB_BROWSER=1 .venv/bin/python -m pytest -q tests/test_workplace_sdk.py
+          AGEX_LAB_BROWSER=1 .venv/bin/python -m pytest -q tests/test_workplace_sdk.py tests/test_reduced.py
   hub:
     runs-on: ubuntu-latest
     timeout-minutes: 10
