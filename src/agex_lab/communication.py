@@ -331,7 +331,7 @@ def delivered(store, peers):
         if not isinstance(Wake().next(box), Idle):
             raise RuntimeError("Agent caused a wake")  # noqa: TRY004 - wake policy violation
         notes = box.pending()
-        if any(n.kind != "event" or not n.passive or not n.hold for n in notes):
+        if any(n.kind != "event" or not n.passive for n in notes):
             raise ValueError("Unexpected delivery")
         if notes:
             messages[sid] = [{"label": n.label, "text": n.text} for n in notes]

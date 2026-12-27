@@ -11,7 +11,7 @@ software and inputs the researchers used at the time.
 
 Run from the repository root on macOS or Linux with [uv](https://docs.astral.sh/uv/).
 The project selects Python 3.13. CI also runs the base suite on 3.12.
-The lockfile pairs Nontainer 0.33.1 with agex 0.18.2.
+The lockfile pairs Nontainer 0.35.0 with agex 0.18.2.
 
 ```sh
 unset NONTAINER_KV OPENAI_API_KEY OPENROUTER_API_KEY ANTHROPIC_API_KEY
