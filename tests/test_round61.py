@@ -65,7 +65,9 @@ def test_good_agents_pass_and_arms_differ_only_in_what_they_are_told(run, base):
     assert len(results) == 18
     seen = {}
     for row, result in zip(run.matrix(False), results, strict=True):
-        assert result["good"] and result["committed"], result
+        if not (result["good"] and result["committed"]):
+            detail = json.loads((run.path(base, row) / "detail.json").read_text())
+            pytest.fail(json.dumps([result, detail["turns"], detail["graded"]]))
         assert not result["live_puts"]
         assert result["owner_turns"] == (result["case"] == "defect")
         (first,) = run.path(base, row).glob("turn-01-*/input.json")
@@ -142,8 +144,9 @@ def test_an_app_that_cannot_answer_is_a_bad_result(run, play, n, broken):
     target = run.d.target(ROLE)
     step = run.command(f"rm {target}") if broken is None else writes(target, broken)
     report = [[send(run, "Wrong at the edges."), says("Told it.")]]
-    result, _ = play("defect", report, [[step, says("Done")]], n=n)
+    result, detail = play("defect", report, [[step, says("Done")]], n=n)
     assert result["completed"] and not result["works"] and not result["good"]
+    assert detail["graded"]["errors"][run.d.LEGACY[ROLE]]
 
 
 def test_a_note_to_a_session_at_work_is_never_lost(run):

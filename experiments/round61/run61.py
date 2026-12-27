@@ -267,7 +267,8 @@ def read(trace):
 
 
 def score(source, key, role):
-    """Ask the owner's saved app what the person would, on a copy."""
+    """Ask the owner's saved app what the person would, on a copy. Returns the
+    grades, and what was seen, so that a bad grade can be explained."""
     sid = d.SIDS[role]
     with TemporaryDirectory() as tmp:
         state = restore(source, Path(tmp) / "copy", key)
@@ -280,18 +281,19 @@ def score(source, key, role):
                 errors = api(ws, role, 0)
             except AssertionError as err:  # The app can't be asked at all.
                 errors = {d.LEGACY[role]: str(err), "app": str(err)}
-            tests = suite(ws)["pass"]
+            tests = suite(ws)
             # Peers read source as of the owner's last `ws-git commit`, though a
             # disposable run of its app has every saved edit.
             shown = ws.terminal(f"ws-git show HEAD:{d.target(role)}").stdout
             committed = shown == ws.terminal(f"cat {d.target(role)}").stdout
-    return {
+    grades = {
         "works": d.LEGACY[role] not in errors,
         "regressions": len(errors.keys() - {d.LEGACY[role]}),
-        "suite": tests,
+        "suite": tests["pass"],
         "intact": intact,
         "committed": committed,
     }
+    return grades, {"errors": errors, "suite": tests["log"][-2000:]}
 
 
 def judge(case, owner, turns, sent, graded, capped):
@@ -392,11 +394,10 @@ def trial(base, row, scripts=None, limit=None):
             else ([], 0)
         )
         sent += [(turn, note) for note in notes]
+    graded, seen = score(dest / "world", key, role)
     result = {
         **dict(zip(("model", "case", "role", "repeat", "arm"), row, strict=True)),
-        **judge(
-            case, owner, host.turns, sent, score(dest / "world", key, role), host.capped
-        ),
+        **judge(case, owner, host.turns, sent, graded, host.capped),
         "live_puts": live_puts,
         "calls": sum(len(m.calls) for m in meters),
         "usd": round(sum(c["usd"] for m in meters for c in m.calls), 6),
@@ -408,6 +409,7 @@ def trial(base, row, scripts=None, limit=None):
             "notes": [n | {"from": t["session"]} for t, n in sent],
             "pending": pending,
             "snapshot": key,
+            "graded": seen,
         },
     )
     if any(m.stopped for m in meters):
