@@ -155,10 +155,11 @@ EVENTS = (
 
 
 def wanted(step):
-    """Reconstruct user data independently, including updates to earlier IDs."""
+    """Reconstruct user data independently, including updates to earlier IDs.
+    The rows are the caller's own, to change as it likes."""
     result = {}
     for event in EVENTS[:step]:
-        result.setdefault(event.role, {}).update({r["id"]: r for r in event.rows})
+        result.setdefault(event.role, {}).update({r["id"]: dict(r) for r in event.rows})
     return result
 
 

@@ -36,6 +36,7 @@ def test_policy():
         [],
     ]
     rows["inventory"]["stk1"]["held"] = 0
+    assert wanted(7)["inventory"]["stk1"]["held"] == 2  # Only this copy changed.
     assert staging(rows, DAY, prep(rows, DAY)) == []
     for key, time, cancel in [
         ("z", 609, False),

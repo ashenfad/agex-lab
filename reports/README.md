@@ -19,6 +19,7 @@ experiments, and later studies sometimes change a fixture or an SDK.
 
 | Round | Study |
 | --- | --- |
+| 61 | [Can one session get another's bug fixed while the person is out?](round-61.md) |
 | 60 | [A runnable issue or the same report with a patch](round-60.md) |
 | 59 | [Can nightly review repair workflows outside the day’s work?](round-59.md) |
 | 58 | [Does nightly review improve three apps over four days?](round-58.md) |
