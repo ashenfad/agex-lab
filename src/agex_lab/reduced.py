@@ -24,12 +24,22 @@ REMOVED = ("ws-commons", "ws-lib", "ws-service", "ws-watch", "ws-gh")
 
 @contextmanager
 def session(
-    store, sid, directory, *, root=ROOT, python=None, project=None, jobs=None, mounts=()
+    store,
+    sid,
+    directory,
+    *,
+    root=ROOT,
+    python=None,
+    project=None,
+    jobs=None,
+    mounts=(),
+    wake=None,
 ):
     """Yield a workspace, its app and its tools. `directory` maps each session
     to its title. Sessions can read each other only with the same `root`.
     `project` says how a disposable run may open another one.
-    `jobs` makes the delegates' manager from the workspace."""
+    `jobs` makes the delegates' manager from the workspace.
+    `wake` may start a turn in an idle session that was sent a note."""
     settings = {} if python is None else {"python": python}
     mounts = dict(mounts) | (skill_mounts(APP, root=root) if python else {})
     with store.open(sid, root=root, mounts=mounts, **settings) as ws:
@@ -49,6 +59,7 @@ def session(
                     SessionPeer(name, title=title) for name, title in directory.items()
                 ],
                 send_to=[name for name in directory if name != sid],
+                wake_peer=wake,
                 vision=False,
                 schedules=False,
             )
