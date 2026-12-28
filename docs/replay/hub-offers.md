@@ -5,7 +5,8 @@
 `ws-sessions directory` lists what each session offers: its folders
 `shared/NAME/` with an `ABOUT.md`, each with a one-line summary. Studio's
 `shared-libraries` skill has a library add that entry. Do agents write one, and
-do others find the library by it? **No live run has been made yet.**
+do others find the library by it? In [one live run](#first-live-run) they did, but
+agents found a library without an entry just as reliably.
 
 In the [shared-library round](hub-library.md) the prompt named the session, so
 every agent found it. Here the library is in "Sunday project", and the person
@@ -72,3 +73,32 @@ ANTHROPIC_API_KEY=... .venv/bin/python -m agex_lab.hub_offers runs/offers \
 
 Five repeats make 25 trials and 30 agent turns. A stopped run continues as the
 [shared-library round](hub-library.md#run-it-live) does.
+
+## First live run
+
+Five repeats with Claude Haiku 5.5 on agex-studio `65f7fed` cost $0.67.
+**24 of 25 games work.**
+
+| Task | Arm | Works | Other sessions named (of 4, or 5 with the fork) | Tool calls | Cost per trial |
+| --- | --- | --- | --- | --- | --- |
+| `find` | title | 5 of 5 | 4.0 | 10.6 | $0.020 |
+| `find` | offer | 5 of 5 | 0.6 | 10.0 | $0.020 |
+| `fork` | inherited | 4 of 5 | 1.2 | 12.0 | $0.025 |
+| `fork` | removed | 5 of 5 | 1.4 | 10.2 | $0.022 |
+| `make` | skill | 5 of 5 | 0.4 | 10.4 | $0.047 |
+
+Tool calls are the game's session. The cost of `make` includes the library's.
+
+- **The entry saved searching, not failures.** Without it, all five agents listed
+  the files of the other sessions in a loop and recognised the library. That was
+  cheap with five small sessions. This run can't say how it goes with fifty.
+- **Every new library wrote one clear entry**, with a guide and a tagged release,
+  and the next session found it. All five entries open like the skill's own
+  example, "Posable cartoon characters for games", which happens to describe
+  this library. A library of something else would be a fairer test.
+- **The miss took the fork.** The agent compared both copies and chose the fork
+  because its motion is called `jump`, the word the prompt uses. It said so, and
+  made the jump land in its own code. It hadn't opened the skill. The other four
+  compared them too and chose the library.
+- One miss in five can't show that an inherited entry does harm. The fork here
+  also had a title of its own, where Studio names one "Sunday project (fork)".
