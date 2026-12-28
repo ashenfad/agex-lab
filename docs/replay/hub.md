@@ -40,7 +40,8 @@ grader. Only its scripted commands are specific to the Hub.
 
 The [shared-library round](hub-library.md) is a fuller example, with two tasks
 and a grader that plays the apps the agents built. The
-[offers round](hub-offers.md) asks whether agents find a library no title names.
+[offers round](hub-offers.md) asks whether agents find a library no title names. The
+[routes round](hub-routes.md) has one session use the data in another's app.
 
 ## Write a round
 
