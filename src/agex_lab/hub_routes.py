@@ -124,7 +124,7 @@ def grade(hub, task, sent, before):
         "failed_calls": len(
             re.findall(r"service (?:request failed|deadline|unavailable)", answers)
         ),
-        "noted": any("ws-sessions send" in call for call in commands),
+        "noted": f"Queued for {CALENDAR}" in answers,
         "woke": len(calendar.runs) - before["runs"],
         "saw_routes": f"  {CALENDAR}:shared/" in answers and "GET /api/" in answers,
         # The directory lists an entry before its session commits it, and
