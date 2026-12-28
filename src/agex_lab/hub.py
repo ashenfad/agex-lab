@@ -28,7 +28,7 @@ from .pilot import load
 from .runner import save
 
 URL = "https://github.com/ashenfad/agex-studio.git"
-PIN = "e2ed57f88102fd91aab0dccca00b6b74c7b81609"
+PIN = "a95caafd9cfe46a4ace0eda3ec4258b497ee9097"
 # The page that apps run in, which test_app also draws its screenshots with.
 APPS_URL = "https://github.com/ashenfad/agex-studio-apps.git"
 APPS_PIN = "0355526f5463d5ba80e38d62b2e07f1e0ef66f8b"

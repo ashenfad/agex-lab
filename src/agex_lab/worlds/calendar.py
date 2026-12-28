@@ -120,14 +120,29 @@ ROWS = [
     ("2026-04-05", 600, 45, "Farmers market"),
     ("2026-05-04", 660, 30, "Car inspection"),
 ]
-DATABASE = [
-    """CREATE TABLE events (
+# The same calendar when the first free weekend afternoon is wanted. One event
+# starts inside 14:00 to 16:00, one covers all of it, and two only touch it, so
+# the first is Saturday the 11th.
+FREE = "2026-04-11"
+FULL_ROWS = [
+    ("2026-04-03", 540, 60, "Dentist for Leo"),
+    ("2026-04-04", 945, 60, "Haircut"),
+    ("2026-04-05", 780, 240, "Birthday party"),
+    (FREE, 780, 60, "Lunch with Grandma"),
+    (FREE, 960, 60, "Piano recital"),
+    ("2026-05-04", 660, 30, "Car inspection"),
+]
+
+
+def database(rows):
+    return [
+        """CREATE TABLE events (
   id INTEGER PRIMARY KEY NOT NULL,
   day TEXT NOT NULL,
   start INTEGER NOT NULL,
   length INTEGER NOT NULL,
   title TEXT NOT NULL
 )""",
-    "INSERT INTO events (day, start, length, title) VALUES "
-    + ", ".join(str(row) for row in ROWS),
-]
+        "INSERT INTO events (day, start, length, title) VALUES "
+        + ", ".join(str(row) for row in rows),
+    ]
