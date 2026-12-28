@@ -132,13 +132,16 @@ What got in their way:
 
 - **Five of the ten wanted two steps in one test run,** mostly to add an event
   and then look for it. They wrote `ws-env run --copy-live sh -c '…'`, and there
-  is no `sh`. One then used a script, and the rest settled for the reply to the
+  was no `sh`. One then used a script, and the rest settled for the reply to the
   write.
 - **Two of the five builders tried to link their own service** in order to test
-  it from code. That is refused, even in a test run.
+  it from code. That was refused, even in a test run.
 - **Two wrote a file to `/tmp`,** which the prompt offers, and it didn't exist.
 - **Four of the five script writers looked up how a script reads its arguments.**
-  The skill doesn't say.
+  The skill didn't say.
+
+The pinned Studio, with `@agex-ts/world` 0.19, fixes all four. No live run has
+tried it since.
 
 `make` changed in several ways at once between the runs, so this doesn't show
 which one helped. It is still one model and one small app.
