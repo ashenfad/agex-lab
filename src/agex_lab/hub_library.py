@@ -16,6 +16,7 @@ import json
 import os
 import re
 import time
+from copy import copy
 from pathlib import Path
 
 from nontainer.conformance.corpus import calls, says
@@ -129,7 +130,7 @@ def ask_page(hub, session, code, default):
     """What `code` says in the session's app, or `default` if it can't run."""
     text = hub.test_app(session, [{"eval": code, "label": "grade"}])["text"]
     said = re.search(r'^.*\[grade\] → (".*")\s*$', text, re.MULTILINE)
-    return (json.loads(json.loads(said[1])) if said else default), text
+    return (json.loads(json.loads(said[1])) if said else copy(default)), text
 
 
 def tool_calls(session):

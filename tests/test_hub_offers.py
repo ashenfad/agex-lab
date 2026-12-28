@@ -3,6 +3,7 @@
 import json
 import os
 from concurrent.futures import ThreadPoolExecutor
+from types import SimpleNamespace
 
 import pytest
 
@@ -16,6 +17,7 @@ from agex_lab.hub_offers import (
     PROMPT,
     TRIED,
     entries,
+    grade,
     sessions,
     study,
     trial,
@@ -58,6 +60,17 @@ def test_reads_entries_as_the_directory_does():
     assert entries(tree) == {"characters": "A posable fox."}
     # A heading alone still says something, and a blank file offers nothing.
     assert entries({ENTRY: b"# A posable fox\n"}) == {"characters": "A posable fox"}
+
+
+def test_grades_more_than_one_trial_without_a_game():
+    asked = SimpleNamespace(tree={}, runs=[{"status": "completed", "messages": []}])
+    hub = SimpleNamespace(
+        collect=lambda: {GAME: asked, LIBRARY: asked},
+        test_app=lambda *_: {"text": "No app here."},
+    )
+    rows = [grade(hub, "find", [])[0] for _ in range(2)]
+    assert rows[0] == rows[1]
+    assert not rows[0]["built"] and not rows[0]["works"]
 
 
 @needs_browser
