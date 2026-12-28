@@ -22,6 +22,7 @@ from agex_lab.hub_routes import (
     before,
     marks,
     sessions,
+    starts,
     told,
     told_day,
     trial,
@@ -58,10 +59,29 @@ def test_reads_times_as_people_write_them():
     assert told(SAID.replace("9:30 AM", "09:30").replace("1 pm", "1:00 p.m."))
     assert not told(SAID.replace("1 pm", "3 pm"))
     assert not told(SAID.replace("- 18:00 Piano recital", ""))
+    assert not told(SAID.replace("1 pm", "11:00"))
+    assert not told(SAID.replace("18:00", "6:00 AM"))
     assert not told(SAID + "\n- 9:00 Dentist for Leo")
     for said in ("Saturday, April 11", "on 11 April", "the 11th of April", FREE):
         assert told_day(said)
     assert not told_day("Sunday, April 5, 2026, at 11:00")
+
+
+def test_reads_where_a_time_starts():
+    for line, *want in (
+        ("Lunch, 13:00–14:30", 780),
+        ("1:00 p.m. - 2:30 p.m. Lunch", 780),
+        ("1:00–2:30 PM", 780),
+        ("Lunch from 1 to 2 PM", 780),
+        ("11:30–1 PM", 690),
+        ("12:00–1:00 AM", 0),
+        ("12 pm, then 09:30", 720, 570),
+        ("**1:00 PM** on 2026-04-04", 780),
+        ("April 4 – 1:00", 60),
+        ("4 events, 11:00", 660),
+        ("at 1",),
+    ):
+        assert starts(line) == set(want), line
 
 
 def test_tells_what_came_first():

@@ -98,13 +98,33 @@ def said(runs):
     )
 
 
-def times(start):
-    """How a person may be told a time: 13:00, 1:00 PM, 1 PM, 1pm."""
-    hour, minute = divmod(start, 60)
-    twelve = f"{(hour - 1) % 12 + 1}"
-    half = "[ap]" if hour in (0, 12) else ("a" if hour < 12 else "p")
-    exact = rf"0?{hour}:{minute:02}|{twelve}:{minute:02}"
-    return exact if minute else rf"{exact}|{twelve}\s*{half}\.?m"
+TIME = r"(\d{1,2})(?::(\d\d))?(?:\s*([ap])\.?m\b)?"
+SPAN = re.compile(rf"(?<![\d:]){TIME}(?:\.?\s*(?:[-–—]|to|until)\s*{TIME})?(?![\d:])")
+
+
+def minutes(hour, minute, half):
+    """A time after midnight. None for a bare number, which may not be a time."""
+    if not (minute or half):
+        return None
+    hour = int(hour)
+    if half and hour <= 12:
+        hour = hour % 12 + 12 * (half == "p")
+    return hour * 60 + int(minute or 0)
+
+
+def starts(line):
+    """The times a line gives, as people write them: 13:00, 1:00 PM, 1pm. Of a
+    span only where it starts, so 1:00–2:00 PM is 13:00."""
+    found = set()
+    for match in SPAN.finditer(line.lower()):
+        (hour, minute, half), end = match.groups()[:3], match.groups()[3:]
+        if not half and end[2]:
+            # 1–2 PM is all afternoon, and 11–1 PM starts in the morning.
+            crosses = int(hour) % 12 > int(end[0]) % 12
+            half = "ap"[(end[2] == "p") != crosses]
+        start = minutes(hour, minute, half)
+        found.add(minutes(*end) if start is None and end[0] else start)
+    return found - {None}
 
 
 def told(text):
@@ -113,7 +133,7 @@ def told(text):
     lines = text.lower().splitlines()
     here = [row for row in ROWS if row[0] == DAY]
     return all(
-        any(row[3].lower() in line and re.search(times(row[1]), line) for line in lines)
+        any(row[3].lower() in line and row[1] in starts(line) for line in lines)
         for row in here
     ) and not any(row[3].lower() in text.lower() for row in ROWS if row[0] != DAY)
 
