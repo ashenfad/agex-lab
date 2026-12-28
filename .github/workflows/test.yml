@@ -63,5 +63,5 @@ jobs:
         env:
           AGEX_LAB_BROWSER: "1"
         run: |
-          uv run --locked pytest -q -rs tests/test_hub.py tests/test_hub_library.py
+          uv run --locked pytest -q -rs tests/test_hub.py tests/test_hub_library.py tests/test_hub_offers.py
           uv run --locked python -m agex_lab.hub_find runs/hub-find

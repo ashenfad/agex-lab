@@ -16,7 +16,7 @@ from nontainer.conformance.corpus import calls, fails, says
 from nontainer.traces import Trace
 
 from agex_lab.benchmark import unpack
-from agex_lab.hub import START, Budget, Hub, HubError, Refused, price_of, problem
+from agex_lab.hub import START, Budget, Fork, Hub, HubError, Refused, price_of, problem
 from agex_lab.hub_find import READER, SCRIPT, SESSIONS, trial
 from agex_lab.pilot import load
 
@@ -358,6 +358,29 @@ def test_seeds_a_history():
     assert found["kit"].tree == {"lib/a.js": b"unfinished"}
     first = re.search(r"([0-9a-f]+) kit 1\.0", seen)[1]
     assert f"it's {first}" in seen
+
+
+@needs_hub
+def test_seeds_tags_and_forks():
+    kit = [
+        ("kit 1.0", {"lib/a.js": "1"}, "kit-1.0"),
+        ("kit 1.1", {"lib/a.js": "2"}, "kit-1.1"),
+    ]
+    old = Fork("Old kit", "kit", 1, [("my own", {"lib/b.js": "mine"})])
+    look = [shell("ws-git log kit -n 5"), shell("ws-git log old -n 5"), says("Read.")]
+    with Hub({"kit": ("A kit", kit), "old": old, "a": {}}, script={"a": look}) as hub:
+        hub.send("a", "How do these differ?")
+        found = hub.collect()
+    seen = outputs(found["a"])
+    assert "(tag: kit-1.1) kit 1.1" in seen and "my own" in seen
+    # A fork keeps the files, and its log starts after them, without the tags.
+    assert seen.count("kit 1.0") == seen.count("tag: kit-1.0") == 1
+    assert found["old"].title == "Old kit" and not found["old"].runs
+    assert found["old"].tree == {"lib/a.js": b"1", "lib/b.js": b"mine"}
+    assert found["kit"].tree == {"lib/a.js": b"2"}
+    late = Fork("Late", "kit", 3, [])
+    with pytest.raises(HubError, match="no step 3"):
+        Hub({"kit": ("A kit", kit), "late": late}, script={}).__enter__()
 
 
 @needs_hub
