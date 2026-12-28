@@ -186,7 +186,7 @@ async function withhold(names) {
     }
 }
 
-async function open({ sessions, pages, chromium, withheld, now: start, ...models }) {
+async function open({ sessions, pages, chromium, withheld, databases, now: start, ...models }) {
     const { openHubStore } = await from("headless/store.mjs");
     const { openRuntime } = await from("headless/runtime.mjs");
     const { noWorker } = await from("headless/check/scripted.mjs");
@@ -222,6 +222,10 @@ async function open({ sessions, pages, chromium, withheld, now: start, ...models
     }
     runtime = await openRuntime({ ...storage, registry, runner, browser: tester, network, scheduling: { now: () => now, interval: 0 } });
     resources.defer(() => runtime.close());
+    for (const [name, statements] of Object.entries(databases)) {
+        const db = await runtime.apps.database(name);
+        for (const sql of statements) await db.query(sql);
+    }
     for (const name of Object.keys(sessions)) await runtime.studio.hub.openSession(name);
 }
 
@@ -278,12 +282,17 @@ async function test({ session, actions }) {
     if (!tester) throw new Error("Testing an app needs chromium=True");
     const view = await reader.resolve(session);
     try {
-        const [tool] = tester.tools({ ws: view });
-        const { text, isError } = await tool.call({ actions, fresh: true });
+        const reach = { database: (options) => runtime.apps.testCopy(session, options) };
+        const [tool] = tester.tools({ ws: view, reach });
+        const { text, isError } = await tool.call({ actions });
         return { text, failed: !!isError };
     } finally {
         await view.close();
     }
+}
+
+async function query({ session, sql }) {
+    return (await (await runtime.apps.database(session)).query(sql)).rows;
 }
 
 async function collect() {
@@ -327,7 +336,7 @@ function shutdown() {
     })();
 }
 
-const operations = { open, send, tick, test, collect, close: shutdown };
+const operations = { open, send, tick, test, query, collect, close: shutdown };
 let last = Promise.resolve();
 const input = createInterface({ input: process.stdin });
 input.on("line", (line) => {

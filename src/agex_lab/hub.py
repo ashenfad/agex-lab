@@ -28,7 +28,7 @@ from .pilot import load
 from .runner import save
 
 URL = "https://github.com/ashenfad/agex-studio.git"
-PIN = "65f7fed37aec4735e508fc10faaed693b04d2fb4"
+PIN = "e2ed57f88102fd91aab0dccca00b6b74c7b81609"
 # The page that apps run in, which test_app also draws its screenshots with.
 APPS_URL = "https://github.com/ashenfad/agex-studio-apps.git"
 APPS_PIN = "0355526f5463d5ba80e38d62b2e07f1e0ef66f8b"
@@ -302,7 +302,8 @@ class Hub:
     `calls` make them, or a live `model` such as `anthropic:claude-haiku-5-5`
     with its `provider` settings and a budget. `pages` maps a URL to its body,
     or to `(status, content type, body)`. No other address answers. `withheld`
-    names built-in skills to keep from this Hub's agents.
+    names built-in skills to keep from this Hub's agents. `databases` maps a
+    session to the SQL statements its app's database starts from.
     """
 
     def __init__(
@@ -317,6 +318,7 @@ class Hub:
         now=START,
         chromium=False,
         withheld=(),
+        databases=None,
     ):
         if (script is None) == (model is None):
             raise ValueError("Expected a script or a live model")
@@ -328,6 +330,7 @@ class Hub:
             "now": _millis(now),
             "chromium": chromium,
             "withheld": list(withheld),
+            "databases": databases or {},
             "sessions": {
                 name: self._seed(name, seed) for name, seed in sessions.items()
             },
@@ -505,6 +508,10 @@ class Hub:
         would, and give the `text` it would read and whether the test `failed`.
         Needs `chromium=True`."""
         return self._request("test", 330, session=session, actions=actions)
+
+    def query(self, session, sql):
+        """The rows `sql` finds in the database of a session's app."""
+        return self._request("query", 30, session=session, sql=sql)
 
     def collect(self):
         """Every session now, delegates included, by name."""
