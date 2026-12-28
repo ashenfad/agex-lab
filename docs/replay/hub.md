@@ -39,7 +39,8 @@ Use a new output directory each time.
 grader. Only its scripted commands are specific to the Hub.
 
 The [shared-library round](hub-library.md) is a fuller example, with two tasks
-and a grader that plays the apps the agents built.
+and a grader that plays the apps the agents built. The
+[offers round](hub-offers.md) asks whether agents find a library no title names.
 
 ## Write a round
 
@@ -54,7 +55,11 @@ with Hub(sessions, script=script, pages=pages) as hub:
 
 `sessions` maps each name to its files, or to `(title, files)`. A list of
 `(message, files)` in place of the files gives a session a history. Each
-message makes a `ws-git` commit, and None saves work it hasn't committed.
+message makes a `ws-git` commit, and None saves work it hasn't committed. A third
+item, `(message, files, tag)`, tags that commit.
+
+`Fork(title, of, after, history)` in place of the files forks another session
+after its first `after` steps, then gives the fork its own history.
 
 `withheld=["shared-libraries"]` keeps a built-in skill from the Hub's agents, so
 a round can compare having it with not.

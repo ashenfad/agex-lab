@@ -11,8 +11,9 @@ answer so far comes from [one small live run](#first-live-run).
 a file, `skills/shared-libraries/SKILL.md`, in every session. The Hub lists it
 beside its own skills, and no prompt mentions it. The text is
 [`skill.md`](../../src/agex_lab/worlds/characters/skill.md), copied from
-agex-studio at the commit pinned in [`hub.py`](../../src/agex_lab/hub.py). To
-try other wording, edit that file.
+agex-studio `17f7dec`. Studio's own has changed since: releases are tagged, and
+a library has an entry in the directory, which the [offers round](hub-offers.md)
+tests. To try other wording, edit that file.
 
 Studio now gives this skill to every session, so the round withholds that copy
 in both arms.

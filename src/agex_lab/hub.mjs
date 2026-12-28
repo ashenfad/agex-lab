@@ -121,21 +121,42 @@ function filled(body) {
     }));
 }
 
-async function seed(name, ws, steps) {
-    commits[name] = [];
-    for (const { message, files } of steps) {
+async function seed(name, ws, steps, after) {
+    commits[name] ??= [];
+    for (const [i, { message, files, tag }] of steps.entries()) {
         for (const [path, body] of Object.entries(files)) {
             if (body === null) await ws.files.remove(path);
             else await ws.files.write(path, filled(body));
         }
-        if (message === null) {
-            await ws.autoCommit({ tool: "lab.seed" });
-            continue;
+        if (message !== null) {
+            const { exitCode, stdout, stderr } = await ws.terminal(`ws-git commit -m '${message.replaceAll("'", "'\\''")}'`);
+            const id = /^\[\S+ ([0-9a-f]+)\]/.exec(stdout)?.[1];
+            if (exitCode || !id) throw new Error(`Couldn't commit ${message}: ${stderr || stdout}`);
+            commits[name].push(id);
         }
-        const { exitCode, stdout, stderr } = await ws.terminal(`ws-git commit -m '${message.replaceAll("'", "'\\''")}'`);
-        const id = /^\[\S+ ([0-9a-f]+)\]/.exec(stdout)?.[1];
-        if (exitCode || !id) throw new Error(`Couldn't commit ${message}: ${stderr || stdout}`);
-        commits[name].push(id);
+        if (tag) {
+            const { exitCode, stderr } = await ws.terminal(`ws-git tag ${tag}`);
+            if (exitCode) throw new Error(`Couldn't tag ${tag}: ${stderr}`);
+        }
+        await ws.autoCommit({ tool: "lab.seed" });
+        await after(i + 1);
+    }
+}
+
+/** Make a session, and the ones forked from it as it goes. */
+async function begin(name, ws, sessions, settle) {
+    const { title, steps } = sessions[name];
+    try {
+        await seed(name, ws, steps, async (step) => {
+            for (const [to, { fork }] of Object.entries(sessions)) {
+                if (fork?.of !== name || fork.after !== step) continue;
+                commits[to] = [...commits[name]];
+                await begin(to, await ws.fork(to, { inherit: "full" }), sessions, settle);
+            }
+        });
+        await settle(ws, { title, named: true, createdAt: now, updatedAt: now });
+    } finally {
+        await ws.close();
     }
 }
 
@@ -169,7 +190,7 @@ async function open({ sessions, pages, chromium, withheld, now: start, ...models
     const { openHubStore } = await from("headless/store.mjs");
     const { openRuntime } = await from("headless/runtime.mjs");
     const { noWorker } = await from("headless/check/scripted.mjs");
-    const { PLANE } = await from("src/lib/store.js");
+    const { settleFork } = await from("src/lib/store.js");
     const { Store, wsGit } = await from("node_modules/@agex-ts/world/dist/index.js");
     const { AgexTraces, HARNESS } = await from("node_modules/agex-ts/dist/index.js");
     now = start;
@@ -183,15 +204,13 @@ async function open({ sessions, pages, chromium, withheld, now: start, ...models
     ({ store } = storage);
     // The Hub's own store reads no traces. This one shares its database.
     reader = await Store.open(store.repo.store, { traces: { [HARNESS]: new AgexTraces() } });
-    for (const [name, { title, steps }] of Object.entries(sessions)) {
-        const ws = await store.open(name, { profile: { commands: { "ws-git": wsGit } } });
-        try {
-            await seed(name, ws, steps);
-            ws.plane(PLANE).set("meta", { title, named: true, createdAt: now, updatedAt: now });
-            await ws.autoCommit({ tool: "lab.seed" });
-        } finally {
-            await ws.close();
-        }
+    const settle = (ws, meta) => settleFork(ws, meta, undefined, "lab.seed");
+    for (const [name, { fork }] of Object.entries(sessions)) {
+        if (fork) continue;
+        await begin(name, await store.open(name, { profile: { commands: { "ws-git": wsGit } } }), sessions, settle);
+    }
+    for (const [name, { fork }] of Object.entries(sessions)) {
+        if (!commits[name]) throw new Error(`Nothing to fork ${name} from: ${fork.of} has no step ${fork.after}`);
     }
     let runner = noWorker;
     if (chromium) {

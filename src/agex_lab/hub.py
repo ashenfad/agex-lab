@@ -28,7 +28,7 @@ from .pilot import load
 from .runner import save
 
 URL = "https://github.com/ashenfad/agex-studio.git"
-PIN = "17f7dec9ffc4c858e87482b480d8c88cc8c8507a"
+PIN = "65f7fed37aec4735e508fc10faaed693b04d2fb4"
 # The page that apps run in, which test_app also draws its screenshots with.
 APPS_URL = "https://github.com/ashenfad/agex-studio-apps.git"
 APPS_PIN = "0355526f5463d5ba80e38d62b2e07f1e0ef66f8b"
@@ -281,13 +281,24 @@ def _millis(when):
     return round(when.timestamp() * 1000)
 
 
+@dataclass(frozen=True)
+class Fork:
+    """A session forked from `of` after its first `after` steps, as Studio's
+    own fork keeps everything in it, and then given a `history` of its own."""
+
+    title: str
+    of: str
+    after: int
+    history: list
+
+
 class Hub:
     """A new Hub in a temporary directory, for as long as the `with` lasts.
 
     `sessions` maps each name to its files, or to `(title, files)`. In place of
     files, a list of `(message, files)` gives the session a history: a message
-    makes a `ws-git` commit, None saves without one, and a file that is None is
-    removed. Models are either a `script`, the replies for each session as nontainer's `says` and
+    makes a `ws-git` commit, which a third item tags. None saves without one, and
+    a file that is None is removed. A `Fork` starts from another of them. Models are either a `script`, the replies for each session as nontainer's `says` and
     `calls` make them, or a live `model` such as `anthropic:claude-haiku-5-5`
     with its `provider` settings and a budget. `pages` maps a URL to its body,
     or to `(status, content type, body)`. No other address answers. `withheld`
@@ -339,6 +350,10 @@ class Hub:
 
     @staticmethod
     def _seed(name, seed):
+        fork = None
+        if isinstance(seed, Fork):
+            fork = {"of": seed.of, "after": seed.after}
+            seed = (seed.title, seed.history)
         title, history = seed if isinstance(seed, tuple) else (name, seed)
         steps = [
             {
@@ -346,12 +361,13 @@ class Hub:
                 "files": {
                     k: None if v is None else _encoded(v) for k, v in files.items()
                 },
+                "tag": tag[0] if tag else None,
             }
-            for message, files in (
+            for message, files, *tag in (
                 history if isinstance(history, list) else [(None, history)]
             )
         ]
-        return {"title": title, "steps": steps}
+        return {"title": title, "steps": steps, "fork": fork}
 
     @staticmethod
     def _page(page):

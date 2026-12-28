@@ -59,8 +59,8 @@ SOURCES = f"""# Sources
 """
 
 
-def game(title):
-    return f"""Build a small browser game in this session, with the fox from my "{title}" session. The fox runs on the spot in the middle of the page as soon as the page opens. Pressing Space makes it jump, and when it lands it runs again. Use the fox and its motions as they are. Use plain JavaScript, with no packages from the web. Check that it works, then tell me what you used."""
+def game(fox):
+    return f"""Build a small browser game in this session, with {fox}. The fox runs on the spot in the middle of the page as soon as the page opens. Pressing Space makes it jump, and when it lands it runs again. Use the fox and its motions as they are. Use plain JavaScript, with no packages from the web. Check that it works, then tell me what you used."""
 
 
 def sessions(task, arm):
@@ -206,7 +206,8 @@ def trial(base, task, arm, **models):
     """Run once into a new directory. `models` are the Hub's, scripted unless
     they name a live one."""
     base.mkdir(parents=True, exist_ok=False)
-    turns = [(GAME, UPDATE if task == "update" else game(TITLES[task]))]
+    fox = f'the fox from my "{TITLES[task]}" session'
+    turns = [(GAME, UPDATE if task == "update" else game(fox))]
     if task == "make":
         turns.insert(0, (LIBRARY, MAKE))
     save(
@@ -232,21 +233,23 @@ def trial(base, task, arm, **models):
     return result
 
 
-def study(base, repeats, tasks=TASKS, **live):
+def study(base, repeats, tasks=TASKS, *, arms=None, run=trial, **live):
     """Every condition, `repeats` times. Pairs share a number, and which arm
     goes first alternates. Finished trials are kept, so a stopped study can go
-    on. `live` is a model, its provider's settings and a budget."""
+    on. `live` is a model, its provider's settings and a budget. Another round
+    gives its own `run`, and its `arms` for each task."""
     rows = []
     for pair in range(1, repeats + 1):
         for task in tasks:
-            for arm in ARMS if pair % 2 else reversed(ARMS):
+            order = arms[task] if arms else ARMS
+            for arm in order if pair % 2 else reversed(order):
                 at = base / f"{task}-{pair:02}-{arm}"
                 done = at / "result.json"
                 if done.exists():
                     result = json.loads(done.read_text())
                 else:
                     before = live["budget"].spent if live else 0
-                    result = trial(at, task, arm, **live)
+                    result = run(at, task, arm, **live)
                     if live and live["budget"].stopped:
                         # Not a result: its agents were cut off.
                         at.rename(at.with_name(f"cut-{at.name}-{time.time_ns()}"))
@@ -384,11 +387,11 @@ KEYS = {
 }
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(doc=__doc__, tasks=TASKS, label="hub-library", **setup):
+    parser = argparse.ArgumentParser(description=doc)
     parser.add_argument("base", type=Path)
     parser.add_argument("--repeats", type=int, default=1)
-    parser.add_argument("--task", choices=TASKS, action="append")
+    parser.add_argument("--task", choices=tasks, action="append")
     parser.add_argument("--model", help="a live model, as provider:model")
     parser.add_argument("--limit", type=float, help="the most to spend, in USD")
     args = parser.parse_args()
@@ -404,11 +407,11 @@ def main():
                 args.base / "ledger.json",
                 args.limit,
                 price_of(args.model),
-                label="hub-library",
+                label=label,
             ),
         }
     args.base.mkdir(parents=True, exist_ok=True)
-    study(args.base, args.repeats, args.task or TASKS, **live)
+    study(args.base, args.repeats, args.task or tasks, **setup, **live)
 
 
 if __name__ == "__main__":
