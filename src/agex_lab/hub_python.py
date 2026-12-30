@@ -214,6 +214,13 @@ def source(name, args, tree):
     return "\n".join([command, *(tree[p].decode() for p in paths if p in tree)])
 
 
+def packages(code):
+    """The npm packages that TypeScript imports, by name or from esm.sh."""
+    asked = re.findall(r"(?:\bimport\s*\(|\bfrom)\s*['\"`]([^'\"`]+)", code)
+    names = [re.sub(r"^(https://esm\.sh/|npm:)", "", name) for name in asked]
+    return [n for n in names if n != "host" and re.match(r"@?\w", n) and ":" not in n]
+
+
 def bare_end(command):
     """Whether Python typed into the terminal ends in a value it never prints,
     which a notebook or run_python would show."""
@@ -266,9 +273,7 @@ def manner(session, starts):
             for c in code
         ),
         "refused": " ".join(sorted(set(refused))),
-        "packages": " ".join(
-            sorted({p for c in code for p in re.findall(r"esm\.sh/([\w@./-]+)", c[2])})
-        ),
+        "packages": " ".join(sorted({p for c in code for p in packages(c[2])})),
     }
 
 

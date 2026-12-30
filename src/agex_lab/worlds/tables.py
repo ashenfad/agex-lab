@@ -146,6 +146,9 @@ SHORTFALL = next(t - r for a, b, r, t, _ in QUARTER if (a, b) == SHORT)
 
 # -- rides: a large table to ask about more than once -----------------------------
 
+# The nights American and European clocks change. Code that takes these times for
+# its computer's own would measure a ride then an hour out, or not, by where it runs.
+CLOCKS = tuple(datetime(2025, *day) for day in ((3, 9), (3, 30), (10, 26), (11, 2)))
 STATIONS = ("Pier", "Museum", "University", "Central", "Park Gate", "Stadium", "Docks")
 
 
@@ -169,6 +172,8 @@ def _rides():
             seconds = rng.randrange(11_500, 90_000)
         origin = rng.choices(STATIONS, weights)[0]
         end = start + timedelta(seconds=seconds)
+        if any(start < night + timedelta(hours=4) and end > night for night in CLOCKS):
+            start, end = start - timedelta(days=14), end - timedelta(days=14)
         rider = "member" if member else "casual"
         rows.append([number, start, end, origin, rng.choice(STATIONS), rider])
         if 60 <= seconds <= 3 * 3600:

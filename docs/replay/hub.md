@@ -2,10 +2,9 @@
 
 [Current setup](../../replay.md) · [Reports](../../reports/README.md) · [Methods](../methodology.md)
 
-Every published round ran on the Python stack. This driver runs a task on
+The numbered rounds ran on the Python stack. This driver runs a task on
 an [agex-studio](https://github.com/ashenfad/agex-studio) Hub instead, the
-Node process that hosts agex-ts sessions on one computer. No live round has
-used it yet.
+Node process that hosts agex-ts sessions on one computer.
 
 ## Setup
 

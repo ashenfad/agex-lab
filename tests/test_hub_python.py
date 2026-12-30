@@ -5,6 +5,7 @@ import os
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import pytest
@@ -17,6 +18,7 @@ from agex_lab.hub_python import (
     charted,
     language,
     numbers,
+    packages,
     planned_right,
     quarter_right,
     series,
@@ -65,6 +67,12 @@ def test_mistakes_change_the_answers(tmp_path):
     assert len(set(MONTHLY.values())) == 24
     everyone = Counter(row[2] for row in KEPT_RIDES if row[0].weekday() > 4)
     assert everyone[WEEKEND] != WEEKEND_RIDES
+    # No answer depends on the computer's time zone.
+    for zone in ("America/Los_Angeles", "Europe/London"):
+        tz = ZoneInfo(zone)
+        for row in RAW_RIDES:
+            start, end = (t.replace(tzinfo=tz).timestamp() for t in row[1:3])
+            assert end - start == (row[2] - row[1]).total_seconds()
     # One region and month is clearly the worst.
     gaps = sorted((target - total for *_, total, target, _ in QUARTER), reverse=True)
     assert gaps[0] == SHORTFALL > gaps[1] + 500
@@ -136,6 +144,9 @@ def test_reads_how_code_was_run():
     def typed(code):
         return bare_end(f"python - <<'EOF'\n{code}\nEOF")
 
+    asked = "await import('xlsx'); import { x } from 'https://esm.sh/fflate@0.8.2'"
+    assert packages(asked) == ["xlsx", "fflate@0.8.2"]
+    assert not packages("import { db } from 'host'; import a from './a.js'")
     assert typed("x = 1\nx") and typed("df.head()")
     assert not typed("print(1)") and not typed("df.to_csv('a.csv')")
     assert not typed("x = 1") and not typed("x = (")

@@ -5,7 +5,9 @@
 A Hub with Python installed gives its agents `python` in the terminal, and since
 agex-studio `b283f02` also a `run_python` tool and a cache that both share. Do
 agents get more data work right with Python than with `run_ts` alone? Does
-`run_python` add anything to the command? No live run has been made yet.
+`run_python` add anything to the command? In [the first live run](#first-live-run),
+neither showed in the answers. Agents without Python got everything right too, in
+more time and code.
 
 ## Conditions
 
@@ -57,7 +59,7 @@ How the agent went about it:
 
 | Column | Meaning |
 | --- | --- |
-| `python`, `run_python`, `ts` | Calls that ran Python in either way, `run_python` alone, and TypeScript |
+| `python`, `run_python`, `ts` | Calls that ran Python in either way, or tried to, `run_python` alone, and TypeScript |
 | `failed` | Of those, the ones that ended in an error |
 | `silent` | Python that showed nothing. Some only saved a file, as intended |
 | `bare_end` | Python typed into the terminal whose last line is a value it never prints |
@@ -66,7 +68,7 @@ How the agent went about it:
 | `cached`, `cache_read`, `cache_refused` | Calls that wrote to the cache or read it, and values it wouldn't take |
 | `reread` | Calls after the first turn that went back to the raw file |
 | `refused` | Modules it tried to import and couldn't, such as scikit-learn |
-| `packages` | npm packages it imported from esm.sh |
+| `packages` | npm packages it imported |
 
 ## Rehearse
 
@@ -88,18 +90,60 @@ ANTHROPIC_API_KEY=... .venv/bin/python -m agex_lab.hub_python runs/python \
   --model anthropic:claude-haiku-5-5 --repeats 1 --limit 4
 ```
 
-Start with one repeat, 9 trials, and read the transcripts to check the grader.
-Then run it again with `--repeats 5`, which keeps those trials and adds 36.
-
-**Expect 45 trials to cost $1 to $2** with Claude Haiku 5.5, and to take about
-45 minutes. That is a guess from the earlier Hub rounds, where 50 trials cost
-$0.008 to $0.061 each, at about $0.002 per model call. These tasks have up to
-three turns, so the estimate allows 12 to 20 calls per trial.
+Five repeats, 45 trials, cost $0.57 and took about 15 minutes. To check a change
+to the grader first, run it with `--repeats 1`. A later run with more keeps those
+trials.
 
 Two things are different from the other rounds:
 
 - **The agents' Python runs on your computer, as you.** Its code is checked, but
   the operating system doesn't limit it.
 - **`run_ts` imports from the real esm.sh.** Without that, `none` couldn't read
-  an Excel file, as it can in use. The rehearsal imports nothing, so this is
-  first tried live. Nothing else reaches the web.
+  an Excel file, as it can in use. The rehearsal imports nothing. Nothing else
+  reaches the web.
+
+## First live run
+
+Five repeats with Claude Haiku 5.5.
+
+| Task | Arm | Works | Seconds | Tokens written | Cost per trial |
+| --- | --- | --- | --- | --- | --- |
+| `clean` | none | 5 of 5 | 29.7 | 5,781 | $0.016 |
+| `clean` | command | 3 of 5 | 25.5 | 4,647 | $0.017 |
+| `clean` | tool | 5 of 5 | 24.2 | 4,777 | $0.016 |
+| `follow` | none | 5 of 5 | 18.2 | 2,180 | $0.011 |
+| `follow` | command | 5 of 5 | 13.9 | 1,542 | $0.011 |
+| `follow` | tool | 5 of 5 | 12.8 | 1,652 | $0.012 |
+| `model` | none | 5 of 5 | 18.2 | 3,245 | $0.011 |
+| `model` | command | 5 of 5 | 15.7 | 1,963 | $0.010 |
+| `model` | tool | 5 of 5 | 15.0 | 1,882 | $0.010 |
+
+- **Python made the work shorter, not more often right.** Agents without it wrote
+  their own CSV parser and least squares, and read the Excel file with an npm
+  package. They wrote 21% to 72% more tokens than `tool` and took 21% to 42%
+  longer. The cost was about the same.
+- **One pandas call caused both failures.** `pd.to_datetime(dates, format="mixed",
+  dayfirst=True)` reads `2026-02-03` as 2 March. Six of the ten Python agents in
+  `clean` used it, three in each arm. Four noticed that repeats of an order then
+  disagreed and fixed it. The other two saw the same sign, went on,
+  and reported South's February as £4,400 when it was £11,983.
+- **So 3 of 5 against 5 of 5 says nothing about `run_python`.** The same mistake
+  came up as often with it, and was caught.
+- **The command gave no trouble.** Nobody forgot to print, and no command failed
+  to parse.
+- **`run_python` was used for two tasks of the three.** In `model` every agent
+  typed `python3 -c` into the command that first looked at the file, and stayed
+  there. None of those ten agents read the skill.
+- **Nobody used the cache.** One agent wrote to it, and none read from it. Every
+  agent with a second question went back to the raw file, which took a moment at
+  this size.
+- **Nobody missed a library.** Every `model` agent with Python went straight to
+  numpy.
+
+The three first trials of `follow` were set aside. The agent without Python was
+one ride short, because JavaScript took the times as the computer's own and an
+American clock change fell inside a ride. No ride in the file touches such a
+night now, and all three were run again.
+
+It is one model, five repeats and tasks that turned out easy. Larger files, where
+reading one again is slow, would be a fairer test of the cache.
