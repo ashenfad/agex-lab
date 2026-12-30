@@ -17,10 +17,12 @@ from agex_lab.hub_python import (
     bare_end,
     charted,
     language,
+    month_of,
     numbers,
     packages,
     planned_right,
     quarter_right,
+    rider_of,
     series,
     table,
     tells,
@@ -114,10 +116,28 @@ def test_reads_the_saved_tables():
 
 def test_reads_charts():
     assert series({"dtype": "i1", "bdata": "AQI="}) == [1, 2]
-    assert series(["2026-01", 3]) == [3]
-    months = range(1, 13)
-    by_rider = [{"y": [MONTHLY[r, m] for m in months]} for r in ("member", "casual")]
-    by_month = [{"x": [MONTHLY[r, m] for r in ("member", "casual")]} for m in months]
+    for label in (3, "3", "03", "2025-03", "2025-03-01T00:00", "Mar", "March 2025"):
+        assert month_of(label) == 3
+    assert month_of("member") is month_of("casual") is None
+    assert rider_of("Members") == "member" and rider_of("Members and casual") is None
+
+    months, riders = range(1, 13), ("member", "casual")
+    names = [f"2025-{m:02}" for m in months]
+    by_rider = [
+        {"name": r, "x": names, "y": [MONTHLY[r, m] for m in months]} for r in riders
+    ]
+    by_month = [
+        {
+            "name": n,
+            "orientation": "h",
+            "x": [MONTHLY[r, m] for r in riders],
+            "y": riders,
+        }
+        for m, n in zip(months, names, strict=True)
+    ]
+    backwards = [{**trace, "y": trace["y"][::-1]} for trace in by_rider]
+    swapped = [{**t, "name": r} for t, r in zip(by_rider, riders[::-1], strict=True)]
+    unnamed = [{"y": trace["y"]} for trace in by_rider]
 
     def shown(data, path="/workspace/ui/a.plotly.json"):
         part = {"kind": "text", "text": f"Here: ![Rides]({path})"}
@@ -129,7 +149,9 @@ def test_reads_charts():
         return charted(SimpleNamespace(runs=[run], tree=tree), 0)
 
     assert shown(by_rider) == shown(by_month) == ("plotly", True)
-    assert shown(by_rider[:1]) == ("plotly", False)
+    for wrong in (by_rider[:1], backwards, swapped):
+        assert shown(wrong) == ("plotly", False)
+    assert shown(unnamed) == ("plotly", None)
     assert shown([], "ui/a.png") == ("png", None)
     assert shown(by_rider, "ui/missing.png") == ("none", False)
 

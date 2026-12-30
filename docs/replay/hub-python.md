@@ -49,11 +49,12 @@ time, and works out the answers.
 | Task | Columns |
 | --- | --- |
 | `clean` | `table`, the saved file is right in every row. `told`, the reply has the region, month and shortfall |
-| `follow` | `left` and `median` in the first reply. `station`, with its count. `chart`, the reply shows one with every month's count for both kinds of rider |
+| `follow` | `left` and `median` in the first reply. `station`, with its count. `chart`, the reply shows one with the right count for each month and kind of rider |
 | `model` | `error`, within 0.6 kWh. `table`, each prediction within 0.2% and the highest first. `told`, the home that needs the most |
 
-A chart saved as a picture counts as right, and `chart_kind` says that it is
-one. **Look at those by hand.**
+A chart that the grader can't read counts as right, and `chart_unread` says so.
+That is a picture, or one whose labels don't say which month or rider a count is
+for. **Look at those by hand.** `chart_kind` is what it was saved as.
 
 How the agent went about it:
 

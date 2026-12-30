@@ -123,13 +123,61 @@ def series(values):
     if isinstance(values, dict) and "bdata" in values:
         data = base64.b64decode(values["bdata"])
         return np.frombuffer(data, np.dtype(values["dtype"])).tolist()
-    return [v for v in values or [] if isinstance(v, int | float)]
+    return list(values or [])
+
+
+def month_of(label):
+    """The month an axis or a legend names: 3, "03", "2025-03" or "Mar 2025"."""
+    text = str(label).strip().lower()
+    if match := re.match(r"\d{4}-(\d\d)\b", text) or re.fullmatch(r"(\d\d?)", text):
+        return int(match[1])
+    names = [
+        "jan",
+        "feb",
+        "mar",
+        "apr",
+        "may",
+        "jun",
+        "jul",
+        "aug",
+        "sep",
+        "oct",
+        "nov",
+        "dec",
+    ]
+    return names.index(text[:3]) + 1 if text[:3] in names else None
+
+
+def rider_of(label):
+    found = [rider for rider in ("member", "casual") if rider in str(label).lower()]
+    return found[0] if len(found) == 1 else None
+
+
+def plotted(chart):
+    """Whether a Plotly chart gives each month's count for each kind of rider,
+    whichever of the two its traces are. None if it has every count, but not
+    labels that say what each one is."""
+    points = []
+    for trace in chart.get("data", []):
+        labels, values = series(trace.get("x")), series(trace.get("y"))
+        if trace.get("orientation") == "h":
+            labels, values = values, labels
+        name = trace.get("name", "")
+        for label, value in zip(labels, values, strict=False):
+            rider = rider_of(name) or rider_of(label)
+            points.append((rider, month_of(label) or month_of(name), value))
+        if not labels:
+            points += [(rider_of(name), None, value) for value in values]
+    if not set(MONTHLY.values()) <= {value for *_, value in points}:
+        return False
+    if any(MONTHLY.get((r, m), n) != n for r, m, n in points):
+        return False
+    return True if set(MONTHLY) <= {(r, m) for r, m, _ in points} else None
 
 
 def charted(session, first):
     """The last chart that the runs from `first` showed: its kind, and whether
-    it has each month's count for both kinds of rider. None if telling that
-    takes a look, as with a picture."""
+    it's right. None if telling that takes a look, as with a picture."""
     shown = re.findall(r"!\[[^\]]*\]\(<?([^)>\s]+)", said(session.runs[first:]))
     paths = [p.removeprefix("/workspace/").removeprefix("./") for p in shown]
     paths = [p for p in paths if p in session.tree]
@@ -137,10 +185,7 @@ def charted(session, first):
         return "none", False
     if not paths[-1].endswith(".plotly.json"):
         return paths[-1].rpartition(".")[2], None
-    traces = json.loads(session.tree[paths[-1]]).get("data", [])
-    # By rider or by month, however its bars are split.
-    counts = {n for t in traces for axis in "xy" for n in series(t.get(axis))}
-    return "plotly", set(MONTHLY.values()) <= counts
+    return "plotly", plotted(json.loads(session.tree[paths[-1]]))
 
 
 def outcome(task, session, starts):
@@ -165,6 +210,7 @@ def outcome(task, session, starts):
             and tells(replies[1], WEEKEND_RIDES),
             "chart": right is not False,
             "chart_kind": kind,
+            "chart_unread": right is None,
         }
     most = max(PLANNED, key=PLANNED.get)
     return {
@@ -279,8 +325,8 @@ def manner(session, starts):
 
 def grade(task, session, starts, sent):
     result = outcome(task, session, starts)
-    # What kind of chart it was isn't right or wrong.
-    works = all(value for name, value in result.items() if name != "chart_kind")
+    # What kind of chart it was, or that a person has to look, isn't wrong.
+    works = all(v for k, v in result.items() if not k.startswith("chart_"))
     return {
         **result,
         "works": works,
