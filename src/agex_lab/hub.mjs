@@ -174,19 +174,36 @@ async function appTester() {
     };
 }
 
-/** Take skills out of what the Hub gives its agents. It reads them once, into
- *  a list that all its sessions share. */
+/** Take skills out of what the Hub gives its agents, as it opens each session. */
 async function withhold(names) {
     const { hubProfile } = await from("headless/agent.mjs");
-    const { skills } = hubProfile({});
-    for (const name of names) {
-        const at = skills.findIndex((skill) => skill.name === name);
-        if (at < 0) throw new Error(`The Hub has no skill named ${name}`);
-        skills.splice(at, 1);
-    }
+    const known = new Set(hubProfile({ python: {} }).skills.map(({ name }) => name));
+    for (const name of names) if (!known.has(name)) throw new Error(`The Hub has no skill named ${name}`);
+    const opens = store.open.bind(store);
+    store.open = (session, options) => {
+        const skills = options?.profile?.skills?.filter(({ name }) => !names.includes(name));
+        return opens(session, skills ? { ...options, profile: { ...options.profile, skills } } : options);
+    };
 }
 
-async function open({ sessions, pages, chromium, withheld, databases, now: start, ...models }) {
+/** The Hub's Python, from the folder it's installed in. */
+async function openPython(folder) {
+    const { findPython } = await from("headless/python/setup.mjs");
+    const { Python } = await from("headless/python/program.mjs");
+    const installed = await findPython(folder);
+    if (!installed) throw new Error(`No Python in ${folder}`);
+    const python = new Python(installed);
+    resources.defer(() => python.close());
+    return python;
+}
+
+/** The real web, for `createPackages`, which asks only the package sites. */
+async function realPackages(input, init) {
+    requests.push({ url: String(input), method: "GET", saved: false });
+    return fetch(input, init);
+}
+
+async function open({ sessions, pages, chromium, withheld, databases, now: start, python, packages, ...models }) {
     const { openHubStore } = await from("headless/store.mjs");
     const { openRuntime } = await from("headless/runtime.mjs");
     const { noWorker } = await from("headless/check/scripted.mjs");
@@ -194,7 +211,6 @@ async function open({ sessions, pages, chromium, withheld, databases, now: start
     const { Store, wsGit } = await from("node_modules/@agex-ts/world/dist/index.js");
     const { AgexTraces, HARNESS } = await from("node_modules/agex-ts/dist/index.js");
     now = start;
-    await withhold(withheld);
     const network = savedPages(pages);
     const registry = await registryFor(models);
     // `init` makes the directory and fails if there is one, so this can't
@@ -202,6 +218,7 @@ async function open({ sessions, pages, chromium, withheld, databases, now: start
     const storage = await openHubStore(directory, { init: true, name: "lab" });
     resources.defer(() => storage.close());
     ({ store } = storage);
+    await withhold(withheld);
     // The Hub's own store reads no traces. This one shares its database.
     reader = await Store.open(store.repo.store, { traces: { [HARNESS]: new AgexTraces() } });
     const settle = (ws, meta) => settleFork(ws, meta, undefined, "lab.seed");
@@ -216,11 +233,12 @@ async function open({ sessions, pages, chromium, withheld, databases, now: start
     if (chromium) {
         const { createChromiumRunner } = await from("headless/chromium/index.js");
         const { createPackages } = await from("headless/chromium/packages.js");
-        runner = createChromiumRunner({ packages: createPackages({ fetch: network }) });
+        runner = createChromiumRunner({ packages: createPackages({ fetch: packages ? realPackages : network }) });
         resources.defer(() => runner.close());
         tester = await appTester();
     }
-    runtime = await openRuntime({ ...storage, registry, runner, browser: tester, network, scheduling: { now: () => now, interval: 0 } });
+    const code = python ? { python: await openPython(python) } : {};
+    runtime = await openRuntime({ ...storage, ...code, registry, runner, browser: tester, network, scheduling: { now: () => now, interval: 0 } });
     resources.defer(() => runtime.close());
     for (const [name, statements] of Object.entries(databases)) {
         const db = await runtime.apps.database(name);

@@ -53,8 +53,8 @@ jobs:
         with:
           version: 11.0.4
       - run: uv sync --locked
-      - name: Install the pinned agex-studio
-        run: uv run --locked python -m agex_lab.hub
+      - name: Install the pinned agex-studio versions and the Hub's Python
+        run: uv run --locked python -m agex_lab.hub --python
       - name: Install its Chromium, with the sandbox Ubuntu otherwise denies it
         run: |
           pnpm --dir .data/agex-studio exec playwright install --with-deps chromium
@@ -63,5 +63,5 @@ jobs:
         env:
           AGEX_LAB_BROWSER: "1"
         run: |
-          uv run --locked pytest -q -rs tests/test_hub.py tests/test_hub_library.py tests/test_hub_offers.py tests/test_hub_routes.py
+          uv run --locked pytest -q -rs tests/test_hub.py tests/test_hub_library.py tests/test_hub_offers.py tests/test_hub_routes.py tests/test_hub_python.py
           uv run --locked python -m agex_lab.hub_find runs/hub-find

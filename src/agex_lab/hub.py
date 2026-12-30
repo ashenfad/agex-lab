@@ -4,8 +4,10 @@ The Hub is a Node process running hub.mjs against a pinned agex-studio
 checkout. Every model call it makes waits for a yes from this process.
 """
 
+import argparse
 import base64
 import fcntl
+import hashlib
 import json
 import os
 import queue
@@ -28,7 +30,9 @@ from .pilot import load
 from .runner import save
 
 URL = "https://github.com/ashenfad/agex-studio.git"
-PIN = "0b6e7afdd4baa2465c706333726f560b27182c07"
+PIN = "b283f0285e71cd9cb7f95dcb7869ec9ea217e419"
+# The last version whose agents had `python` in the terminal but no run_python.
+COMMAND_PIN = "20603cbe3f1021d52470b6136f8b4661ac53c62e"
 # The page that apps run in, which test_app also draws its screenshots with.
 APPS_URL = "https://github.com/ashenfad/agex-studio-apps.git"
 APPS_PIN = "0355526f5463d5ba80e38d62b2e07f1e0ef66f8b"
@@ -47,12 +51,28 @@ class Refused(RuntimeError):
 # -- the pinned checkout ------------------------------------------------------
 
 
-def checkout():
+def checkout(pin=PIN):
+    """Where agex-studio is at `pin`. AGEX_STUDIO names only the main one."""
+    if pin != PIN:
+        return Path(f".data/agex-studio-{pin[:7]}").resolve()
     return Path(os.getenv("AGEX_STUDIO") or ".data/agex-studio").resolve()
 
 
 def apps_checkout():
     return Path(os.getenv("AGEX_STUDIO_APPS") or ".data/agex-studio-apps").resolve()
+
+
+def python_folder():
+    """A folder set up as a Hub's, for the Python in its `python/`."""
+    return Path(os.getenv("AGEX_HUB_PYTHON") or ".data/hub-python").resolve()
+
+
+def _installed(root):
+    """The mark that `python install` leaves for the library versions listed in
+    the checkout at `root`."""
+    lock = (root / "headless/python/requirements.lock").read_bytes()
+    version = hashlib.sha256(lock).hexdigest()[:12]
+    return python_folder() / f"python/libraries-{version}/ready"
 
 
 def _git(root, *args):
@@ -61,26 +81,31 @@ def _git(root, *args):
     return subprocess.check_output(command, text=True).strip()
 
 
-def problem():
-    """Why the Hub can't run here, or None."""
+def problem(pin=PIN, *, python=False):
+    """Why the Hub can't run here, or None. `python` asks for its Python too."""
     node = shutil.which("node")
     version = node and subprocess.check_output([node, "--version"], text=True)
     if not version or int(re.match(r"v(\d+)", version)[1]) < 24:
         return "Requires Node 24 or newer"
-    root = checkout()
+    root = checkout(pin)
+    install = "python -m agex_lab.hub"
+    if python or pin != PIN:
+        install += " --python"
     if not (root / "node_modules/agex-ts").exists():
-        return f"Requires agex-studio in {root}. Run python -m agex_lab.hub"
+        return f"Requires agex-studio in {root}. Run {install}"
     apps = apps_checkout()
     if not apps.exists():
         return f"Requires agex-studio-apps in {apps}. Run python -m agex_lab.hub"
-    for name, at, pin in (
-        ("agex-studio", root, PIN),
+    for name, at, commit in (
+        ("agex-studio", root, pin),
         ("agex-studio-apps", apps, APPS_PIN),
     ):
-        if _git(at, "rev-parse", "HEAD") != pin:
-            return f"Expected {name} {pin[:7]} in {at}"
+        if _git(at, "rev-parse", "HEAD") != commit:
+            return f"Expected {name} {commit[:7]} in {at}"
         if _git(at, "status", "--porcelain"):
             return f"Expected no local changes in {at}"
+    if python and not _installed(root).exists():
+        return f"Requires the Hub's Python in {python_folder()}. Run {install}"
     return None
 
 
@@ -89,17 +114,24 @@ def _clone(url, root, pin):
     _git(root, "checkout", "-q", "--detach", pin)
 
 
-def prepare():
-    """Install the pinned checkouts under the ignored .data directory."""
+def prepare(python=False):
+    """Install the pinned checkouts under the ignored .data directory. With
+    `python`, also the older checkout and the Hub's Python, which needs uv."""
     if not apps_checkout().exists():
         _clone(APPS_URL, apps_checkout(), APPS_PIN)
-    root = checkout()
-    if not root.exists():
-        _clone(URL, root, PIN)
-        subprocess.run(["pnpm", "install", "--frozen-lockfile"], cwd=root, check=True)
-    if reason := problem():
-        raise SystemExit(reason)
-    print(f"agex-studio {PIN[:7]} is ready in {root}")
+    for pin in (PIN, COMMAND_PIN) if python else (PIN,):
+        root = checkout(pin)
+        if not root.exists():
+            _clone(URL, root, pin)
+            install = ["pnpm", "install", "--frozen-lockfile"]
+            subprocess.run(install, cwd=root, check=True)
+        if python and not _installed(root).exists():
+            python_folder().mkdir(parents=True, exist_ok=True)
+            install = ["node", "headless/cli.mjs", "python", "install", "--dir"]
+            subprocess.run([*install, python_folder()], cwd=root, check=True)
+        if reason := problem(pin, python=python):
+            raise SystemExit(reason)
+        print(f"agex-studio {pin[:7]} is ready in {root}")
 
 
 # -- the spending guard -------------------------------------------------------
@@ -303,7 +335,10 @@ class Hub:
     with its `provider` settings and a budget. `pages` maps a URL to its body,
     or to `(status, content type, body)`. No other address answers. `withheld`
     names built-in skills to keep from this Hub's agents. `databases` maps a
-    session to the SQL statements its app's database starts from.
+    session to the SQL statements its app's database starts from. `python` lets
+    its agents run Python on this computer. `packages` lets `run_ts` import from
+    the real esm.sh, and still nothing else answers. `studio` is the pinned
+    agex-studio commit to run.
     """
 
     def __init__(
@@ -319,6 +354,9 @@ class Hub:
         chromium=False,
         withheld=(),
         databases=None,
+        python=False,
+        packages=False,
+        studio=PIN,
     ):
         if (script is None) == (model is None):
             raise ValueError("Expected a script or a live model")
@@ -326,11 +364,15 @@ class Hub:
             raise ValueError("A live model needs a budget")
         self.budget = budget
         self.requests = []
+        self.studio = studio
+        self.python = python
         self._opening = {
             "now": _millis(now),
             "chromium": chromium,
             "withheld": list(withheld),
             "databases": databases or {},
+            "python": str(python_folder()) if python else None,
+            "packages": packages,
             "sessions": {
                 name: self._seed(name, seed) for name, seed in sessions.items()
             },
@@ -382,7 +424,7 @@ class Hub:
         return status, kind, _encoded(body)
 
     def __enter__(self):
-        if reason := problem():
+        if reason := problem(self.studio, python=self.python):
             raise HubError(reason)
         self._folder = TemporaryDirectory(
             prefix="agex-lab-hub-", ignore_cleanup_errors=True
@@ -392,7 +434,7 @@ class Hub:
         try:
             with self._log.open("wb") as log:
                 self._process = subprocess.Popen(
-                    ["node", str(DRIVER), str(checkout()), str(root)],
+                    ["node", str(DRIVER), str(checkout(self.studio)), str(root)],
                     stdin=subprocess.PIPE,
                     stdout=subprocess.PIPE,
                     stderr=log,
@@ -547,4 +589,6 @@ class Hub:
 
 
 if __name__ == "__main__":
-    prepare()
+    parser = argparse.ArgumentParser(description="Install what a Hub needs.")
+    parser.add_argument("--python", action="store_true", help="what Python needs too")
+    prepare(parser.parse_args().python)

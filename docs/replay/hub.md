@@ -2,10 +2,9 @@
 
 [Current setup](../../replay.md) · [Reports](../../reports/README.md) · [Methods](../methodology.md)
 
-Every published round ran on the Python stack. This driver runs a task on
+The numbered rounds ran on the Python stack. This driver runs a task on
 an [agex-studio](https://github.com/ashenfad/agex-studio) Hub instead, the
-Node process that hosts agex-ts sessions on one computer. No live round has
-used it yet.
+Node process that hosts agex-ts sessions on one computer.
 
 ## Setup
 
@@ -22,6 +21,11 @@ its apps run in, into the ignored `.data` directory. It uses the commits pinned
 in [`hub.py`](../../src/agex_lab/hub.py) and installs agex-studio's
 dependencies. Set `AGEX_STUDIO` and `AGEX_STUDIO_APPS` to use other clean
 checkouts of the same commits. The driver only reads them.
+
+Add `--python` for rounds whose agents run Python. It installs the Hub's own
+Python and libraries with [uv](https://docs.astral.sh/uv/), and a second
+agex-studio from before `run_python`. `AGEX_HUB_PYTHON` names another folder
+where agex-studio's `python install` has run.
 
 ## Try the example
 
@@ -41,7 +45,8 @@ grader. Only its scripted commands are specific to the Hub.
 The [shared-library round](hub-library.md) is a fuller example, with two tasks
 and a grader that plays the apps the agents built. The
 [offers round](hub-offers.md) asks whether agents find a library no title names. The
-[routes round](hub-routes.md) has one session use the data in another's app.
+[routes round](hub-routes.md) has one session use the data in another's app. The
+[Python round](hub-python.md) compares data work with and without Python.
 
 ## Write a round
 
@@ -64,6 +69,10 @@ after its first `after` steps, then gives the fork its own history.
 
 `withheld=["shared-libraries"]` keeps a built-in skill from the Hub's agents, so
 a round can compare having it with not.
+
+`python=True` gives the agents Python, which runs on this computer as you.
+`studio=COMMAND_PIN` runs the older agex-studio, which has the `python` command
+and no `run_python`.
 
 `hub.test_app(session, actions)` runs a session's saved app as `test_app` does,
 which a grader can use after the round.
@@ -134,8 +143,9 @@ asked for after `collect`.
   unless you pass `chromium=True`. Install it with
   `pnpm exec playwright install chromium` in the checkout, and set
   `AGEX_LAB_BROWSER=1` to include its tests.
-- **npm packages count as web pages.** Save the ones that `run_ts` imports. An
-  app under test can't load any.
+- **npm packages count as web pages.** Save the ones that `run_ts` imports, or
+  pass `packages=True` to load them from the real esm.sh. An app under test can't
+  load any.
 - **Only schedules follow the clock.** Commits, runs and `date` use the
   computer's time.
 - **One model for each Hub.** Delegates use it too.
